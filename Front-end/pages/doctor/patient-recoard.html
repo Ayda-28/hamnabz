@@ -32,13 +32,13 @@
     </div>
     <div id="record" hidden>
       <a class="btn o sm" href="appointments.html" data-nav>← بازگشت</a>
-      <h1 style="margin-top:12px">پرونده <span id="pt-name"></span> <span class="tg ok">دسترسی مجاز</span></h1>
+      <h1 style="margin-top:12px">پرونده <span id="pt-name"></span> <span class="tg ok">دسترسی مجاز</span> <span class="tg n" id="pt-guest" hidden>بدون ثبت‌نام در سایت</span></h1>
       <div class="c" style="border-color:#f0c9c4"><h3>⚠ حساسیت دارویی</h3><span id="med-alg"></span></div>
       <div class="g">
         <div class="c"><h3>بیماری‌های قبلی</h3><span id="med-dis"></span></div>
         <div class="c"><h3>داروها</h3><span id="med-drg"></span></div>
       </div>
-      <div class="c"><h3>سوابق من</h3><div class="tw"><table><thead><tr><th>تاریخ</th><th>نتیجه</th><th>نسخه</th></tr></thead><tbody id="visits"></tbody></table></div><br><button class="o sm" id="add-fix">افزودن اصلاحیه</button></div>
+      <div class="c"><h3>سوابق من</h3><div class="tw"><table><thead><tr><th>تاریخ</th><th>نتیجه</th><th>نسخه</th><th></th></tr></thead><tbody id="visits"></tbody></table></div><br><button class="o sm" id="add-fix">افزودن اصلاحیه</button></div>
       <div class="c">
         <h3>ثبت ویزیت و نسخه</h3>
         <label>نتیجه ویزیت</label><textarea id="vr"></textarea>
@@ -55,6 +55,7 @@
     <div class="ac"><button id="modal-ok">تأیید</button><button class="o" id="modal-cancel">انصراف</button></div>
   </div>
 </div>
+<template id="tpl-edit-visit"><label>نتیجه ویزیت</label><textarea id="ev1"></textarea><label>نسخه</label><textarea id="ev2"></textarea><p class="nt">نسخهٔ قبلی در تاریخچه نگه داشته می‌شود و بیمار از ویرایش مطلع می‌شود.</p></template>
 <template id="tpl-fix">سابقه قبلی حفظ می‌شود.<textarea id="fx"></textarea></template>
 <script src="../../js/core/utils.js"></script>
 <script src="../../js/core/ui.js"></script>
