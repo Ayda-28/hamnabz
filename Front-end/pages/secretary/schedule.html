@@ -29,8 +29,18 @@
     <div class="c">
       <h3>تعریف تاریخ دقیق نوبت‌دهی</h3>
       <p class="nt">برای هر تاریخ، ساعت‌های قابل رزرو را جداگانه وارد کنید. فقط تاریخ‌ها و ساعت‌های ثبت‌شده در این بخش به بیماران نمایش داده می‌شوند.</p>
-      <label>تاریخ (مثلاً ۱۴۰۵/۰۹/۰۵)</label><input id="avday" placeholder="۱۴۰۵/۰۹/۰۵">
-      <label>ساعت‌های آزاد (با ویرگول جدا کنید؛ مثلاً ۰۹:۰۰، ۰۹:۳۰، ۱۰:۰۰)</label><input id="avtimes" placeholder="۰۹:۰۰، ۰۹:۳۰، ۱۰:۰۰">
+      <label>۱) روزها را انتخاب کنید (می‌توانید چند روز را با هم انتخاب کنید)</label>
+      <div class="dp" id="day-picker"></div>
+      <label>یا تاریخ دلخواه را تایپ کنید (اختیاری؛ مثلاً ۱۴۰۵/۰۹/۰۵)</label><input id="avday" placeholder="۱۴۰۵/۰۹/۰۵">
+      <label>۲) ساعت‌ها را بسازید: بازهٔ کاری و مدت هر نوبت</label>
+      <div class="row">
+        <div><label class="nt">از ساعت</label><input type="time" id="gen-from" value="09:00"></div>
+        <div><label class="nt">تا ساعت</label><input type="time" id="gen-to" value="13:00"></div>
+      </div>
+      <label class="nt">مدت هر نوبت</label>
+      <select id="gen-dur"><option value="15">۱۵ دقیقه</option><option value="20">۲۰ دقیقه</option><option value="30" selected>۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۶۰ دقیقه</option></select>
+      <br><br><button class="o" id="gen-slots" type="button">ساخت ساعت‌ها</button>
+      <label>ساعت‌های آزاد (خودکار پر می‌شود؛ در صورت نیاز می‌توانید دستی تغییر دهید یا با ویرگول جدا بنویسید)</label><input id="avtimes" placeholder="۰۹:۰۰، ۰۹:۳۰، ۱۰:۰۰">      
       <br><br><button id="add-avail">افزودن تاریخ و ساعت‌ها</button>
     </div>
     <div class="c">
