@@ -26,10 +26,6 @@ public class User {
     @Column(name = "password_hash", nullable = false)
     private String password;
 
-    // برای بیمار یکتاست، برای بقیه می‌تواند خالی باشد
-    @Column(name = "national_code", unique = true)
-    private String nationalCode;
-
     @Column(length = 15)
     private String phone;
 
@@ -47,7 +43,6 @@ public class User {
     public User(String username, String password, String nationalCode, String phone, Role role) {
         this.username = username;
         this.password = password;
-        this.nationalCode = nationalCode;
         this.phone = phone;
         this.role = role;
         this.isActive = true;
@@ -62,9 +57,6 @@ public class User {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
-
-    public String getNationalCode() { return nationalCode; }
-    public void setNationalCode(String nationalCode) { this.nationalCode = nationalCode; }
 
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }

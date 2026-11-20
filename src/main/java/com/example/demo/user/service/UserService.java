@@ -40,28 +40,31 @@ public class UserService {
 
     @Transactional
     public String registerPatient(RegisterRequest request) {
+        // ۱. بررسی تکراری نبودن نام کاربری
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new RuntimeException("نام کاربری تکراری است");
         }
-        if (request.getNationalCode() != null && userRepository.existsByNationalCode(request.getNationalCode())) {
+        
+        // ۲. بررسی تکراری نبودن کد ملی در جدول بیماران
+        if (request.getNationalCode() != null && patientProfileRepository.existsByNationalCode(request.getNationalCode())) {
             throw new RuntimeException("کد ملی تکراری است");
         }
 
-        // ۱. ساخت و ذخیره کاربر
+        // ۳. ساخت و ذخیره کاربر (بدون کد ملی)
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword())); 
         user.setPhone(request.getPhone());
-        user.setNationalCode(request.getNationalCode());
         user.setRole(Role.PATIENT);
         user.setActive(true);
         user = userRepository.save(user);
 
-        // ۲. ساخت و ذخیره پروفایل بیمار
+        // ۴. ساخت و ذخیره پروفایل بیمار (با کد ملی)
         PatientProfile patientProfile = new PatientProfile();
         patientProfile.setUser(user);
         patientProfile.setFirstName(request.getFirstName());
         patientProfile.setLastName(request.getLastName());
+        patientProfile.setNationalCode(request.getNationalCode()); // کد ملی اینجا ذخیره می‌شود
         patientProfileRepository.save(patientProfile);
 
         return "ثبت‌نام بیمار با موفقیت انجام شد";

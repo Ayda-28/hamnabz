@@ -18,18 +18,9 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
     
-    // برای پیدا کردن کاربر هنگام لاگین (با نام کاربری)
     Optional<User> findByUsername(String username);
     
-    // برای پیدا کردن کاربر با کد ملی (بیمار)
-    Optional<User> findByNationalCode(String nationalCode);
-    
-    // بررسی وجود نام کاربری (برای جلوگیری از ثبت نام تکراری)
     boolean existsByUsername(String username);
     
-    // بررسی وجود کد ملی (برای جلوگیری از ثبت نام تکراری)
-    boolean existsByNationalCode(String nationalCode);
-
-    // شمارش کاربران با یک نقش خاص (مثلاً برای آمار ادمین)
     long countByRole(Role role);
 }

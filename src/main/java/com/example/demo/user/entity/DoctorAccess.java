@@ -9,6 +9,7 @@ package com.example.demo.user.entity;
  * @author Parand
  */
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "doctor_access")
@@ -26,8 +27,12 @@ public class DoctorAccess {
     @JoinColumn(name = "doctor_id", nullable = false)
     private DoctorProfile doctor;
 
-    @Column(name = "is_revoked", nullable = false)
-    private boolean isRevoked = false; // اگر true باشد یعنی بیمار دسترسی را لغو کرده
+    @Column(name = "granted_at", nullable = false)
+    private LocalDateTime grantedAt = LocalDateTime.now();
+
+    // اگر این فیلد null باشد یعنی دسترسی فعال است. اگر تاریخ داشته باشد یعنی لغو شده.
+    @Column(name = "revoked_at")
+    private LocalDateTime revokedAt; 
 
     public DoctorAccess() {}
 
@@ -41,6 +46,9 @@ public class DoctorAccess {
     public DoctorProfile getDoctor() { return doctor; }
     public void setDoctor(DoctorProfile doctor) { this.doctor = doctor; }
 
-    public boolean isRevoked() { return isRevoked; }
-    public void setRevoked(boolean revoked) { isRevoked = revoked; }
+    public LocalDateTime getGrantedAt() { return grantedAt; }
+    public void setGrantedAt(LocalDateTime grantedAt) { this.grantedAt = grantedAt; }
+
+    public LocalDateTime getRevokedAt() { return revokedAt; }
+    public void setRevokedAt(LocalDateTime revokedAt) { this.revokedAt = revokedAt; }
 }

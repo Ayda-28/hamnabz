@@ -17,4 +17,7 @@ import java.util.Optional;
 @Repository
 public interface PatientProfileRepository extends JpaRepository<PatientProfile, Long> {
     Optional<PatientProfile> findByUserId(Long userId);
+    
+    // برای بررسی تکراری نبودن کد ملی
+    boolean existsByNationalCode(String nationalCode);
 }
