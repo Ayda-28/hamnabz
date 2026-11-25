@@ -22,3 +22,13 @@ CREATE TABLE users (
     CONSTRAINT ck_users_login_id CHECK (username IS NOT NULL OR phone IS NOT NULL)
     ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; -- .
 );
+
+CREATE TABLE patients (
+    id BIGINT NOT NULL UNIQUE AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    national_code CHAR(10),
+    CONSTRAINT pk_patients PRIMARY KEY (id),
+    CONSTRAINT fk_patients_profile FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT uq_patients UNIQUE (user_id),
+    CONSTRAINT uq_users_code UNIQUE (national_code)
+);
