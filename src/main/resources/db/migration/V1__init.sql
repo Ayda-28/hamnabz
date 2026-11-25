@@ -20,15 +20,15 @@ CREATE TABLE users (
     CONSTRAINT uq_users_phone UNIQUE (phone),
     CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles(id),
     CONSTRAINT ck_users_login_id CHECK (username IS NOT NULL OR phone IS NOT NULL)
-    ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; -- .
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; -- .
 
 CREATE TABLE patients (
-    id BIGINT NOT NULL UNIQUE AUTO_INCREMENT,
+    id BIGINT NOT NULL AUTO_INCREMENT, --نیازی به UNIQUE دیگه نداره بخاطر قید PK
     user_id BIGINT NOT NULL,
-    national_code CHAR(10),
+    national_code CHAR(10) NOT NULL,
     CONSTRAINT pk_patients PRIMARY KEY (id),
-    CONSTRAINT fk_patients_profile FOREIGN KEY (user_id) REFERENCES users(id),
-    CONSTRAINT uq_patients UNIQUE (user_id),
-    CONSTRAINT uq_users_code UNIQUE (national_code)
-);
+    CONSTRAINT uq_patients_user UNIQUE (user_id),
+    CONSTRAINT uq_patients_national_code UNIQUE (national_code),
+    CONSTRAINT fk_patients_user FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT ck_patients_login_id CHECK (national_code IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
