@@ -10,11 +10,12 @@ package com.example.demo.user.service;
  */
 import com.example.demo.security.JwtService;
 import com.example.demo.user.dto.LoginRequest;
+import com.example.demo.user.dto.LoginResponse;
 import com.example.demo.user.dto.RegisterRequest;
-import com.example.demo.user.entity.PatientProfile;
+import com.example.demo.user.entity.Patient;
 import com.example.demo.user.entity.User;
 import com.example.demo.user.enums.Role;
-import com.example.demo.user.repository.PatientProfileRepository;
+import com.example.demo.user.repository.PatientRepository;
 import com.example.demo.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,72 +25,68 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final PatientProfileRepository patientProfileRepository;
+    private final PatientRepository patientRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public UserService(UserRepository userRepository, 
-                       PatientProfileRepository patientProfileRepository, 
-                       PasswordEncoder passwordEncoder,
-                       JwtService jwtService) {
+    public UserService(UserRepository userRepository, PatientRepository patientRepository, 
+                       PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
-        this.patientProfileRepository = patientProfileRepository;
+        this.patientRepository = patientRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
 
     @Transactional
     public String registerPatient(RegisterRequest request) {
-        // ۱. بررسی تکراری نبودن نام کاربری
-        if (userRepository.existsByUsername(request.getUsername())) {
-            throw new RuntimeException("نام کاربری تکراری است");
+        if (request.getPhone() != null && userRepository.existsByPhone(request.getPhone())) {
+            throw new RuntimeException("شماره موبایل تکراری است");
         }
-        
-        // ۲. بررسی تکراری نبودن کد ملی در جدول بیماران
-        if (request.getNationalCode() != null && patientProfileRepository.existsByNationalCode(request.getNationalCode())) {
+        if (request.getNationalCode() != null && patientRepository.existsByNationalCode(request.getNationalCode())) {
             throw new RuntimeException("کد ملی تکراری است");
         }
 
-        // ۳. ساخت و ذخیره کاربر (بدون کد ملی)
         User user = new User();
-        user.setUsername(request.getUsername());
-        user.setPassword(passwordEncoder.encode(request.getPassword())); 
         user.setPhone(request.getPhone());
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(Role.PATIENT);
         user.setActive(true);
         user = userRepository.save(user);
 
-        // ۴. ساخت و ذخیره پروفایل بیمار (با کد ملی)
-        PatientProfile patientProfile = new PatientProfile();
-        patientProfile.setUser(user);
-        patientProfile.setFirstName(request.getFirstName());
-        patientProfile.setLastName(request.getLastName());
-        patientProfile.setNationalCode(request.getNationalCode()); // کد ملی اینجا ذخیره می‌شود
-        patientProfileRepository.save(patientProfile);
+        Patient patient = new Patient();
+        patient.setUser(user);
+        patient.setNationalCode(request.getNationalCode());
+        patientRepository.save(patient);
+        
+        // TODO: consentService.accept(patient.getId()); طبق درخواست نگار
 
         return "ثبت‌نام بیمار با موفقیت انجام شد";
     }
 
-    public String login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request) {
+        // پیدا کردن کاربر با نام کاربری، موبایل یا کد ملی
         User user = userRepository.findByUsername(request.getUsername())
+                .or(() -> userRepository.findByPhone(request.getUsername()))
+                .or(() -> patientRepository.findByNationalCode(request.getUsername()).map(Patient::getUser))
                 .orElseThrow(() -> new RuntimeException("نام کاربری یا رمز عبور اشتباه است"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new RuntimeException("نام کاربری یا رمز عبور اشتباه است");
         }
 
-        if (!user.isActive()) {
-            throw new RuntimeException("حساب کاربری شما غیرفعال است");
-        }
-
-        // ساخت UserDetails برای تولید توکن
         org.springframework.security.core.userdetails.User userDetails = 
             new org.springframework.security.core.userdetails.User(
-                user.getUsername(), 
-                user.getPassword(), 
-                java.util.Collections.emptyList()
-            );
+                user.getId().toString(), user.getPassword(), java.util.Collections.emptyList());
 
-        return jwtService.generateToken(userDetails);
+        String token = jwtService.generateToken(user.getId(), userDetails);
+
+        Long profileId = null;
+        if (user.getRole() == Role.PATIENT) {
+            profileId = patientRepository.findByUserId(user.getId()).map(Patient::getId).orElse(null);
+        }
+
+        return new LoginResponse(token, user.getRole().name(), user.getId(), profileId);
     }
 }

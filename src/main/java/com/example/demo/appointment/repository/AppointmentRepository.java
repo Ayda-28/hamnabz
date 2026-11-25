@@ -19,6 +19,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     // لیست نوبت‌های یک بیمار
     List<Appointment> findByPatientId(Long patientId);
     
-    // لیست نوبت‌های یک پزشک
-    List<Appointment> findByDoctorId(Long doctorId);
+    // لیست نوبت‌های یک پزشک (از طریق TimeSlot)
+    List<Appointment> findBySlotDoctorId(Long doctorId); 
 }

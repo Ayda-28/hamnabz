@@ -9,6 +9,7 @@ package com.example.demo.user.controller;
  * @author Parand
  */
 import com.example.demo.user.dto.LoginRequest;
+import com.example.demo.user.dto.LoginResponse;
 import com.example.demo.user.dto.RegisterRequest;
 import com.example.demo.user.service.UserService;
 import jakarta.validation.Valid;
@@ -41,10 +42,10 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         try {
-            String token = userService.login(request);
-            return ResponseEntity.ok(Map.of("token", token));
+            LoginResponse response = userService.login(request);
+            return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
         }
     }
 }

@@ -8,16 +8,15 @@ package com.example.demo.user.repository;
  *
  * @author Parand
  */
-import com.example.demo.user.entity.DoctorProfile;
+import com.example.demo.user.entity.Doctor;
 import com.example.demo.user.enums.ApprovalStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface DoctorProfileRepository extends JpaRepository<DoctorProfile, Long> {
-    Optional<DoctorProfile> findByUserId(Long userId);
-    List<DoctorProfile> findByApprovalStatus(ApprovalStatus status);
+public interface DoctorRepository extends JpaRepository<Doctor, Long> {
+    Optional<Doctor> findByUserId(Long userId);
+    List<Doctor> findByApprovalStatus(ApprovalStatus status);
 }

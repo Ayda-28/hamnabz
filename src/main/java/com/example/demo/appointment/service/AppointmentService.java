@@ -14,65 +14,45 @@ import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.schedule.entity.TimeSlot;
 import com.example.demo.schedule.enums.SlotStatus;
 import com.example.demo.schedule.repository.TimeSlotRepository;
-import com.example.demo.user.entity.DoctorProfile;
-import com.example.demo.user.entity.PatientProfile;
-import com.example.demo.user.repository.DoctorProfileRepository;
-import com.example.demo.user.repository.PatientProfileRepository;
+import com.example.demo.user.entity.Patient;
+import com.example.demo.user.entity.User;
+import com.example.demo.user.repository.PatientRepository;
+import com.example.demo.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 @Service
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
     private final TimeSlotRepository timeSlotRepository;
-    private final PatientProfileRepository patientProfileRepository;
-    private final DoctorProfileRepository doctorProfileRepository;
+    private final PatientRepository patientRepository;
+    private final UserRepository userRepository;
 
-    public AppointmentService(AppointmentRepository appointmentRepository,
-                              TimeSlotRepository timeSlotRepository,
-                              PatientProfileRepository patientProfileRepository,
-                              DoctorProfileRepository doctorProfileRepository) {
+    public AppointmentService(AppointmentRepository appointmentRepository, TimeSlotRepository timeSlotRepository, 
+                              PatientRepository patientRepository, UserRepository userRepository) {
         this.appointmentRepository = appointmentRepository;
         this.timeSlotRepository = timeSlotRepository;
-        this.patientProfileRepository = patientProfileRepository;
-        this.doctorProfileRepository = doctorProfileRepository;
+        this.patientRepository = patientRepository;
+        this.userRepository = userRepository;
     }
 
-    @Transactional // بسیار مهم: اگر خطایی رخ دهد، همه تغییرات برگشت می‌خورند
-    public String bookAppointment(Long patientId, Long slotId, String createdBy) {
-        
-        // ۱. پیدا کردن زمان مورد نظر
-        TimeSlot slot = timeSlotRepository.findById(slotId)
-                .orElseThrow(() -> new RuntimeException("زمان مورد نظر یافت نشد"));
+    @Transactional
+    public String bookAppointment(Long userId, Long slotId) {
+        TimeSlot slot = timeSlotRepository.findById(slotId).orElseThrow(() -> new RuntimeException("زمان یافت نشد"));
+        if (slot.getStatus() != SlotStatus.AVAILABLE) throw new RuntimeException("این زمان رزرو شده است");
 
-        // ۲. بررسی آزاد بودن زمان
-        if (slot.getStatus() != SlotStatus.AVAILABLE) {
-            throw new RuntimeException("این زمان قبلاً رزرو شده یا مسدود است");
-        }
+        Patient patient = patientRepository.findByUserId(userId).orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
+        User bookedBy = userRepository.findById(userId).orElseThrow();
 
-        // ۳. پیدا کردن بیمار و پزشک
-        PatientProfile patient = patientProfileRepository.findById(patientId)
-                .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
-        
-        DoctorProfile doctor = slot.getDoctor();
-
-        // ۴. ساخت نوبت
         Appointment appointment = new Appointment();
         appointment.setPatient(patient);
-        appointment.setDoctor(doctor);
         appointment.setSlot(slot);
+        appointment.setBookedBy(bookedBy);
         appointment.setStatus(AppointmentStatus.RESERVED);
-        appointment.setCreatedBy(createdBy);
-        appointment.setCreatedAt(LocalDateTime.now());
 
-        // ۵. تغییر وضعیت زمان به رزرو شده
         slot.setStatus(SlotStatus.BOOKED);
-        timeSlotRepository.save(slot); // اینجا @Version چک می‌کند که کسی هم‌زمان این را تغییر نداده باشد
-
-        // ۶. ذخیره نوبت
+        timeSlotRepository.save(slot);
         appointmentRepository.save(appointment);
 
         return "نوبت با موفقیت رزرو شد";

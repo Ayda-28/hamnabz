@@ -10,6 +10,7 @@ package com.example.demo.appointment.controller;
  */
 import com.example.demo.appointment.service.AppointmentService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -24,21 +25,20 @@ public class AppointmentController {
         this.appointmentService = appointmentService;
     }
 
-    // یک کلاس کوچک برای دریافت اطلاعات از فرانت‌اند
+    // حالا فقط به slotId نیاز داریم. patientId از توکن گرفته می‌شود.
     public static class BookRequest {
-        public Long patientId;
         public Long slotId;
-        public String createdBy;
     }
 
     @PostMapping("/book")
-    public ResponseEntity<?> bookAppointment(@RequestBody BookRequest request) {
+    public ResponseEntity<?> bookAppointment(@RequestBody BookRequest request, Authentication authentication) {
         try {
-            String result = appointmentService.bookAppointment(
-                    request.patientId, 
-                    request.slotId, 
-                    request.createdBy
-            );
+            // استخراج آیدی کاربر مستقیماً از توکن JWT
+            // چون در CustomUserDetailsService، نام کاربری را برابر با ID گذاشتیم
+            Long userId = Long.parseLong(authentication.getName()); 
+            
+            String result = appointmentService.bookAppointment(userId, request.slotId);
+            
             return ResponseEntity.ok(Map.of("message", result));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));

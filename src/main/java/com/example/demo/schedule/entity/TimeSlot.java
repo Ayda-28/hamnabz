@@ -9,12 +9,12 @@ package com.example.demo.schedule.entity;
  * @author Parand
  */
 import com.example.demo.schedule.enums.SlotStatus;
-import com.example.demo.user.entity.DoctorProfile;
+import com.example.demo.user.entity.Doctor;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "time_slots")
+@Table(name = "time_slots", uniqueConstraints = @UniqueConstraint(columnNames = {"doctor_id", "start_at"}))
 public class TimeSlot {
 
     @Id
@@ -23,7 +23,7 @@ public class TimeSlot {
 
     @ManyToOne
     @JoinColumn(name = "doctor_id", nullable = false)
-    private DoctorProfile doctor;
+    private Doctor doctor;
 
     @Column(name = "start_at", nullable = false)
     private LocalDateTime startAt;
@@ -36,20 +36,14 @@ public class TimeSlot {
     private SlotStatus status = SlotStatus.AVAILABLE;
 
     public TimeSlot() {}
-
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-
-    public DoctorProfile getDoctor() { return doctor; }
-    public void setDoctor(DoctorProfile doctor) { this.doctor = doctor; }
-
+    public Doctor getDoctor() { return doctor; }
+    public void setDoctor(Doctor doctor) { this.doctor = doctor; }
     public LocalDateTime getStartAt() { return startAt; }
     public void setStartAt(LocalDateTime startAt) { this.startAt = startAt; }
-
     public LocalDateTime getEndAt() { return endAt; }
     public void setEndAt(LocalDateTime endAt) { this.endAt = endAt; }
-
     public SlotStatus getStatus() { return status; }
     public void setStatus(SlotStatus status) { this.status = status; }
 }

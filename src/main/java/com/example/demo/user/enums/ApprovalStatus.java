@@ -9,7 +9,8 @@ package com.example.demo.user.enums;
  * @author Parand
  */
 public enum ApprovalStatus {
-    PENDING,    // در انتظار تأیید
-    APPROVED,   // تأیید شده
-    REJECTED    // رد شده
+    PENDING,
+    APPROVED,
+    REJECTED,
+    INACTIVE
 }

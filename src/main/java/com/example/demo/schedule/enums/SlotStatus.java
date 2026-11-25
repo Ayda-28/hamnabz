@@ -11,6 +11,5 @@ package com.example.demo.schedule.enums;
 public enum SlotStatus {
     AVAILABLE,
     BOOKED,
-    BLOCKED,
-    LOCKED
+    BLOCKED
 }

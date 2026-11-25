@@ -32,17 +32,16 @@ public class SecurityConfiguration {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // این خط به Spring می‌گوید که مسیرهای ثبت‌نام و لاگین برای همه آزاد است
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/patient/**").hasRole("PATIENT")
-                .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
-                .requestMatchers("/api/secretary/**").hasRole("SECRETARY")
+                .requestMatchers("/api/patients/**").hasRole("PATIENT")
+                .requestMatchers("/api/doctors/**").hasRole("DOCTOR")
+                .requestMatchers("/api/secretaries/**").hasRole("SECRETARY")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                // اجازه دادن به فایل‌های فرانت‌اند (HTML/CSS/JS)
+                .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/pages/**").permitAll()
                 .anyRequest().authenticated()
             )
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

@@ -14,7 +14,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
 import java.util.Collections;
 
 @Service
@@ -26,18 +25,18 @@ public class CustomUserDetailsService implements UserDetailsService {
         this.userRepository = userRepository;
     }
 
+    // Spring Security اسم این متد را Username می‌گذارد، ولی ما با ID کار می‌کنیم
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("کاربر با نام کاربری " + username + " یافت نشد"));
+    public UserDetails loadUserByUsername(String userIdString) throws UsernameNotFoundException {
+        Long userId = Long.parseLong(userIdString);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UsernameNotFoundException("کاربر یافت نشد"));
 
         return new org.springframework.security.core.userdetails.User(
-                user.getUsername(),
+                user.getId().toString(), // در اینجا هم ID را به عنوان username برمی‌گردانیم
                 user.getPassword(),
                 user.isActive(),
-                true, // accountNonExpired
-                true, // credentialsNonExpired
-                true, // accountNonLocked
+                true, true, true,
                 Collections.singletonList(() -> "ROLE_" + user.getRole().name())
         );
     }

@@ -10,8 +10,7 @@ package com.example.demo.appointment.entity;
  */
 import com.example.demo.appointment.enums.AppointmentStatus;
 import com.example.demo.schedule.entity.TimeSlot;
-import com.example.demo.user.entity.DoctorProfile;
-import com.example.demo.user.entity.PatientProfile;
+import com.example.demo.user.entity.Patient;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -25,25 +24,25 @@ public class Appointment {
 
     @ManyToOne
     @JoinColumn(name = "patient_id", nullable = false)
-    private PatientProfile patient;
+    private Patient patient;
 
     @ManyToOne
-    @JoinColumn(name = "doctor_id", nullable = false)
-    private DoctorProfile doctor;
-
-    @OneToOne
-    @JoinColumn(name = "slot_id", nullable = false, unique = true)
+    @JoinColumn(name = "slot_id", nullable = false) // unique حذف شد
     private TimeSlot slot;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AppointmentStatus status = AppointmentStatus.RESERVED;
 
-    @Column(name = "created_by", nullable = false)
-    private String createdBy;
+    @ManyToOne
+    @JoinColumn(name = "booked_by", nullable = false)
+    private com.example.demo.user.entity.User bookedBy; // چه کسی نوبت را ثبت کرد
 
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    @Column(name = "booked_at", nullable = false)
+    private LocalDateTime bookedAt = LocalDateTime.now();
+
+    @Column(name = "cancelled_by")
+    private Long cancelledBy;
 
     @Column(name = "cancelled_at")
     private LocalDateTime cancelledAt;
@@ -51,40 +50,23 @@ public class Appointment {
     @Column(name = "cancel_reason", length = 500)
     private String cancelReason;
 
-    // برای جلوگیری از رزرو هم‌زمان توسط دو کاربر
-    @Version
-    private Integer version;
-
     public Appointment() {}
-
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-
-    public PatientProfile getPatient() { return patient; }
-    public void setPatient(PatientProfile patient) { this.patient = patient; }
-
-    public DoctorProfile getDoctor() { return doctor; }
-    public void setDoctor(DoctorProfile doctor) { this.doctor = doctor; }
-
+    public Patient getPatient() { return patient; }
+    public void setPatient(Patient patient) { this.patient = patient; }
     public TimeSlot getSlot() { return slot; }
     public void setSlot(TimeSlot slot) { this.slot = slot; }
-
     public AppointmentStatus getStatus() { return status; }
     public void setStatus(AppointmentStatus status) { this.status = status; }
-
-    public String getCreatedBy() { return createdBy; }
-    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
-
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-
+    public com.example.demo.user.entity.User getBookedBy() { return bookedBy; }
+    public void setBookedBy(com.example.demo.user.entity.User bookedBy) { this.bookedBy = bookedBy; }
+    public LocalDateTime getBookedAt() { return bookedAt; }
+    public void setBookedAt(LocalDateTime bookedAt) { this.bookedAt = bookedAt; }
+    public Long getCancelledBy() { return cancelledBy; }
+    public void setCancelledBy(Long cancelledBy) { this.cancelledBy = cancelledBy; }
     public LocalDateTime getCancelledAt() { return cancelledAt; }
     public void setCancelledAt(LocalDateTime cancelledAt) { this.cancelledAt = cancelledAt; }
-
     public String getCancelReason() { return cancelReason; }
     public void setCancelReason(String cancelReason) { this.cancelReason = cancelReason; }
-
-    public Integer getVersion() { return version; }
-    public void setVersion(Integer version) { this.version = version; }
 }

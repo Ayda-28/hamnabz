@@ -11,44 +11,31 @@ package com.example.demo.schedule.service;
 import com.example.demo.schedule.entity.TimeSlot;
 import com.example.demo.schedule.enums.SlotStatus;
 import com.example.demo.schedule.repository.TimeSlotRepository;
-import com.example.demo.user.entity.DoctorProfile;
-import com.example.demo.user.repository.DoctorProfileRepository;
+import com.example.demo.user.entity.Doctor;
+import com.example.demo.user.repository.DoctorRepository;
 import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class TimeSlotService {
-
     private final TimeSlotRepository timeSlotRepository;
-    private final DoctorProfileRepository doctorProfileRepository;
+    private final DoctorRepository doctorRepository;
 
-    public TimeSlotService(TimeSlotRepository timeSlotRepository, 
-                           DoctorProfileRepository doctorProfileRepository) {
+    public TimeSlotService(TimeSlotRepository timeSlotRepository, DoctorRepository doctorRepository) {
         this.timeSlotRepository = timeSlotRepository;
-        this.doctorProfileRepository = doctorProfileRepository;
+        this.doctorRepository = doctorRepository;
     }
 
-    // ثبت زمان جدید توسط پزشک (برای مبینا)
     public TimeSlot createTimeSlot(Long doctorId, LocalDateTime startAt, LocalDateTime endAt) {
-        DoctorProfile doctor = doctorProfileRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
-
-        if (startAt.isAfter(endAt)) {
-            throw new RuntimeException("زمان شروع نمی‌تواند بعد از زمان پایان باشد");
-        }
-
+        Doctor doctor = doctorRepository.findById(doctorId).orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
         TimeSlot slot = new TimeSlot();
         slot.setDoctor(doctor);
         slot.setStartAt(startAt);
         slot.setEndAt(endAt);
-        slot.setStatus(SlotStatus.AVAILABLE);
-
         return timeSlotRepository.save(slot);
     }
 
-    // دریافت زمان‌های آزاد یک پزشک (برای نگار و فرانت‌اند)
     public List<TimeSlot> getAvailableSlotsForDoctor(Long doctorId) {
         return timeSlotRepository.findByDoctorIdAndStatus(doctorId, SlotStatus.AVAILABLE);
     }

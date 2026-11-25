@@ -10,7 +10,7 @@ package com.example.demo.user.entity;
  */
 import com.example.demo.user.enums.Role;
 import jakarta.persistence.*;
-import java.util.Objects;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
@@ -20,64 +20,55 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String username;
+    @Column(unique = true)
+    private String username; 
 
     @Column(name = "password_hash", nullable = false)
     private String password;
 
-    @Column(length = 15)
-    private String phone;
+    @Column(unique = true, length = 15, nullable = false)
+    private String phone; 
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Role role;
 
+    @Column(name = "first_name")
+    private String firstName;
+
+    @Column(name = "last_name")
+    private String lastName;
+
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
 
-    // سازنده بدون آرگومان (الزامی برای JPA)
-    public User() {
-    }
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
-    public User(String username, String password, String nationalCode, String phone, Role role) {
-        this.username = username;
-        this.password = password;
-        this.phone = phone;
-        this.role = role;
-        this.isActive = true;
-    }
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
-    // Getters و Setters
+    public User() {}
+
+    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
-
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
-
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
-
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
-
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
-
+    public String getFirstName() { return firstName; }
+    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public String getLastName() { return lastName; }
+    public void setLastName(String lastName) { this.lastName = lastName; }
     public boolean isActive() { return isActive; }
     public void setActive(boolean active) { isActive = active; }
-
-    // متدهای equals و hashCode برای مدیریت بهتر در لیست‌ها
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        User user = (User) o;
-        return Objects.equals(id, user.id) && Objects.equals(username, user.username);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, username);
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
 }
