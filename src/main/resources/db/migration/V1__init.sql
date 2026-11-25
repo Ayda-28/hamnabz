@@ -60,3 +60,14 @@ CREATE TABLE doctors (
     INDEX idx_doctors_status (approval_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE secretaries (
+    id BIGINT NOT NULL UNIQUE AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    doctor_id BIGINT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_secretaries PRIMARY KEY (id),
+    CONSTRAINT uq_secretaries_user UNIQUE (user_id),
+    CONSTRAINT uq_secretaries_doctor UNIQUE (doctor_id),
+    CONSTRAINT fk_secretaries_user FOREIGN KEY (user_id) REFERENCES users (id),
+    CONSTRAINT fk_secretaries_doctor FOREIGN KEY (doctor_id) REFERENCES doctors (id)
+);
