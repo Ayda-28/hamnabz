@@ -32,3 +32,24 @@ CREATE TABLE patients (
     CONSTRAINT fk_patients_user FOREIGN KEY (user_id) REFERENCES users(id),
     CONSTRAINT ck_patients_login_id CHECK (national_code IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE doctors (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    medical_license_no VARCHAR(20) NOT NULL,
+    specialty VARCHAR(80),
+    clinic_name VARCHAR(120),
+    clinic_address VARCHAR(250),
+    experience_years SMALLINT,
+    education VARCHAR(150),
+    approval_status VARCHAR(20) NOT NULL UNIQUE,
+    reviewed_by SMALLINT NULL,
+    reviewed_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_doctors PRIMARY KEY (id),
+    CONSTRAINT uq_doctors_user UNIQUE (user_id),
+    CONSTRAINT uq_doctors_license_no UNIQUE (medical_license_no)  ,
+    CONSTRAINT fk_doctors_user FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT fk_doctors_user_admin FOREIGN KEY (reviewed_by) REFERENCES users('ADMIN'),
+    CONSTRAINT chk_approval_status CHECK (approval_staus IN ('PENDING', 'APPROVED', 'REJECTED', 'INACTIVE'))
+;)
