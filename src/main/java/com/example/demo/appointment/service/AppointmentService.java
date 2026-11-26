@@ -58,13 +58,16 @@ public class AppointmentService {
         Patient patient = patientRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
         
-        // قانون تداخل: بیمار دو نوبت با فاصله کمتر از 1 ساعت نداشته باشد
+        // قانون تداخل: بیمار دو نوبت با فاصله کمتر از 1 ساعت در یک روز نداشته باشد
         List<Appointment> patientAppointments = appointmentRepository.findByPatientId(patient.getId());
         for (Appointment appt : patientAppointments) {
             if (appt.getStatus() == AppointmentStatus.RESERVED) {
-                long diffInMinutes = Math.abs(Duration.between(appt.getSlot().getStartAt(), slot.getStartAt()).toMinutes());
-                if (diffInMinutes < 60) {
-                    throw new RuntimeException("شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
+                // چک می‌کنیم که تاریخ نوبت قبلی با تاریخ نوبت جدید یکی باشد
+                if (appt.getSlot().getStartAt().toLocalDate().equals(slot.getStartAt().toLocalDate())) {
+                    long diffInMinutes = Math.abs(Duration.between(appt.getSlot().getStartAt(), slot.getStartAt()).toMinutes());
+                    if (diffInMinutes < 60) {
+                        throw new RuntimeException("شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
+                    }
                 }
             }
         }
