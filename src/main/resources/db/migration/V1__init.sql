@@ -74,6 +74,28 @@ create table secretaries (
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
 -- Scheduling & Appointments
+/*
+CREATE TABLE working_schedules (
+    id                 BIGINT    NOT NULL AUTO_INCREMENT,
+    doctor_id          BIGINT    NOT NULL,
+    day_of_week        SMALLINT  NOT NULL,              -- 0..6
+    start_time         TIME      NOT NULL,
+    end_time           TIME      NOT NULL,
+    slot_minutes       SMALLINT  NOT NULL,
+    max_daily_capacity SMALLINT  NULL,
+    updated_by         BIGINT    NOT NULL,
+    updated_at         DATETIME  NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT pk_working_schedules PRIMARY KEY (id),
+    CONSTRAINT fk_ws_doctor FOREIGN KEY (doctor_id) REFERENCES doctors (id),
+    CONSTRAINT fk_ws_updated_by FOREIGN KEY (updated_by) REFERENCES users (id),
+    CONSTRAINT ck_ws_day CHECK (day_of_week BETWEEN 0 AND 6),
+    CONSTRAINT ck_ws_time CHECK (end_time > start_time),
+    CONSTRAINT ck_ws_slot CHECK (slot_minutes > 0),
+    CONSTRAINT ck_ws_capacity CHECK (max_daily_capacity IS NULL OR max_daily_capacity > 0),
+    INDEX idx_ws_doctor_day (doctor_id, day_of_week)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+*/
+
 create table doctor_leaves (
     id         bigint       not null auto_increment,
     doctor_id  bigint       not null,
@@ -88,3 +110,4 @@ create table doctor_leaves (
     constraint ck_leaves_range check (end_at > start_at),
     index idx_leaves_doctor_range (doctor_id, start_at, end_at) --check
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
