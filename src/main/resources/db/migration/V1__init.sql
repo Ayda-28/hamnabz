@@ -1,74 +1,161 @@
--- Identity Entities
+-- MySQL
+-- InnoDB + utf8mb4 = Farsi text
 
-CREATE TABLE roles (
-    id   SMALLINT    NOT NULL AUTO_INCREMENT,
-    name VARCHAR(20) NOT NULL,
-    CONSTRAINT pk_roles PRIMARY KEY (id),
-    CONSTRAINT uq_roles_name UNIQUE (name),
-    CONSTRAINT ck_roles_name CHECK (name IN ('PATIENT','DOCTOR','SECRETARY','ADMIN'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- 1. Identity
+create table users (
+    id            bigint       not null auto_increment,
+    role          varchar(20)  not null,
+    username      varchar(50)  null,
+    phone         varchar(15)  null,
+    first_name    varchar(60)  not null,
+    last_name     varchar(60)  not null,
+    password_hash varchar(100) not null,
+    is_active     tinyint(1)   not null default 1, -- check
+    deleted_at    datetime     null,
+    created_at    datetime     not null default current_timestamp, -- check
+    constraint pk_users primary key (id), -- check
+    constraint uq_users_username unique (username),
+    constraint uq_users_phone unique (phone),
+    constraint ck_users_role check (role in ('PATIENT','DOCTOR','SECRETARY','ADMIN')),
+    constraint ck_users_login_id check (username is not null or phone is not null),
+    index idx_users_role (role)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
-CREATE TABLE users (
-    id            BIGINT       NOT NULL AUTO_INCREMENT,
-    role_id       SMALLINT     NOT NULL,
-    username      VARCHAR(50)  NULL,
-    phone         VARCHAR(15)  NULL,
-    first_name    VARCHAR(60)  NOT NULL,
-    last_name     VARCHAR(60)  NOT NULL,
-    password_hash VARCHAR(100) NOT NULL,
-    is_active     TINYINT(1)   NOT NULL DEFAULT 1, --check
-    deleted_at    DATETIME     NULL,
-    created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP, --check
-    CONSTRAINT pk_users PRIMARY KEY (id), --check
-    CONSTRAINT uq_users_username UNIQUE (username),
-    CONSTRAINT uq_users_phone UNIQUE (phone),
-    CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles (id),
-    CONSTRAINT ck_users_login_id CHECK (username IS NOT NULL OR phone IS NOT NULL)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+create table patients (
+    id            bigint   not null auto_increment,  -- نیازی به UNIQUE دیگه نداره بخاطر قید PK
+    user_id       bigint   not null,
+    national_code char(10) not null,
+    constraint pk_patients primary key (id),
+    constraint uq_patients_user unique (user_id),
+    constraint uq_patients_national_code unique (national_code),
+    constraint fk_patients_user foreign key (user_id) references users (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
-CREATE TABLE patients (
-    id            BIGINT   NOT NULL AUTO_INCREMENT,
-    --نیازی به UNIQUE دیگه نداره بخاطر قید PK
-    user_id       BIGINT   NOT NULL,
-    national_code CHAR(10) NOT NULL,
-    CONSTRAINT pk_patients PRIMARY KEY (id),
-    CONSTRAINT uq_patients_user UNIQUE (user_id),
-    CONSTRAINT uq_patients_national_code UNIQUE (national_code),
-    CONSTRAINT fk_patients_user FOREIGN KEY (user_id) REFERENCES users (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+create table doctors (
+    id                 bigint       not null auto_increment,
+    user_id            bigint       not null,
+    medical_license_no varchar(20)  not null,
+    specialty          varchar(80)  not null,
+    clinic_name        varchar(120) not null,
+    clinic_address     varchar(250) not null,
+    experience_years   smallint     not null,
+    education          varchar(150) not null,
+    approval_status    varchar(20)  not null default 'PENDING',
+    reviewed_by        bigint       null,
+    reviewed_at        datetime     null,
+    rejection_reason   varchar(250) null,
+    created_at         datetime     not null default current_timestamp,
+    constraint pk_doctors primary key (id),
+    constraint uq_doctors_user unique (user_id),
+    constraint uq_doctors_license unique (medical_license_no),
+    constraint fk_doctors_user foreign key (user_id) references users (id),
+    constraint fk_doctors_reviewed_by foreign key (reviewed_by) references users (id),
+    constraint ck_doctors_status check (approval_status in ('PENDING','APPROVED','REJECTED','INACTIVE')),
+    constraint ck_doctors_experience check (experience_years >= 0),
+    index idx_doctors_status (approval_status)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
-CREATE TABLE doctors (
-    id                 BIGINT       NOT NULL AUTO_INCREMENT,
-    user_id            BIGINT       NOT NULL,
-    medical_license_no VARCHAR(20)  NOT NULL,
-    specialty          VARCHAR(80)  NOT NULL,
-    clinic_name        VARCHAR(120) NOT NULL,
-    clinic_address     VARCHAR(250) NOT NULL,
-    experience_years   SMALLINT     NOT NULL,
-    education          VARCHAR(150) NOT NULL,
-    approval_status    VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
-    reviewed_by        BIGINT       NULL,
-    reviewed_at        DATETIME     NULL,
-    created_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT pk_doctors PRIMARY KEY (id),
-    CONSTRAINT uq_doctors_user UNIQUE (user_id),
-    CONSTRAINT uq_doctors_license UNIQUE (medical_license_no),
-    CONSTRAINT fk_doctors_user FOREIGN KEY (user_id) REFERENCES users (id),
-    CONSTRAINT fk_doctors_reviewed_by FOREIGN KEY (reviewed_by) REFERENCES users (id),
-    CONSTRAINT ck_doctors_status CHECK (approval_status IN ('PENDING','APPROVED','REJECTED','INACTIVE')),
-    CONSTRAINT ck_doctors_experience CHECK (experience_years >= 0),
-    INDEX idx_doctors_status (approval_status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+create table secretaries (
+    id         bigint   not null auto_increment,
+    user_id    bigint   not null,
+    doctor_id  bigint   not null,
+    created_at datetime not null default current_timestamp, -- برای timestamp حتما not null نیاز داریم
+    constraint pk_secretaries primary key (id),
+    constraint uq_secretaries_user unique (user_id),
+    constraint fk_secretaries_user foreign key (user_id) references users (id),
+    constraint fk_secretaries_doctor foreign key (doctor_id) references doctors (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
-CREATE TABLE secretaries (
-    id         BIGINT   NOT NULL AUTO_INCREMENT,
-    user_id    BIGINT   NOT NULL,
-    doctor_id  BIGINT   NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        -- برای timestamp حتما not null نیاز داریم
-    CONSTRAINT pk_secretaries PRIMARY KEY (id),
-    CONSTRAINT uq_secretaries_user UNIQUE (user_id),
-    CONSTRAINT uq_secretaries_doctor UNIQUE (doctor_id),
-    CONSTRAINT fk_secretaries_user FOREIGN KEY (user_id) REFERENCES users (id),
-    CONSTRAINT fk_secretaries_doctor FOREIGN KEY (doctor_id) REFERENCES doctors (id)
+-- 2. Scheduling and appointments
+/* NOT used by the MVP
+CREATE TABLE working_schedules (
+    id                 BIGINT    NOT NULL AUTO_INCREMENT,
+    doctor_id          BIGINT    NOT NULL,
+    day_of_week        SMALLINT  NOT NULL,              -- 0..6
+    start_time         TIME      NOT NULL,
+    end_time           TIME      NOT NULL,
+    slot_minutes       SMALLINT  NOT NULL,
+    max_daily_capacity SMALLINT  NULL,
+    updated_by         BIGINT    NOT NULL,
+    updated_at         DATETIME  NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT pk_working_schedules PRIMARY KEY (id),
+    CONSTRAINT fk_ws_doctor FOREIGN KEY (doctor_id) REFERENCES doctors (id),
+    CONSTRAINT fk_ws_updated_by FOREIGN KEY (updated_by) REFERENCES users (id),
+    CONSTRAINT ck_ws_day CHECK (day_of_week BETWEEN 0 AND 6),
+    CONSTRAINT ck_ws_time CHECK (end_time > start_time),
+    CONSTRAINT ck_ws_slot CHECK (slot_minutes > 0),
+    CONSTRAINT ck_ws_capacity CHECK (max_daily_capacity IS NULL OR max_daily_capacity > 0),
+    INDEX idx_ws_doctor_day (doctor_id, day_of_week)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+*/
+
+create table doctor_leaves (
+    id         bigint       not null auto_increment,
+    doctor_id  bigint       not null,
+    start_at   datetime     not null,
+    end_at     datetime     not null,
+    reason     varchar(200) null,
+    created_by bigint       not null,
+    created_at datetime     not null default current_timestamp,
+    constraint pk_doctor_leaves primary key (id),
+    constraint fk_leaves_doctor foreign key (doctor_id) references doctors (id),
+    constraint fk_leaves_created_by foreign key (created_by) references users (id),
+    constraint ck_leaves_range check (end_at > start_at),
+    index idx_leaves_doctor_range (doctor_id, start_at, end_at) -- check
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table time_slots (
+    id        bigint      not null auto_increment,
+    doctor_id bigint      not null,
+    start_at  datetime    not null,
+    end_at    datetime    not null,
+    status    varchar(20) not null default 'AVAILABLE', -- check?
+    constraint pk_time_slots primary key (id),
+    constraint uq_slots_doctor_start unique (doctor_id, start_at),
+    constraint fk_slots_doctor foreign key (doctor_id) references doctors (id),
+    constraint ck_slots_status check (status in ('AVAILABLE','BOOKED','BLOCKED')),
+    constraint ck_slots_range check (end_at > start_at),
+    index idx_slots_doctor_status_start (doctor_id, status, start_at)   -- وقت های خالی دکتر برای ویزیت
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table appointments (
+    id            bigint       not null auto_increment,
+    slot_id       bigint       not null,
+    patient_id    bigint       not null,
+    status        varchar(20)  not null default 'RESERVED',
+    booked_by     bigint       not null,
+    booked_at     datetime     not null default current_timestamp,
+    cancelled_by  bigint       null,                     -- ??
+    cancelled_at  datetime     null,
+    cancel_reason varchar(200) null,
+    -- (FR-20): generated column
+    active_slot_id bigint generated always as (if(status = 'RESERVED', slot_id, null)) stored,
+    constraint pk_appointments primary key (id),
+    constraint uq_appointments_active_slot unique (active_slot_id),
+    constraint fk_appt_slot foreign key (slot_id) references time_slots (id),
+    constraint fk_appt_patient foreign key (patient_id) references patients (id),
+    constraint fk_appt_booked_by foreign key (booked_by) references users (id),
+    constraint fk_appt_cancelled_by foreign key (cancelled_by) references users (id),
+    constraint ck_appt_status check (status in ('RESERVED','CANCELLED','COMPLETED')),
+    constraint ck_appt_cancel_consistency check (
+        (status = 'CANCELLED' and cancelled_at is not null)
+        or (status <> 'CANCELLED' and cancelled_at is null)),
+    index idx_appt_patient_status (patient_id, status)      -- همون "my appointments"
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+-- 3. Medical data
+create table medical_info (
+    id              bigint       not null auto_increment,
+    patient_id      bigint       not null,
+    type            varchar(20)  not null,
+    title           varchar(120) not null,
+    note            varchar(500) null,
+    is_drug_allergy tinyint(1)   not null default 0,
+    created_at      datetime     not null default current_timestamp,
+    updated_at      datetime     not null default current_timestamp on update current_timestamp,
+    constraint pk_medical_info primary key (id),
+    constraint fk_minfo_patient foreign key (patient_id) references patients (id),
+    constraint ck_minfo_type check (type in ('DISEASE','MEDICATION','ALLERGY')),
+    constraint ck_minfo_drug_allergy check (is_drug_allergy = 0 or type = 'ALLERGY'),
+    index idx_minfo_patient_type (patient_id, type)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
