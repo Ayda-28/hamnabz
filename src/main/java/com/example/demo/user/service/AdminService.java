@@ -48,4 +48,23 @@ public class AdminService {
 
         return request.approve ? "پزشک تأیید شد" : "درخواست پزشک رد شد";
     }
+
+    // --- متدهای جدید اضافه شده ---
+    public List<Doctor> getAllDoctors() {
+        return doctorRepository.findAll();
+    }
+
+    public String toggleDoctorStatus(Long doctorId) {
+        Doctor doctor = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+        
+        if (doctor.getApprovalStatus() == ApprovalStatus.INACTIVE) {
+            doctor.setApprovalStatus(ApprovalStatus.APPROVED);
+        } else {
+            doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
+        }
+        
+        doctorRepository.save(doctor);
+        return "وضعیت پزشک با موفقیت تغییر کرد";
+    }
 }

@@ -42,4 +42,15 @@ public class AdminController {
         String result = adminService.reviewDoctor(doctorId, request, adminId);
         return ResponseEntity.ok(Map.of("message", result));
     }
+
+    // --- APIهای جدید برای پنل ادمین ---
+    @GetMapping("/doctors")
+    public ResponseEntity<List<Doctor>> getAllDoctors() {
+        return ResponseEntity.ok(adminService.getAllDoctors());
+    }
+
+    @PutMapping("/doctors/{doctorId}/toggle-status")
+    public ResponseEntity<?> toggleDoctorStatus(@PathVariable Long doctorId) {
+        return ResponseEntity.ok(Map.of("message", adminService.toggleDoctorStatus(doctorId)));
+    }
 }

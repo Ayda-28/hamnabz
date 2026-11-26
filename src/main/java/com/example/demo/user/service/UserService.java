@@ -14,10 +14,12 @@ import com.example.demo.user.dto.LoginResponse;
 import com.example.demo.user.dto.RegisterRequest;
 import com.example.demo.user.entity.Doctor;
 import com.example.demo.user.entity.Patient;
+import com.example.demo.user.entity.Secretary;
 import com.example.demo.user.entity.User;
 import com.example.demo.user.enums.Role;
 import com.example.demo.user.repository.DoctorRepository;
 import com.example.demo.user.repository.PatientRepository;
+import com.example.demo.user.repository.SecretaryRepository;
 import com.example.demo.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,16 +31,22 @@ public class UserService {
     private final UserRepository userRepository;
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
+    private final SecretaryRepository secretaryRepository;
     private final ConsentService consentService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public UserService(UserRepository userRepository, PatientRepository patientRepository,
-                       DoctorRepository doctorRepository, ConsentService consentService,
-                       PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public UserService(UserRepository userRepository, 
+                       PatientRepository patientRepository,
+                       DoctorRepository doctorRepository, 
+                       SecretaryRepository secretaryRepository,
+                       ConsentService consentService,
+                       PasswordEncoder passwordEncoder, 
+                       JwtService jwtService) {
         this.userRepository = userRepository;
         this.patientRepository = patientRepository;
         this.doctorRepository = doctorRepository;
+        this.secretaryRepository = secretaryRepository;
         this.consentService = consentService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -97,6 +105,7 @@ public class UserService {
         String approvalStatus = null;
         String rejectionReason = null;
 
+        // پیدا کردن آیدی پروفایل بر اساس نقش
         if (user.getRole() == Role.PATIENT) {
             profileId = patientRepository.findByUserId(user.getId()).map(Patient::getId).orElse(null);
         } else if (user.getRole() == Role.DOCTOR) {
@@ -107,10 +116,14 @@ public class UserService {
                 approvalStatus = doctor.getApprovalStatus().name();
                 rejectionReason = doctor.getRejectionReason();
                 
-                // اگر پزشک INACTIVE است، اجازه ورود نده
                 if ("INACTIVE".equals(approvalStatus)) {
                     throw new RuntimeException("حساب پزشکی شما توسط مدیر غیرفعال شده است");
                 }
+            }
+        } else if (user.getRole() == Role.SECRETARY) { // <--- اضافه شد
+            Secretary secretary = secretaryRepository.findByUserId(user.getId()).orElse(null);
+            if (secretary != null) {
+                doctorId = secretary.getDoctor().getId(); // پیدا کردن پزشک مربوطه
             }
         }
 
