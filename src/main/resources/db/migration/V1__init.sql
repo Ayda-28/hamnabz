@@ -159,3 +159,12 @@ create table medical_info (
     constraint ck_minfo_drug_allergy check (is_drug_allergy = 0 or type = 'ALLERGY'),
     index idx_minfo_patient_type (patient_id, type)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table visits (
+    id             bigint   not null auto_increment,
+    appointment_id bigint   not null,
+    doctor_id      bigint   not null,
+    patient_id     bigint   not null,
+    created_at     datetime not null default current_timestamp
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
