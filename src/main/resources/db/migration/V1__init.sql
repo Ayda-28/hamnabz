@@ -1,4 +1,4 @@
--- MySQL
+-- MySQL8
 -- InnoDB + utf8mb4 = Farsi text
 
 -- 1. Identity
@@ -158,4 +158,108 @@ create table medical_info (
     constraint ck_minfo_type check (type in ('DISEASE','MEDICATION','ALLERGY')),
     constraint ck_minfo_drug_allergy check (is_drug_allergy = 0 or type = 'ALLERGY'),
     index idx_minfo_patient_type (patient_id, type)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table visits (
+    id             bigint   not null auto_increment,
+    appointment_id bigint   not null,
+    doctor_id      bigint   not null,
+    patient_id     bigint   not null,
+    created_at     datetime not null default current_timestamp,
+    constraint pk_visits primary key (id),
+    constraint uq_visits_appointment unique (appointment_id),
+    constraint fk_visits_appointment foreign key (appointment_id) references appointments (id),
+    constraint fk_visits_doctor foreign key (doctor_id) references doctors (id),
+    constraint fk_visits_patient foreign key (patient_id) references patients (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table visit_versions (
+    id                bigint   not null auto_increment,
+    visit_id          bigint   not null,
+    version_no        smallint not null,
+    patient_condition text     not null,
+    treatment_actions text     not null,
+    edited_by         bigint   not null,
+    created_at        datetime not null default current_timestamp,
+    constraint pk_visit_versions primary key (id),
+    constraint uq_visit_versions unique (visit_id, version_no),
+    constraint fk_vv_visit foreign key (visit_id) references visits (id),
+    constraint fk_vv_edited_by foreign key (edited_by) references users (id),
+    constraint ck_vv_version check (version_no >= 1)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table prescriptions (
+    id         bigint   not null auto_increment,
+    visit_id   bigint   not null,
+    created_at datetime not null default current_timestamp,
+    constraint pk_prescriptions primary key (id),
+    constraint fk_presc_visit foreign key (visit_id) references visits (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table prescription_versions (
+    id               bigint   not null auto_increment,
+    prescription_id  bigint   not null,
+    version_no       smallint not null,
+    prescription_text text    not null,
+    edited_by        bigint   not null,
+    created_at       datetime not null default current_timestamp,
+    constraint pk_prescription_versions primary key (id),
+    constraint uq_prescription_versions unique (prescription_id, version_no),
+    constraint fk_pv_prescription foreign key (prescription_id) references prescriptions (id),
+    constraint fk_pv_edited_by foreign key (edited_by) references users (id),
+    constraint ck_pv_version check (version_no >= 1)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+-- 4. Consent and access control
+create table consents (
+    id              bigint      not null auto_increment,
+    patient_id      bigint      not null,
+    consent_version varchar(10) not null,
+    accepted_at     datetime    not null default current_timestamp,
+    constraint pk_consents primary key (id),
+    constraint fk_consents_patient foreign key (patient_id) references patients (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table access_revocations (
+    id          bigint   not null auto_increment,
+    patient_id  bigint   not null,
+    doctor_id   bigint   not null,
+    revoked_at  datetime not null default current_timestamp,
+    restored_at datetime null,
+    constraint pk_access_revocations primary key (id),
+    constraint uq_revocations_pair unique (patient_id, doctor_id),
+    constraint fk_rev_patient foreign key (patient_id) references patients (id),
+    constraint fk_rev_doctor foreign key (doctor_id) references doctors (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+-- 5. System tables
+create table notifications (
+    id             bigint       not null auto_increment,
+    user_id        bigint       not null,
+    appointment_id bigint       null,
+    type           varchar(30)  not null,
+    message        varchar(300) not null,
+    is_read        tinyint(1)   not null default 0,
+    created_at     datetime     not null default current_timestamp,
+    constraint pk_notifications primary key (id),
+    constraint fk_notif_user foreign key (user_id) references users (id),
+    constraint fk_notif_appointment foreign key (appointment_id) references appointments (id),
+    index idx_notif_user_read_created (user_id, is_read, created_at)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table audit_logs (
+    id                bigint      not null auto_increment,
+    actor_user_id     bigint      null,                  -- NULL = خوده سیستم
+    target_patient_id bigint      null,
+    action            varchar(40) not null,
+    entity_type       varchar(40) not null,
+    entity_id         bigint      not null,
+    details           text        null,
+    created_at        datetime    not null default current_timestamp,
+    constraint pk_audit_logs primary key (id),
+    constraint fk_audit_actor foreign key (actor_user_id) references users (id),
+    constraint fk_audit_target_patient foreign key (target_patient_id) references patients (id),
+    index idx_audit_actor_created (actor_user_id, created_at),
+    index idx_audit_target_created (target_patient_id, created_at),
+    index idx_audit_entity (entity_type, entity_id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
