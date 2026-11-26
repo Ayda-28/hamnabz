@@ -1,18 +1,10 @@
+-- MySQL
+-- InnoDB + utf8mb4 = Farsi text
+
 -- 1. Identity
-
-/*
-CREATE TABLE roles (
-    id   SMALLINT    NOT NULL AUTO_INCREMENT,
-    name VARCHAR(20) NOT NULL,
-    CONSTRAINT pk_roles PRIMARY KEY (id),
-    CONSTRAINT uq_roles_name UNIQUE (name),
-    CONSTRAINT ck_roles_name CHECK (name IN ('PATIENT','DOCTOR','SECRETARY','ADMIN'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-*/
-
 create table users (
     id            bigint       not null auto_increment,
-    role_id       smallint     not null,
+    role          varchar(20)  not null,
     username      varchar(50)  null,
     phone         varchar(15)  null,
     first_name    varchar(60)  not null,
@@ -21,15 +13,16 @@ create table users (
     is_active     tinyint(1)   not null default 1, -- check
     deleted_at    datetime     null,
     created_at    datetime     not null default current_timestamp, -- check
-    constraint pk_users primary key (id),
+    constraint pk_users primary key (id), -- check
     constraint uq_users_username unique (username),
     constraint uq_users_phone unique (phone),
-    constraint fk_users_role foreign key (role_id) references roles (id),
-    constraint ck_users_login_id check (username is not null or phone is not null)
+    constraint ck_users_role check (role in ('PATIENT','DOCTOR','SECRETARY','ADMIN')),
+    constraint ck_users_login_id check (username is not null or phone is not null),
+    index idx_users_role (role)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
 create table patients (
-    id            bigint   not null auto_increment,     -- نیازی به UNIQUE دیگه نداره بخاطر قید PK
+    id            bigint   not null auto_increment,  -- نیازی به UNIQUE دیگه نداره بخاطر قید PK
     user_id       bigint   not null,
     national_code char(10) not null,
     constraint pk_patients primary key (id),
@@ -50,6 +43,7 @@ create table doctors (
     approval_status    varchar(20)  not null default 'PENDING',
     reviewed_by        bigint       null,
     reviewed_at        datetime     null,
+    rejection_reason   varchar(250) null,
     created_at         datetime     not null default current_timestamp,
     constraint pk_doctors primary key (id),
     constraint uq_doctors_user unique (user_id),
@@ -65,20 +59,19 @@ create table secretaries (
     id         bigint   not null auto_increment,
     user_id    bigint   not null,
     doctor_id  bigint   not null,
-    created_at datetime not null default current_timestamp,         -- برای timestamp حتما not null نیاز داریم
+    created_at datetime not null default current_timestamp, -- برای timestamp حتما not null نیاز داریم
     constraint pk_secretaries primary key (id),
     constraint uq_secretaries_user unique (user_id),
-    constraint uq_secretaries_doctor unique (doctor_id),
     constraint fk_secretaries_user foreign key (user_id) references users (id),
     constraint fk_secretaries_doctor foreign key (doctor_id) references doctors (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
--- Scheduling & Appointments
-/*
+-- 2. Scheduling and appointments
+/* NOT used by the MVP
 CREATE TABLE working_schedules (
     id                 BIGINT    NOT NULL AUTO_INCREMENT,
     doctor_id          BIGINT    NOT NULL,
-    day_of_week        SMALLINT  NOT NULL,
+    day_of_week        SMALLINT  NOT NULL,              -- 0..6
     start_time         TIME      NOT NULL,
     end_time           TIME      NOT NULL,
     slot_minutes       SMALLINT  NOT NULL,
@@ -116,12 +109,11 @@ create table time_slots (
     doctor_id bigint      not null,
     start_at  datetime    not null,
     end_at    datetime    not null,
-    status    varchar(20) not null default 'AVAILABLE', --check?
+    status    varchar(20) not null default 'AVAILABLE', -- check?
     constraint pk_time_slots primary key (id),
     constraint uq_slots_doctor_start unique (doctor_id, start_at),
     constraint fk_slots_doctor foreign key (doctor_id) references doctors (id),
     constraint ck_slots_status check (status in ('AVAILABLE','BOOKED','BLOCKED')),
     constraint ck_slots_range check (end_at > start_at),
-    index idx_slots_doctor_status_start (doctor_id, status, start_at)  -- وقت های خالی دکتر برای ویزیت
+    index idx_slots_doctor_status_start (doctor_id, status, start_at)   -- وقت های خالی دکتر برای ویزیت
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
-
