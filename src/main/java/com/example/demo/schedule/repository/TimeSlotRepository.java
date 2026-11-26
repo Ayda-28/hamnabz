@@ -10,12 +10,11 @@ package com.example.demo.schedule.repository;
  */
 import com.example.demo.schedule.entity.TimeSlot;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
-@Repository
 public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
-    // پیدا کردن زمان‌های آزاد یک پزشک (برای نمایش به بیمار)
     List<TimeSlot> findByDoctorIdAndStatus(Long doctorId, com.example.demo.schedule.enums.SlotStatus status);
+    List<TimeSlot> findByDoctorIdAndStartAtBetween(Long doctorId, LocalDateTime start, LocalDateTime end);
 }

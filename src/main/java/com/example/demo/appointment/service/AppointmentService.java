@@ -21,6 +21,9 @@ import com.example.demo.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.util.List;
+
 @Service
 public class AppointmentService {
 
@@ -40,9 +43,23 @@ public class AppointmentService {
     @Transactional
     public String bookAppointment(Long userId, Long slotId) {
         TimeSlot slot = timeSlotRepository.findById(slotId).orElseThrow(() -> new RuntimeException("زمان یافت نشد"));
-        if (slot.getStatus() != SlotStatus.AVAILABLE) throw new RuntimeException("این زمان رزرو شده است");
+        if (slot.getStatus() != SlotStatus.AVAILABLE) {
+            throw new RuntimeException("این زمان قبلاً رزرو شده یا مسدود است");
+        }
 
         Patient patient = patientRepository.findByUserId(userId).orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
+        
+        // قانون تداخل: بیمار دو نوبت با فاصله کمتر از 1 ساعت نداشته باشد
+        List<Appointment> patientAppointments = appointmentRepository.findByPatientId(patient.getId());
+        for (Appointment appt : patientAppointments) {
+            if (appt.getStatus() == AppointmentStatus.RESERVED) {
+                long diffInMinutes = Math.abs(Duration.between(appt.getSlot().getStartAt(), slot.getStartAt()).toMinutes());
+                if (diffInMinutes < 60) {
+                    throw new RuntimeException("شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
+                }
+            }
+        }
+
         User bookedBy = userRepository.findById(userId).orElseThrow();
 
         Appointment appointment = new Appointment();

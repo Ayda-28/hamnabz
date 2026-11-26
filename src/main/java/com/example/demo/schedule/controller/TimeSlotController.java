@@ -8,6 +8,7 @@ package com.example.demo.schedule.controller;
  *
  * @author Parand
  */
+import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
 import com.example.demo.schedule.entity.TimeSlot;
 import com.example.demo.schedule.service.TimeSlotService;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -15,7 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -29,27 +30,26 @@ public class TimeSlotController {
         this.timeSlotService = timeSlotService;
     }
 
-    // ۱. ثبت زمان جدید (مخصوص پزشک)
-    @PostMapping("/doctor/{doctorId}")
-    public ResponseEntity<?> createSlot(
-            @PathVariable Long doctorId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startAt,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endAt) {
-        try {
-            TimeSlot slot = timeSlotService.createTimeSlot(doctorId, startAt, endAt);
-            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
-                    "message", "زمان با موفقیت ثبت شد",
-                    "slotId", slot.getId()
-            ));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+    @PostMapping("/doctor/{doctorId}/generate")
+    public ResponseEntity<?> generateSlots(@PathVariable Long doctorId, @RequestBody TimeSlotGenerateRequest request) {
+        List<TimeSlot> slots = timeSlotService.generateSlots(doctorId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "message", "زمان‌ها با موفقیت ثبت شدند",
+                "count", slots.size()
+        ));
     }
 
-    // ۲. دریافت زمان‌های آزاد یک پزشک (برای بیماران)
+    @PostMapping("/doctor/{doctorId}/leave")
+    public ResponseEntity<?> addLeave(
+            @PathVariable Long doctorId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        timeSlotService.addLeave(doctorId, startDate, endDate);
+        return ResponseEntity.ok(Map.of("message", "مرخصی ثبت شد و زمان‌های آن بازه مسدود شدند"));
+    }
+
     @GetMapping("/doctor/{doctorId}/available")
     public ResponseEntity<List<TimeSlot>> getAvailableSlots(@PathVariable Long doctorId) {
-        List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId);
-        return ResponseEntity.ok(slots);
+        return ResponseEntity.ok(timeSlotService.getAvailableSlotsForDoctor(doctorId));
     }
 }
