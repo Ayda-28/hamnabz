@@ -29,17 +29,20 @@ public class UserService {
     private final UserRepository userRepository;
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
+    private final ConsentService consentService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
     public UserService(UserRepository userRepository, 
                        PatientRepository patientRepository, 
                        DoctorRepository doctorRepository,
+                       ConsentService consentService,
                        PasswordEncoder passwordEncoder, 
                        JwtService jwtService) {
         this.userRepository = userRepository;
         this.patientRepository = patientRepository;
         this.doctorRepository = doctorRepository;
+        this.consentService = consentService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -65,8 +68,10 @@ public class UserService {
         Patient patient = new Patient();
         patient.setUser(user);
         patient.setNationalCode(request.getNationalCode());
-        patientRepository.save(patient);
-        
+        patient = patientRepository.save(patient); // خروجی را در متغیر ذخیره می‌کنیم
+
+        // ثبت رضایت‌نامه برای بیمار
+        consentService.accept(patient.getId());
 
         return "ثبت‌نام بیمار با موفقیت انجام شد";
     }
@@ -98,7 +103,7 @@ public class UserService {
             Doctor doctor = doctorRepository.findByUserId(user.getId()).orElse(null);
             if (doctor != null) {
                 doctorId = doctor.getId();
-                profileId = doctor.getId(); 
+                profileId = doctor.getId();
             }
         }
 
