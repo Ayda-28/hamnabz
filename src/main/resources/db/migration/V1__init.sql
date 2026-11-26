@@ -1,4 +1,4 @@
--- MySQL
+-- MySQL8
 -- InnoDB + utf8mb4 = Farsi text
 
 -- 1. Identity
@@ -165,6 +165,53 @@ create table visits (
     appointment_id bigint   not null,
     doctor_id      bigint   not null,
     patient_id     bigint   not null,
-    created_at     datetime not null default current_timestamp
+    created_at     datetime not null default current_timestamp,
+    constraint pk_visits primary key (id),
+    constraint uq_visits_appointment unique (appointment_id),
+    constraint fk_visits_appointment foreign key (appointment_id) references appointments (id),
+    constraint fk_visits_doctor foreign key (doctor_id) references doctors (id),
+    constraint fk_visits_patient foreign key (patient_id) references patients (id)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table visit_versions (
+    id                bigint   not null auto_increment,
+    visit_id          bigint   not null,
+    version_no        smallint not null,
+    patient_condition text     not null,
+    treatment_actions text     not null,
+    edited_by         bigint   not null,
+    created_at        datetime not null default current_timestamp,
+    constraint pk_visit_versions primary key (id),
+    constraint uq_visit_versions unique (visit_id, version_no),
+    constraint fk_vv_visit foreign key (visit_id) references visits (id),
+    constraint fk_vv_edited_by foreign key (edited_by) references users (id),
+    constraint ck_vv_version check (version_no >= 1)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table prescriptions (
+    id         bigint   not null auto_increment,
+    visit_id   bigint   not null,
+    created_at datetime not null default current_timestamp,
+    constraint pk_prescriptions primary key (id),
+    constraint fk_presc_visit foreign key (visit_id) references visits (id)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table prescription_versions (
+    id               bigint   not null auto_increment,
+    prescription_id  bigint   not null,
+    version_no       smallint not null,
+    prescription_text text    not null,
+    edited_by        bigint   not null,
+    created_at       datetime not null default current_timestamp,
+    constraint pk_prescription_versions primary key (id),
+    constraint uq_prescription_versions unique (prescription_id, version_no),
+    constraint fk_pv_prescription foreign key (prescription_id) references prescriptions (id),
+    constraint fk_pv_edited_by foreign key (edited_by) references users (id),
+    constraint ck_pv_version check (version_no >= 1)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+-- 4. Consent and access control
+
+
+-- 5. System tables
 
