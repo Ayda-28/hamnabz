@@ -142,3 +142,20 @@ create table appointments (
         or (status <> 'CANCELLED' and cancelled_at is null)),
     index idx_appt_patient_status (patient_id, status)      -- همون "my appointments"
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+-- 3. Medical data
+create table medical_info (
+    id              bigint       not null auto_increment,
+    patient_id      bigint       not null,
+    type            varchar(20)  not null,
+    title           varchar(120) not null,
+    note            varchar(500) null,
+    is_drug_allergy tinyint(1)   not null default 0,
+    created_at      datetime     not null default current_timestamp,
+    updated_at      datetime     not null default current_timestamp on update current_timestamp,
+    constraint pk_medical_info primary key (id),
+    constraint fk_minfo_patient foreign key (patient_id) references patients (id),
+    constraint ck_minfo_type check (type in ('DISEASE','MEDICATION','ALLERGY')),
+    constraint ck_minfo_drug_allergy check (is_drug_allergy = 0 or type = 'ALLERGY'),
+    index idx_minfo_patient_type (patient_id, type)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
