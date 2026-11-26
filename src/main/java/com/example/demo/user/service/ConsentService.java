@@ -32,4 +32,8 @@ public class ConsentService {
         consent.setPatient(patient);
         consentRepository.save(consent);
     }
+
+    public boolean hasAccepted(Long patientId) {
+        return consentRepository.existsByPatientId(patientId);
+    }
 }

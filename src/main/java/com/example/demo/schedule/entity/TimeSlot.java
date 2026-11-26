@@ -35,7 +35,10 @@ public class TimeSlot {
     @Column(nullable = false)
     private SlotStatus status = SlotStatus.AVAILABLE;
 
-    public TimeSlot() {}
+    @Version
+    private Integer version; // <--- اضافه شد برای جلوگیری از رزرو هم‌زمان
+
+    // Getters and Setters ...
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Doctor getDoctor() { return doctor; }
@@ -46,4 +49,6 @@ public class TimeSlot {
     public void setEndAt(LocalDateTime endAt) { this.endAt = endAt; }
     public SlotStatus getStatus() { return status; }
     public void setStatus(SlotStatus status) { this.status = status; }
+    public Integer getVersion() { return version; }
+    public void setVersion(Integer version) { this.version = version; }
 }

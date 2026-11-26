@@ -14,4 +14,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ConsentRepository extends JpaRepository<Consent, Long> {
+    boolean existsByPatientId(Long patientId);
 }

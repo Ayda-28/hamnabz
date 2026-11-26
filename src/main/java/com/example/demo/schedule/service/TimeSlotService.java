@@ -16,7 +16,6 @@ import com.example.demo.schedule.repository.DoctorLeaveRepository;
 import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.user.entity.Doctor;
 import com.example.demo.user.repository.DoctorRepository;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,35 +42,35 @@ public class TimeSlotService {
 
     @Transactional
     public List<TimeSlot> generateSlots(Long doctorId, TimeSlotGenerateRequest request) {
+        if (request.durationMinutes <= 0) {
+            throw new RuntimeException("مدت زمان هر نوبت باید بزرگتر از صفر باشد");
+        }
+
         Doctor doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
 
         List<TimeSlot> createdSlots = new ArrayList<>();
 
         for (LocalDate date : request.dates) {
-            // چک کردن مرخصی
             List<DoctorLeave> leaves = doctorLeaveRepository
                     .findByDoctorIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(doctorId, date, date);
             
             if (!leaves.isEmpty()) {
-                throw new RuntimeException("پزشک در تاریخ " + date + " مرخصی است.");
+                continue; // اگر مرخصی بود، از این تاریخ رد شو
             }
 
             LocalTime current = request.startTime;
-            while (current.plusMinutes(request.durationMinutes).isBefore(request.endTime) || 
-                   current.plusMinutes(request.durationMinutes).equals(request.endTime)) {
+            while (!current.plusMinutes(request.durationMinutes).isAfter(request.endTime)) {
+                LocalDateTime slotStartAt = LocalDateTime.of(date, current);
                 
-                TimeSlot slot = new TimeSlot();
-                slot.setDoctor(doctor);
-                slot.setStartAt(LocalDateTime.of(date, current));
-                slot.setEndAt(LocalDateTime.of(date, current.plusMinutes(request.durationMinutes)));
-                slot.setStatus(SlotStatus.AVAILABLE);
-
-                try {
+                // بررسی اینکه این زمان از قبل وجود نداشته باشد
+                if (!timeSlotRepository.existsByDoctorIdAndStartAt(doctorId, slotStartAt)) {
+                    TimeSlot slot = new TimeSlot();
+                    slot.setDoctor(doctor);
+                    slot.setStartAt(slotStartAt);
+                    slot.setEndAt(slotStartAt.plusMinutes(request.durationMinutes));
+                    slot.setStatus(SlotStatus.AVAILABLE);
                     createdSlots.add(timeSlotRepository.save(slot));
-                } catch (DataIntegrityViolationException e) {
-                    // اگر زمان تکراری بود، نادیده بگیر و برو بعدی
-                    System.out.println("زمان تکراری رد شد: " + slot.getStartAt());
                 }
                 
                 current = current.plusMinutes(request.durationMinutes);
@@ -91,12 +90,8 @@ public class TimeSlotService {
         leave.setEndDate(endDate);
         doctorLeaveRepository.save(leave);
 
-        // مسدود کردن زمان‌های آزاد در این بازه
         List<TimeSlot> slots = timeSlotRepository.findByDoctorIdAndStartAtBetween(
-                doctorId, 
-                startDate.atStartOfDay(), 
-                endDate.atTime(LocalTime.MAX)
-        );
+                doctorId, startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
 
         for (TimeSlot slot : slots) {
             if (slot.getStatus() == SlotStatus.AVAILABLE) {
