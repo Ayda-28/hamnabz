@@ -112,11 +112,16 @@ create table doctor_leaves (
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
 create table time_slots (
-    id bigint not null auto_increment,
-    doctor_id bigint not null,
-    start_at datetime not null,
-    end_at datetime not null,
-    status varchar(20) not null,
-    constraint pk_time_slots primary key (id)
-);
+    id        bigint      not null auto_increment,
+    doctor_id bigint      not null,
+    start_at  datetime    not null,
+    end_at    datetime    not null,
+    status    varchar(20) not null default 'AVAILABLE', --check?
+    constraint pk_time_slots primary key (id),
+    constraint uq_slots_doctor_start unique (doctor_id, start_at),
+    constraint fk_slots_doctor foreign key (doctor_id) references doctors (id),
+    constraint ck_slots_status check (status in ('AVAILABLE','BOOKED','BLOCKED')),
+    constraint ck_slots_range check (end_at > start_at),
+    index idx_slots_doctor_status_start (doctor_id, status, start_at)  -- وقت های خالی دکتر برای ویزیت
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
 
