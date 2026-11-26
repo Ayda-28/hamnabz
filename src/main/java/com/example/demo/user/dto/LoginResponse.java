@@ -13,20 +13,26 @@ public class LoginResponse {
     private String role;
     private Long userId;
     private Long profileId;
-    private Long doctorId; // فیلد جدید برای پزشکان
+    private Long doctorId;
+    private String approvalStatus;   // برای پزشکان (PENDING/APPROVED/REJECTED/INACTIVE)
+    private String rejectionReason;  // اگر رد شده باشد
 
-    public LoginResponse(String token, String role, Long userId, Long profileId, Long doctorId) {
+    public LoginResponse(String token, String role, Long userId, Long profileId, Long doctorId,
+                         String approvalStatus, String rejectionReason) {
         this.token = token;
         this.role = role;
         this.userId = userId;
         this.profileId = profileId;
         this.doctorId = doctorId;
+        this.approvalStatus = approvalStatus;
+        this.rejectionReason = rejectionReason;
     }
 
-    // Getters
     public String getToken() { return token; }
     public String getRole() { return role; }
     public Long getUserId() { return userId; }
     public Long getProfileId() { return profileId; }
     public Long getDoctorId() { return doctorId; }
+    public String getApprovalStatus() { return approvalStatus; }
+    public String getRejectionReason() { return rejectionReason; }
 }

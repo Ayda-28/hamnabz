@@ -33,12 +33,9 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public UserService(UserRepository userRepository, 
-                       PatientRepository patientRepository, 
-                       DoctorRepository doctorRepository,
-                       ConsentService consentService,
-                       PasswordEncoder passwordEncoder, 
-                       JwtService jwtService) {
+    public UserService(UserRepository userRepository, PatientRepository patientRepository,
+                       DoctorRepository doctorRepository, ConsentService consentService,
+                       PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
         this.patientRepository = patientRepository;
         this.doctorRepository = doctorRepository;
@@ -68,16 +65,13 @@ public class UserService {
         Patient patient = new Patient();
         patient.setUser(user);
         patient.setNationalCode(request.getNationalCode());
-        patient = patientRepository.save(patient); // خروجی را در متغیر ذخیره می‌کنیم
-
-        // ثبت رضایت‌نامه برای بیمار
+        patient = patientRepository.save(patient);
         consentService.accept(patient.getId());
 
         return "ثبت‌نام بیمار با موفقیت انجام شد";
     }
 
     public LoginResponse login(LoginRequest request) {
-        // پیدا کردن کاربر با نام کاربری، موبایل یا کد ملی
         User user = userRepository.findByUsername(request.getUsername())
                 .or(() -> userRepository.findByPhone(request.getUsername()))
                 .or(() -> patientRepository.findByNationalCode(request.getUsername()).map(Patient::getUser))
@@ -87,7 +81,12 @@ public class UserService {
             throw new RuntimeException("نام کاربری یا رمز عبور اشتباه است");
         }
 
-        org.springframework.security.core.userdetails.User userDetails = 
+        // بررسی فعال بودن و حذف نشدن
+        if (!user.isActive() || user.getDeletedAt() != null) {
+            throw new RuntimeException("حساب کاربری شما غیرفعال یا حذف شده است");
+        }
+
+        org.springframework.security.core.userdetails.User userDetails =
             new org.springframework.security.core.userdetails.User(
                 user.getId().toString(), user.getPassword(), java.util.Collections.emptyList());
 
@@ -95,8 +94,9 @@ public class UserService {
 
         Long profileId = null;
         Long doctorId = null;
+        String approvalStatus = null;
+        String rejectionReason = null;
 
-        // پیدا کردن آیدی پروفایل بر اساس نقش
         if (user.getRole() == Role.PATIENT) {
             profileId = patientRepository.findByUserId(user.getId()).map(Patient::getId).orElse(null);
         } else if (user.getRole() == Role.DOCTOR) {
@@ -104,9 +104,17 @@ public class UserService {
             if (doctor != null) {
                 doctorId = doctor.getId();
                 profileId = doctor.getId();
+                approvalStatus = doctor.getApprovalStatus().name();
+                rejectionReason = doctor.getRejectionReason();
+                
+                // اگر پزشک INACTIVE است، اجازه ورود نده
+                if ("INACTIVE".equals(approvalStatus)) {
+                    throw new RuntimeException("حساب پزشکی شما توسط مدیر غیرفعال شده است");
+                }
             }
         }
 
-        return new LoginResponse(token, user.getRole().name(), user.getId(), profileId, doctorId);
+        return new LoginResponse(token, user.getRole().name(), user.getId(), profileId, doctorId,
+                                 approvalStatus, rejectionReason);
     }
 }

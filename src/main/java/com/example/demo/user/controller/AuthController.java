@@ -8,9 +8,11 @@ package com.example.demo.user.controller;
  *
  * @author Parand
  */
+import com.example.demo.user.dto.DoctorRegisterRequest;
 import com.example.demo.user.dto.LoginRequest;
 import com.example.demo.user.dto.LoginResponse;
 import com.example.demo.user.dto.RegisterRequest;
+import com.example.demo.user.service.DoctorService;
 import com.example.demo.user.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,26 +26,36 @@ import java.util.Map;
 public class AuthController {
 
     private final UserService userService;
+    private final DoctorService doctorService;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, DoctorService doctorService) {
         this.userService = userService;
+        this.doctorService = doctorService;
     }
 
     @PostMapping("/register/patient")
     public ResponseEntity<String> registerPatient(@Valid @RequestBody RegisterRequest request) {
         try {
-            String response = userService.registerPatient(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+            return ResponseEntity.status(HttpStatus.CREATED).body(userService.registerPatient(request));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // ثبت‌نام پزشک به اینجا منتقل شد
+    @PostMapping("/register/doctor")
+    public ResponseEntity<?> registerDoctor(@RequestBody DoctorRegisterRequest request) {
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", doctorService.registerDoctor(request)));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         try {
-            LoginResponse response = userService.login(request);
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok(userService.login(request));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
         }

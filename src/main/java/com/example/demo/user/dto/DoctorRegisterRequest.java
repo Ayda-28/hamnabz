@@ -9,6 +9,7 @@ package com.example.demo.user.dto;
  * @author Parand
  */
 public class DoctorRegisterRequest {
+    public String username; 
     public String firstName;
     public String lastName;
     public String phone;

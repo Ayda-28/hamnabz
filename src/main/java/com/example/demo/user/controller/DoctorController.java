@@ -8,17 +8,15 @@ package com.example.demo.user.controller;
  *
  * @author Parand
  */
-import com.example.demo.user.dto.DoctorRegisterRequest;
 import com.example.demo.user.entity.Doctor;
 import com.example.demo.user.service.DoctorService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
-import java.util.Map;
 
 @RestController
-@RequestMapping("/api/doctors")
+@RequestMapping("/api/public/doctors")
 public class DoctorController {
 
     private final DoctorService doctorService;
@@ -27,12 +25,7 @@ public class DoctorController {
         this.doctorService = doctorService;
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody DoctorRegisterRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", doctorService.registerDoctor(request)));
-    }
-
-    @GetMapping("/approved")
+    @GetMapping
     public ResponseEntity<List<Doctor>> getApprovedDoctors() {
         return ResponseEntity.ok(doctorService.getApprovedDoctors());
     }

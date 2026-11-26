@@ -8,6 +8,7 @@ package com.example.demo.user.entity;
  *
  * @author Parand
  */
+import com.fasterxml.jackson.annotation.JsonIgnore; 
 import com.example.demo.user.enums.Role;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -21,13 +22,14 @@ public class User {
     private Long id;
 
     @Column(unique = true)
-    private String username; 
+    private String username;
 
+    @JsonIgnore 
     @Column(name = "password_hash", nullable = false)
     private String password;
 
-    @Column(unique = true, length = 15, nullable = false)
-    private String phone; 
+    @Column(unique = true, length = 15) 
+    private String phone;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -48,9 +50,7 @@ public class User {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    public User() {}
-
-    // Getters and Setters
+    // ... Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getUsername() { return username; }

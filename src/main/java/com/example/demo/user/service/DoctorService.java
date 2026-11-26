@@ -34,11 +34,21 @@ public class DoctorService {
     }
 
     public String registerDoctor(DoctorRegisterRequest request) {
-        if (userRepository.existsByPhone(request.phone)) {
+        if (request.phone != null && userRepository.existsByPhone(request.phone)) {
             throw new RuntimeException("شماره موبایل تکراری است");
+        }
+        if (request.username != null && userRepository.existsByUsername(request.username)) {
+            throw new RuntimeException("نام کاربری تکراری است");
+        }
+        // چک کردن تکراری نبودن شماره نظام پزشکی
+        boolean licenseExists = doctorRepository.findAll().stream()
+                .anyMatch(d -> d.getMedicalLicenseNo() != null && d.getMedicalLicenseNo().equals(request.medicalLicenseNo));
+        if (licenseExists) {
+            throw new RuntimeException("شماره نظام پزشکی تکراری است");
         }
 
         User user = new User();
+        user.setUsername(request.username);
         user.setFirstName(request.firstName);
         user.setLastName(request.lastName);
         user.setPhone(request.phone);
@@ -55,7 +65,7 @@ public class DoctorService {
         doctor.setClinicAddress(request.clinicAddress);
         doctor.setExperienceYears(request.experienceYears);
         doctor.setEducation(request.education);
-        doctor.setApprovalStatus(ApprovalStatus.PENDING); // در انتظار تأیید
+        doctor.setApprovalStatus(ApprovalStatus.PENDING);
         doctorRepository.save(doctor);
 
         return "درخواست عضویت پزشک ثبت شد و در انتظار تأیید مدیر است.";

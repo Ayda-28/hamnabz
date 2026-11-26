@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/appointments")
+@RequestMapping("/api/patients/me/appointments")
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
@@ -25,20 +25,15 @@ public class AppointmentController {
         this.appointmentService = appointmentService;
     }
 
-    // حالا فقط به slotId نیاز داریم. patientId از توکن گرفته می‌شود.
     public static class BookRequest {
         public Long slotId;
     }
 
-    @PostMapping("/book")
+    @PostMapping
     public ResponseEntity<?> bookAppointment(@RequestBody BookRequest request, Authentication authentication) {
         try {
-            // استخراج آیدی کاربر مستقیماً از توکن JWT
-            // چون در CustomUserDetailsService، نام کاربری را برابر با ID گذاشتیم
-            Long userId = Long.parseLong(authentication.getName()); 
-            
+            Long userId = Long.parseLong(authentication.getName());
             String result = appointmentService.bookAppointment(userId, request.slotId);
-            
             return ResponseEntity.ok(Map.of("message", result));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
