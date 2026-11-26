@@ -12,13 +12,15 @@ public class LoginResponse {
     private String token;
     private String role;
     private Long userId;
-    private Long profileId; // اگر بیمار باشد، آیدی پروفایل بیمار؛ اگر پزشک باشد، آیدی پروفایل پزشک
+    private Long profileId;
+    private Long doctorId; // فیلد جدید برای پزشکان
 
-    public LoginResponse(String token, String role, Long userId, Long profileId) {
+    public LoginResponse(String token, String role, Long userId, Long profileId, Long doctorId) {
         this.token = token;
         this.role = role;
         this.userId = userId;
         this.profileId = profileId;
+        this.doctorId = doctorId;
     }
 
     // Getters
@@ -26,4 +28,5 @@ public class LoginResponse {
     public String getRole() { return role; }
     public Long getUserId() { return userId; }
     public Long getProfileId() { return profileId; }
+    public Long getDoctorId() { return doctorId; }
 }

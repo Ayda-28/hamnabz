@@ -12,9 +12,11 @@ import com.example.demo.security.JwtService;
 import com.example.demo.user.dto.LoginRequest;
 import com.example.demo.user.dto.LoginResponse;
 import com.example.demo.user.dto.RegisterRequest;
+import com.example.demo.user.entity.Doctor;
 import com.example.demo.user.entity.Patient;
 import com.example.demo.user.entity.User;
 import com.example.demo.user.enums.Role;
+import com.example.demo.user.repository.DoctorRepository;
 import com.example.demo.user.repository.PatientRepository;
 import com.example.demo.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,13 +28,18 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PatientRepository patientRepository;
+    private final DoctorRepository doctorRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public UserService(UserRepository userRepository, PatientRepository patientRepository, 
-                       PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public UserService(UserRepository userRepository, 
+                       PatientRepository patientRepository, 
+                       DoctorRepository doctorRepository,
+                       PasswordEncoder passwordEncoder, 
+                       JwtService jwtService) {
         this.userRepository = userRepository;
         this.patientRepository = patientRepository;
+        this.doctorRepository = doctorRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -60,7 +67,6 @@ public class UserService {
         patient.setNationalCode(request.getNationalCode());
         patientRepository.save(patient);
         
-        // TODO: consentService.accept(patient.getId()); طبق درخواست نگار
 
         return "ثبت‌نام بیمار با موفقیت انجام شد";
     }
@@ -83,10 +89,19 @@ public class UserService {
         String token = jwtService.generateToken(user.getId(), userDetails);
 
         Long profileId = null;
+        Long doctorId = null;
+
+        // پیدا کردن آیدی پروفایل بر اساس نقش
         if (user.getRole() == Role.PATIENT) {
             profileId = patientRepository.findByUserId(user.getId()).map(Patient::getId).orElse(null);
+        } else if (user.getRole() == Role.DOCTOR) {
+            Doctor doctor = doctorRepository.findByUserId(user.getId()).orElse(null);
+            if (doctor != null) {
+                doctorId = doctor.getId();
+                profileId = doctor.getId(); 
+            }
         }
 
-        return new LoginResponse(token, user.getRole().name(), user.getId(), profileId);
+        return new LoginResponse(token, user.getRole().name(), user.getId(), profileId, doctorId);
     }
 }
