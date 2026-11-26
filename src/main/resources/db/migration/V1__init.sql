@@ -117,3 +117,15 @@ create table time_slots (
     constraint ck_slots_range check (end_at > start_at),
     index idx_slots_doctor_status_start (doctor_id, status, start_at)   -- وقت های خالی دکتر برای ویزیت
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table appointments (
+    id            bigint       not null auto_increment,
+    slot_id       bigint       not null,
+    patient_id    bigint       not null,
+    status        varchar(20)  not null default 'RESERVED',
+    booked_by     bigint       not null,
+    booked_at     datetime     not null default current_timestamp,
+    cancelled_by  bigint       null,                     -- ??
+    cancelled_at  datetime     null,
+    cancel_reason varchar(200) null
+);
