@@ -127,5 +127,18 @@ create table appointments (
     booked_at     datetime     not null default current_timestamp,
     cancelled_by  bigint       null,                     -- ??
     cancelled_at  datetime     null,
-    cancel_reason varchar(200) null
-);
+    cancel_reason varchar(200) null,
+    -- (FR-20): generated column
+    active_slot_id bigint generated always as (if(status = 'RESERVED', slot_id, null)) stored,
+    constraint pk_appointments primary key (id),
+    constraint uq_appointments_active_slot unique (active_slot_id),
+    constraint fk_appt_slot foreign key (slot_id) references time_slots (id),
+    constraint fk_appt_patient foreign key (patient_id) references patients (id),
+    constraint fk_appt_booked_by foreign key (booked_by) references users (id),
+    constraint fk_appt_cancelled_by foreign key (cancelled_by) references users (id),
+    constraint ck_appt_status check (status in ('RESERVED','CANCELLED','COMPLETED')),
+    constraint ck_appt_cancel_consistency check (
+        (status = 'CANCELLED' and cancelled_at is not null)
+        or (status <> 'CANCELLED' and cancelled_at is null)),
+    index idx_appt_patient_status (patient_id, status)      -- همون "my appointments"
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
