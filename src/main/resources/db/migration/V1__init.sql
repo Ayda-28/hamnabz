@@ -78,7 +78,7 @@ create table secretaries (
 CREATE TABLE working_schedules (
     id                 BIGINT    NOT NULL AUTO_INCREMENT,
     doctor_id          BIGINT    NOT NULL,
-    day_of_week        SMALLINT  NOT NULL,              -- 0..6
+    day_of_week        SMALLINT  NOT NULL,
     start_time         TIME      NOT NULL,
     end_time           TIME      NOT NULL,
     slot_minutes       SMALLINT  NOT NULL,
@@ -108,6 +108,15 @@ create table doctor_leaves (
     constraint fk_leaves_doctor foreign key (doctor_id) references doctors (id),
     constraint fk_leaves_created_by foreign key (created_by) references users (id),
     constraint ck_leaves_range check (end_at > start_at),
-    index idx_leaves_doctor_range (doctor_id, start_at, end_at) --check
+    index idx_leaves_doctor_range (doctor_id, start_at, end_at) -- check
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_unicode_ci;
+
+create table time_slots (
+    id bigint not null auto_increment,
+    doctor_id bigint not null,
+    start_at datetime not null,
+    end_at datetime not null,
+    status varchar(20) not null,
+    constraint pk_time_slots primary key (id)
+);
 
