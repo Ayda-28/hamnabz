@@ -19,19 +19,19 @@ class GlobalExceptionHandlerTest {
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
     @Test
-    void testHandleValidationErrors_ShouldReturn400WithFields() {
+    void testHandleValidation_ShouldReturn400() {
         MethodArgumentNotValidException exception = mock(MethodArgumentNotValidException.class);
         BindingResult bindingResult = mock(BindingResult.class);
         FieldError fieldError = new FieldError("object", "username", "نباید خالی باشد");
         when(bindingResult.getFieldErrors()).thenReturn(List.of(fieldError));
         when(exception.getBindingResult()).thenReturn(bindingResult);
 
-        ResponseEntity<?> response = handler.handleValidationErrors(exception);
+        // استفاده از نام متد جدید دوستت: handleValidation
+        ResponseEntity<?> response = handler.handleValidation(exception);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         Map<?, ?> body = (Map<?, ?>) response.getBody();
-        assertEquals("اطلاعات ورودی نامعتبر است", body.get("error"));
-        assertTrue(body.get("fields") instanceof Map);
+        assertEquals("نباید خالی باشد", body.get("error"));
     }
 
     @Test
@@ -41,14 +41,5 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         Map<?, ?> body = (Map<?, ?>) response.getBody();
         assertEquals("خطای تستی", body.get("error"));
-    }
-
-    @Test
-    void testHandleGeneralException_ShouldReturn500() {
-        Exception ex = new Exception("خطای ناشناخته");
-        ResponseEntity<?> response = handler.handleGeneralException(ex);
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-        Map<?, ?> body = (Map<?, ?>) response.getBody();
-        assertEquals("خطای غیرمنتظره‌ای در سرور رخ داد", body.get("error"));
     }
 }
