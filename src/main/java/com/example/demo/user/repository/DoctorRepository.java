@@ -19,4 +19,5 @@ import java.util.Optional;
 public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     Optional<Doctor> findByUserId(Long userId);
     List<Doctor> findByApprovalStatus(ApprovalStatus status);
+    boolean existsByMedicalLicenseNo(String medicalLicenseNo);
 }

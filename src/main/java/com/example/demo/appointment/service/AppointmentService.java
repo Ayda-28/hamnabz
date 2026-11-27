@@ -34,11 +34,11 @@ public class AppointmentService {
     private final UserRepository userRepository;
     private final NotificationService notificationService;
 
-    public AppointmentService(AppointmentRepository appointmentRepository, 
-                              TimeSlotRepository timeSlotRepository, 
-                              PatientRepository patientRepository, 
-                              UserRepository userRepository,
-                              NotificationService notificationService) {
+    public AppointmentService(AppointmentRepository appointmentRepository,
+            TimeSlotRepository timeSlotRepository,
+            PatientRepository patientRepository,
+            UserRepository userRepository,
+            NotificationService notificationService) {
         this.appointmentRepository = appointmentRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.patientRepository = patientRepository;
@@ -50,14 +50,18 @@ public class AppointmentService {
     public String bookAppointment(Long userId, Long slotId) {
         TimeSlot slot = timeSlotRepository.findById(slotId)
                 .orElseThrow(() -> new RuntimeException("زمان یافت نشد"));
-        
+
         if (slot.getStatus() != SlotStatus.AVAILABLE) {
             throw new RuntimeException("این زمان قبلاً رزرو شده یا مسدود است");
         }
 
+        if (slot.getStartAt().isBefore(java.time.LocalDateTime.now())) {
+            throw new RuntimeException("این زمان گذشته است");
+        }
+
         Patient patient = patientRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
-        
+
         // قانون تداخل: بیمار دو نوبت با فاصله کمتر از 1 ساعت در یک روز نداشته باشد
         List<Appointment> patientAppointments = appointmentRepository.findByPatientId(patient.getId());
         for (Appointment appt : patientAppointments) {
