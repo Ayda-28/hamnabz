@@ -12,6 +12,7 @@ import com.example.demo.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer; // این import اضافه شد
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -31,31 +32,21 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+            .cors(Customizer.withDefaults()) // این خط اضافه شد تا CORS کار کند
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // مسیرهای عمومی
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/public/**").permitAll()
                 .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/pages/**", "/Front-end/**").permitAll()
-
-                // مسیرهای مربوط به نقش‌ها
                 .requestMatchers("/api/patients/**").hasRole("PATIENT")
                 .requestMatchers("/api/doctors/**").hasRole("DOCTOR")
                 .requestMatchers("/api/secretaries/**").hasRole("SECRETARY")
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-
-                // فقط متد GET برای دیدن زمان‌های آزاد یک پزشک، برای بیماران مجاز است
                 .requestMatchers(HttpMethod.GET, "/api/slots/doctor/*/available").authenticated()
-                
-                // بقیه مسیرهای زمان‌ها فقط برای پزشک و منشی
                 .requestMatchers("/api/slots/**").hasAnyRole("DOCTOR", "SECRETARY")
-
-                // هر درخواست دیگری نیاز به احراز هویت دارد
                 .anyRequest().authenticated()
             )
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
