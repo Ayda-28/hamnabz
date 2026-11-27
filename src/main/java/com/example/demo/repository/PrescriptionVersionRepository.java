@@ -1,0 +1,13 @@
+package com.example.demo.repository;
+
+import com.example.demo.entity.PrescriptionVersion;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PrescriptionVersionRepository extends JpaRepository<PrescriptionVersion, Long> {
+
+    List<PrescriptionVersion> findByPrescriptionIdOrderByVersionNoDesc(Long prescriptionId);
+
+    Optional<PrescriptionVersion> findFirstByPrescriptionIdOrderByVersionNoDesc(Long prescriptionId);
+}
