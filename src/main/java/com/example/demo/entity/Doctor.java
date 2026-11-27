@@ -98,4 +98,11 @@ public class Doctor {
     public void setClinicName(String clinicName) {
         this.clinicName = clinicName;
     }
+    public ApprovalStatus getApprovalStatus() {
+        return approvalStatus;
+    }
+
+    public void setApprovalStatus(ApprovalStatus approvalStatus) {
+        this.approvalStatus = approvalStatus;
+    }
 }

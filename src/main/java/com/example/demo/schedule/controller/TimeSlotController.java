@@ -46,10 +46,11 @@ public class TimeSlotController {
 
         Secretary sec = secretaryRepository.findByUserId(userId).orElse(null);
         if (sec != null) {
-            requireApproved(sec.getDoctor());
-            return sec.getDoctor().getId();
+            Doctor secDoctor = doctorRepository.findById(sec.getDoctor().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "پزشک مرتبط یافت نشد"));
+            requireApproved(secDoctor);
+            return secDoctor.getId();
         }
-
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "شما به پنل پزشک دسترسی ندارید");
     }
 
