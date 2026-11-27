@@ -1,21 +1,15 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.schedule.service;
 
-/**
- *
- * @author Parand
- */
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.DoctorLeave;
+import com.example.demo.entity.TimeSlot;
+import com.example.demo.entity.User;
+import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.repository.DoctorLeaveRepository;
+import com.example.demo.repository.DoctorRepository;
+import com.example.demo.repository.TimeSlotRepository;
+import com.example.demo.repository.UserRepository;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
-import com.example.demo.schedule.entity.DoctorLeave;
-import com.example.demo.schedule.entity.TimeSlot;
-import com.example.demo.schedule.enums.SlotStatus;
-import com.example.demo.schedule.repository.DoctorLeaveRepository;
-import com.example.demo.schedule.repository.TimeSlotRepository;
-import com.example.demo.user.entity.Doctor;
-import com.example.demo.user.repository.DoctorRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,13 +25,16 @@ public class TimeSlotService {
     private final TimeSlotRepository timeSlotRepository;
     private final DoctorRepository doctorRepository;
     private final DoctorLeaveRepository doctorLeaveRepository;
+    private final UserRepository userRepository;
 
-    public TimeSlotService(TimeSlotRepository timeSlotRepository, 
+    public TimeSlotService(TimeSlotRepository timeSlotRepository,
                            DoctorRepository doctorRepository,
-                           DoctorLeaveRepository doctorLeaveRepository) {
+                           DoctorLeaveRepository doctorLeaveRepository,
+                           UserRepository userRepository) {
         this.timeSlotRepository = timeSlotRepository;
         this.doctorRepository = doctorRepository;
         this.doctorLeaveRepository = doctorLeaveRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
@@ -52,18 +49,17 @@ public class TimeSlotService {
         List<TimeSlot> createdSlots = new ArrayList<>();
 
         for (LocalDate date : request.dates) {
-            List<DoctorLeave> leaves = doctorLeaveRepository
-                    .findByDoctorIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(doctorId, date, date);
-            
-            if (!leaves.isEmpty()) {
+            long leaves = doctorLeaveRepository.countOverlapping(
+                    doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());
+
+            if (leaves > 0) {
                 continue; // اگر مرخصی بود، از این تاریخ رد شو
             }
 
             LocalTime current = request.startTime;
             while (!current.plusMinutes(request.durationMinutes).isAfter(request.endTime)) {
                 LocalDateTime slotStartAt = LocalDateTime.of(date, current);
-                
-                // بررسی اینکه این زمان از قبل وجود نداشته باشد
+
                 if (!timeSlotRepository.existsByDoctorIdAndStartAt(doctorId, slotStartAt)) {
                     TimeSlot slot = new TimeSlot();
                     slot.setDoctor(doctor);
@@ -72,7 +68,7 @@ public class TimeSlotService {
                     slot.setStatus(SlotStatus.AVAILABLE);
                     createdSlots.add(timeSlotRepository.save(slot));
                 }
-                
+
                 current = current.plusMinutes(request.durationMinutes);
             }
         }
@@ -80,21 +76,30 @@ public class TimeSlotService {
     }
 
     @Transactional
-    public void addLeave(Long doctorId, LocalDate startDate, LocalDate endDate) {
+    public void addLeave(Long doctorId, Long actorUserId, LocalDate startDate, LocalDate endDate) {
+        if (endDate.isBefore(startDate)) {
+            throw new RuntimeException("تاریخ پایان مرخصی نمی‌تواند قبل از تاریخ شروع باشد");
+        }
+
         Doctor doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+        User actor = userRepository.findById(actorUserId)
+                .orElseThrow(() -> new RuntimeException("کاربر یافت نشد"));
+
+        LocalDateTime from = startDate.atStartOfDay();
+        LocalDateTime to = endDate.plusDays(1).atStartOfDay(); // پایان بازه (غیرشامل)
 
         DoctorLeave leave = new DoctorLeave();
         leave.setDoctor(doctor);
-        leave.setStartDate(startDate);
-        leave.setEndDate(endDate);
+        leave.setStartAt(from);
+        leave.setEndAt(to);
+        leave.setCreatedBy(actor);
         doctorLeaveRepository.save(leave);
 
-        List<TimeSlot> slots = timeSlotRepository.findByDoctorIdAndStartAtBetween(
-                doctorId, startDate.atStartOfDay(), endDate.atTime(LocalTime.MAX));
-
+        // فقط زمان‌های آزاد مسدود می‌شوند؛ نوبت‌های رزروشده حذف نمی‌شوند
+        List<TimeSlot> slots = timeSlotRepository.findByDoctorIdAndStartAtBetweenOrderByStartAt(doctorId, from, to);
         for (TimeSlot slot : slots) {
-            if (slot.getStatus() == SlotStatus.AVAILABLE) {
+            if (slot.getStatus() == SlotStatus.AVAILABLE && slot.getStartAt().isBefore(to)) {
                 slot.setStatus(SlotStatus.BLOCKED);
                 timeSlotRepository.save(slot);
             }

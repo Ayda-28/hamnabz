@@ -1,17 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.user.service;
 
-/**
- *
- * @author Parand
- */
-import com.example.demo.user.entity.Notification;
-import com.example.demo.user.entity.User;
-import com.example.demo.user.repository.NotificationRepository;
-import com.example.demo.user.repository.UserRepository;
+import com.example.demo.entity.Notification;
+import com.example.demo.entity.User;
+import com.example.demo.repository.NotificationRepository;
+import com.example.demo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -31,6 +23,7 @@ public class NotificationService {
         if (user != null) {
             Notification notification = new Notification();
             notification.setUser(user);
+            notification.setType("INFO");
             notification.setMessage(message);
             notificationRepository.save(notification);
         }

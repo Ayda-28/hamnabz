@@ -1,21 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.schedule.controller;
 
-/**
- *
- * @author Parand
- */
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.Secretary;
+import com.example.demo.entity.TimeSlot;
+import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.repository.DoctorRepository;
+import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
-import com.example.demo.schedule.entity.TimeSlot;
 import com.example.demo.schedule.service.TimeSlotService;
-import com.example.demo.user.entity.Doctor;
-import com.example.demo.user.entity.Secretary;
-import com.example.demo.user.enums.ApprovalStatus;
-import com.example.demo.user.repository.DoctorRepository;
-import com.example.demo.user.repository.SecretaryRepository;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,7 +27,7 @@ public class TimeSlotController {
     private final DoctorRepository doctorRepository;
     private final SecretaryRepository secretaryRepository;
 
-    public TimeSlotController(TimeSlotService timeSlotService, 
+    public TimeSlotController(TimeSlotService timeSlotService,
                               DoctorRepository doctorRepository,
                               SecretaryRepository secretaryRepository) {
         this.timeSlotService = timeSlotService;
@@ -45,15 +37,19 @@ public class TimeSlotController {
 
     private Long extractDoctorId(Authentication auth) {
         Long userId = Long.parseLong(auth.getName());
+
         Doctor doctor = doctorRepository.findByUserId(userId).orElse(null);
         if (doctor != null) {
             requireApproved(doctor);
             return doctor.getId();
         }
+
         Secretary sec = secretaryRepository.findByUserId(userId).orElse(null);
         if (sec != null) {
-            requireApproved(sec.getDoctor());
-            return sec.getDoctor().getId();
+            Doctor secDoctor = doctorRepository.findById(sec.getDoctor().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "پزشک مرتبط یافت نشد"));
+            requireApproved(secDoctor);
+            return secDoctor.getId();
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "شما به پنل پزشک دسترسی ندارید");
     }
@@ -80,7 +76,8 @@ public class TimeSlotController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             Authentication auth) {
         Long doctorId = extractDoctorId(auth);
-        timeSlotService.addLeave(doctorId, startDate, endDate);
+        Long actorUserId = Long.parseLong(auth.getName());
+        timeSlotService.addLeave(doctorId, actorUserId, startDate, endDate);
         return ResponseEntity.ok(Map.of("message", "مرخصی ثبت شد و زمان‌ها مسدود شدند"));
     }
 }

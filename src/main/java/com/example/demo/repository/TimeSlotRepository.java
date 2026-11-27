@@ -13,6 +13,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
 
+    List<TimeSlot> findByDoctorIdAndStatus(Long doctorId, SlotStatus status);
+
     List<TimeSlot> findByDoctorIdAndStatusAndStartAtBetweenOrderByStartAt(
             Long doctorId, SlotStatus status, LocalDateTime from, LocalDateTime to);
 

@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "users")
@@ -34,6 +35,7 @@ public class User {
     private String lastName;
 
     @Column(name = "password_hash", nullable = false, length = 100)
+    @JsonIgnore
     private String passwordHash;
 
     @Column(name = "is_active", nullable = false)

@@ -8,7 +8,7 @@ package com.example.demo.schedule.dto;
  *
  * @author Parand
  */
-import com.example.demo.schedule.entity.TimeSlot;
+import com.example.demo.entity.TimeSlot;
 import java.time.LocalDateTime;
 
 public record SlotResponse(Long id, LocalDateTime startAt, LocalDateTime endAt) {
