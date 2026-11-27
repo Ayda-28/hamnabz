@@ -17,6 +17,7 @@ import com.example.demo.user.repository.DoctorRepository;
 import com.example.demo.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -33,17 +34,26 @@ public class DoctorService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional
     public String registerDoctor(DoctorRegisterRequest request) {
-        if (request.phone != null && userRepository.existsByPhone(request.phone)) {
+        if (blank(request.username) || blank(request.password) || blank(request.firstName)
+                || blank(request.lastName) || blank(request.phone)
+                || blank(request.medicalLicenseNo) || blank(request.specialty)) {
+            throw new RuntimeException("فیلدهای الزامی را کامل کنید");
+        }
+        if (request.password.length() < 8) {
+            throw new RuntimeException("رمز عبور باید حداقل ۸ کاراکتر باشد");
+        }
+        if (!request.phone.matches("^09\\d{9}$")) {
+            throw new RuntimeException("فرمت شماره موبایل صحیح نیست");
+        }
+        if (userRepository.existsByPhone(request.phone)) {
             throw new RuntimeException("شماره موبایل تکراری است");
         }
-        if (request.username != null && userRepository.existsByUsername(request.username)) {
+        if (userRepository.existsByUsername(request.username)) {
             throw new RuntimeException("نام کاربری تکراری است");
         }
-        // چک کردن تکراری نبودن شماره نظام پزشکی
-        boolean licenseExists = doctorRepository.findAll().stream()
-                .anyMatch(d -> d.getMedicalLicenseNo() != null && d.getMedicalLicenseNo().equals(request.medicalLicenseNo));
-        if (licenseExists) {
+        if (doctorRepository.existsByMedicalLicenseNo(request.medicalLicenseNo)) {
             throw new RuntimeException("شماره نظام پزشکی تکراری است");
         }
 
@@ -69,6 +79,10 @@ public class DoctorService {
         doctorRepository.save(doctor);
 
         return "درخواست عضویت پزشک ثبت شد و در انتظار تأیید مدیر است.";
+    }
+
+    private boolean blank(String s) {
+        return s == null || s.trim().isEmpty();
     }
 
     public List<Doctor> getApprovedDoctors() {

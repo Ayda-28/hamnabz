@@ -14,6 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 
 @RestController
 @RequestMapping("/api/patients/me/appointments")
@@ -26,6 +27,7 @@ public class AppointmentController {
     }
 
     public static class BookRequest {
+
         public Long slotId;
     }
 
@@ -35,6 +37,9 @@ public class AppointmentController {
             Long userId = Long.parseLong(authentication.getName());
             String result = appointmentService.bookAppointment(userId, request.slotId);
             return ResponseEntity.ok(Map.of("message", result));
+        } catch (org.springframework.orm.ObjectOptimisticLockingFailureException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "این زمان همین الان توسط فرد دیگری رزرو شد. زمان دیگری انتخاب کنید."));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }

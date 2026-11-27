@@ -34,11 +34,12 @@ public class AuthController {
     }
 
     @PostMapping("/register/patient")
-    public ResponseEntity<String> registerPatient(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<?> registerPatient(@Valid @RequestBody RegisterRequest request) {
         try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(userService.registerPatient(request));
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("message", userService.registerPatient(request)));
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 
