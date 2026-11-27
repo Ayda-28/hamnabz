@@ -1,10 +1,10 @@
 package com.example.demo.user.controller;
 
 import com.example.demo.security.CurrentUserService;
-import com.example.demo.user.entity.Patient;
-import com.example.demo.user.entity.User;
-import com.example.demo.user.repository.PatientRepository;
-import com.example.demo.user.repository.UserRepository;
+import com.example.demo.entity.Patient;
+import com.example.demo.entity.User;
+import com.example.demo.repository.PatientRepository;
+import com.example.demo.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -42,7 +42,7 @@ class PatientProfileControllerTest {
     private com.example.demo.security.CustomUserDetailsService customUserDetailsService;
 
     @Test
-    @WithMockUser // این خط اضافه شده است
+    @WithMockUser
     void testGetMyProfile_ShouldReturnProfile() throws Exception {
         User user = new User();
         user.setId(1L);
@@ -58,7 +58,6 @@ class PatientProfileControllerTest {
         when(currentUserService.getCurrentUser()).thenReturn(user);
         when(patientRepository.findByUserId(1L)).thenReturn(Optional.of(patient));
 
-        // استفاده از user("...") برای شبیه‌سازی کاربر لاگین‌شده
         mockMvc.perform(get("/api/patient/profile").with(user("testuser")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("مبینا"))

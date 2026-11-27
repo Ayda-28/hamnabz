@@ -1,34 +1,41 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.user.controller;
 
-/**
- *
- * @author Parand
- */
 import com.example.demo.entity.Doctor;
+import com.example.demo.entity.User;
 import com.example.demo.repository.DoctorRepository;
+import com.example.demo.security.CurrentUserService;
+import com.example.demo.user.dto.DoctorProfileUpdateRequest;
+import com.example.demo.user.service.DoctorService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/doctors/me")
+@RequestMapping("/api/doctor/profile")
 public class DoctorProfileController {
 
     private final DoctorRepository doctorRepository;
+    private final DoctorService doctorService;
+    private final CurrentUserService currentUserService;
 
-    public DoctorProfileController(DoctorRepository doctorRepository) {
+    public DoctorProfileController(DoctorRepository doctorRepository, DoctorService doctorService, CurrentUserService currentUserService) {
         this.doctorRepository = doctorRepository;
+        this.doctorService = doctorService;
+        this.currentUserService = currentUserService;
     }
 
     @GetMapping
-    public ResponseEntity<?> getMyProfile(Authentication auth) {
-        Long userId = Long.parseLong(auth.getName());
-        Doctor doctor = doctorRepository.findByUserId(userId)
+    public ResponseEntity<?> getMyProfile() {
+        User user = currentUserService.getCurrentUser();
+        Doctor doctor = doctorRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
         return ResponseEntity.ok(doctor);
+    }
+
+    @PutMapping
+    public ResponseEntity<?> updateMyProfile(@Valid @RequestBody DoctorProfileUpdateRequest request) {
+        User user = currentUserService.getCurrentUser();
+        Doctor updatedDoctor = doctorService.updateProfile(user.getId(), request);
+        return ResponseEntity.ok(updatedDoctor);
     }
 }
