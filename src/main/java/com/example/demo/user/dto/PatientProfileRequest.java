@@ -3,6 +3,7 @@ package com.example.demo.user.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import com.example.demo.validation.NationalCode;
 
 public class PatientProfileRequest {
 
@@ -16,7 +17,7 @@ public class PatientProfileRequest {
 
     @NotBlank(message = "کد ملی نمی‌تواند خالی باشد")
     @Size(min = 10, max = 10, message = "کد ملی باید دقیقاً ۱۰ رقم باشد")
-    @Pattern(regexp = "^\\d{10}$", message = "کد ملی فقط باید شامل اعداد باشد")
+    @NationalCode
     private String nationalCode;
 
     @NotBlank(message = "شماره موبایل نمی‌تواند خالی باشد")
