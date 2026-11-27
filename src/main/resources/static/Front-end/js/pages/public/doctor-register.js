@@ -1,0 +1,3 @@
+function sendReq(){const ids=['b1','b2','b3','b4','b5','b6','b7','b8','b9','b10'];if(!chk(ids)){say('فیلدهای الزامی را کامل کنید.','e');return R()}const m=vMsg.ph($('#b4').value)||(!/^\d+$/.test(en($('#b2').value))?'شماره نظام پزشکی باید فقط عدد باشد.':'')||uq.no($('#b2').value)||uq.ph($('#b4').value)||uq.un($('#b9').value)||vMsg.pw($('#b10').value);if(m){say(m,'e');return R()}const g=i=>$('#'+i).value.trim(),q={id:Date.now(),n:g('b1'),no:en(g('b2')),sp:g('b3'),ph:en(g('b4')),cl:g('b5'),ad:g('b6'),ex:g('b7'),ed:g('b8'),u:en(g('b9')).toLowerCase(),pw:$('#b10').value,st:'w',dt:now()};D.reqs.unshift(q);S.ap=q.id;say('درخواست شما ثبت شد و در انتظار بررسی مدیر است.');redirect('dst')}
+$('#send-req').addEventListener('click',sendReq);
+R();

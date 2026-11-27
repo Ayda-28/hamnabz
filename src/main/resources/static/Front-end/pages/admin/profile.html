@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-page="mp" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پروفایل مدیر | هم‌نبض</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/panel.css">
+<script src="../../js/core/config.js"></script>
+<script src="../../js/core/storage.js"></script>
+<script src="../../js/core/guard.js"></script>
+</head>
+<body>
+<div class="ly">
+  <aside class="sd">
+    <div class="lg" data-logout>✚ هم‌نبض<span>.</span></div>
+    <p class="us"></p>
+    <a href="dashboard.html" data-nav>⌂ داشبورد</a>
+    <a href="requests.html" data-nav>✎ درخواست‌های عضویت</a>
+    <a href="doctors.html" data-nav>☺ حساب پزشکان</a>
+    <a href="stats.html" data-nav>▦ آمار و نوبت‌ها</a>
+    <a class="on" href="profile.html" data-nav>☺ پروفایل</a>
+    <a href="../../index.html" data-logout>← خروج</a>
+  </aside>
+  <main class="mn">
+    <div class="al" data-alert hidden><span data-alert-text></span><a data-close-alert>✕</a></div>
+    <h1>پروفایل مدیر</h1>
+    <div class="c">
+      <h3>اطلاعات حساب</h3>
+      <div class="row"><div><label>نام نمایشی</label><input id="e1"></div><div><label>نام کاربری</label><input id="e2"></div></div>
+      <h3 style="margin-top:20px">تغییر رمز عبور</h3>
+      <p class="nt">برای ذخیرهٔ هر تغییری، رمز عبور فعلی را وارد کنید. اگر نمی‌خواهید رمز را عوض کنید، فیلدهای رمز جدید را خالی بگذارید.</p>
+      <div class="row"><div><label>رمز عبور فعلی (الزامی)</label><input id="e3" type="password"></div><div></div><div><label>رمز جدید (حداقل ۸ کاراکتر)</label><input id="e4" type="password"></div><div><label>تکرار رمز جدید</label><input id="e5" type="password"></div></div>
+      <br><button id="save-acc">ذخیره تغییرات</button>
+    </div>
+  </main>
+</div>
+<script src="../../js/core/utils.js"></script>
+<script src="../../js/core/ui.js"></script>
+<script src="../../js/core/layout.js"></script>
+<script src="../../js/shared/account.js"></script>
+<script src="../../js/pages/admin/profile.js"></script>
+</body>
+</html>
