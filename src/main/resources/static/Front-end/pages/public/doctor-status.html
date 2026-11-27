@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-page="dst" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وضعیت درخواست پزشک | هم‌نبض</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/public.css">
+<script src="../../js/core/config.js"></script>
+<script src="../../js/core/storage.js"></script>
+<script src="../../js/core/guard.js"></script>
+</head>
+<body>
+<div class="hd">
+  <a class="lg" href="../../index.html" data-go>✚ هم‌نبض<span>.</span></a>
+  <nav><a href="../../index.html">خانه</a><a href="../../index.html#docs">پزشکان</a></nav>
+  <a class="btn o" href="login.html" data-go>ورود</a>
+  <a class="btn o" href="doctor-register.html" data-go>ثبت‌نام پزشک</a>
+  <a class="btn" href="register.html" data-go>ثبت‌نام بیمار</a>
+</div>
+<div class="au au-mid">
+  <div class="al" data-alert hidden><span data-alert-text></span><a data-close-alert>✕</a></div>
+  <div class="c txt-c" data-state="w" hidden>
+    <div style="font-size:48px">⏳</div><h1>در انتظار بررسی مدیر</h1>
+    <p>درخواست شما ثبت شده و هنوز بررسی نشده است. تا زمان تأیید به پنل پزشک و امکانات تخصصی دسترسی ندارید.</p>
+    <span class="tg w">در انتظار</span>
+  </div>
+  <div class="c txt-c" data-state="a" hidden>
+    <div style="font-size:48px">✅</div><h1>درخواست تأیید شد</h1>
+    <p>حساب شما فعال است و می‌توانید وارد پنل پزشک شوید.</p>
+    <span class="tg ok">فعال</span>
+  </div>
+  <div class="c txt-c" data-state="j" hidden>
+    <div style="font-size:48px">❌</div><h1>درخواست رد شد</h1>
+    <p id="reject-text" data-before="درخواست شما تأیید نشد." data-after="می‌توانید با اطلاعات اصلاح‌شده درخواست جدید ثبت کنید.">درخواست شما تأیید نشد. می‌توانید با اطلاعات اصلاح‌شده درخواست جدید ثبت کنید.</p>
+    <span class="tg e">ردشده</span>
+  </div>
+  <div class="c"><h3>اطلاعات ثبت‌شده</h3><div class="tw"><table><thead><tr><th>مورد</th><th>مقدار</th></tr></thead><tbody id="req-info"></tbody></table></div></div>
+  <div class="ac">
+    <button id="enter-panel" hidden>ورود به پنل پزشک</button>
+    <a class="btn" id="new-req" href="doctor-register.html" data-go hidden>ثبت درخواست جدید</a>
+    <a class="btn o" href="login.html" data-go>بازگشت</a>
+  </div>
+</div>
+<script src="../../js/core/utils.js"></script>
+<script src="../../js/core/ui.js"></script>
+<script src="../../js/pages/public/doctor-status.js"></script>
+</body>
+</html>
