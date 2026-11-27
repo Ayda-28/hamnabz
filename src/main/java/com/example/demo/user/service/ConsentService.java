@@ -1,17 +1,9 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.user.service;
 
-/**
- *
- * @author Parand
- */
-import com.example.demo.user.entity.Consent;
-import com.example.demo.user.entity.Patient;
-import com.example.demo.user.repository.ConsentRepository;
-import com.example.demo.user.repository.PatientRepository;
+import com.example.demo.entity.Consent;
+import com.example.demo.entity.Patient;
+import com.example.demo.repository.ConsentRepository;
+import com.example.demo.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -27,9 +19,10 @@ public class ConsentService {
     public void accept(Long patientId) {
         Patient patient = patientRepository.findById(patientId)
                 .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
-        
+
         Consent consent = new Consent();
         consent.setPatient(patient);
+        consent.setConsentVersion("v1.0");
         consentRepository.save(consent);
     }
 

@@ -8,7 +8,7 @@ package com.example.demo.user.controller;
  *
  * @author Parand
  */
-import com.example.demo.user.entity.Notification;
+import com.example.demo.entity.Notification;
 import com.example.demo.user.service.NotificationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;

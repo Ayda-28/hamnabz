@@ -8,7 +8,7 @@ package com.example.demo.user.controller;
  *
  * @author Parand
  */
-import com.example.demo.user.entity.Doctor;
+import com.example.demo.entity.Doctor;
 import com.example.demo.user.service.DoctorService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

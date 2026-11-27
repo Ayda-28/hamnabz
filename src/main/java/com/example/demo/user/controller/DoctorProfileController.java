@@ -8,8 +8,8 @@ package com.example.demo.user.controller;
  *
  * @author Parand
  */
-import com.example.demo.user.entity.Doctor;
-import com.example.demo.user.repository.DoctorRepository;
+import com.example.demo.entity.Doctor;
+import com.example.demo.repository.DoctorRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;

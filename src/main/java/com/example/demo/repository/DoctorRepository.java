@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.util.List;
 
 public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
@@ -15,9 +16,10 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     boolean existsByMedicalLicenseNo(String medicalLicenseNo);
 
-    Page<Doctor> findByApprovalStatus(ApprovalStatus status, Pageable pageable);
+    List<Doctor> findByApprovalStatus(ApprovalStatus status);
 
     long countByApprovalStatus(ApprovalStatus status);
+
 
     @Query("""
             select d from Doctor d join d.user u

@@ -1,28 +1,21 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.appointment.service;
 
-/**
- *
- * @author Parand
- */
-import com.example.demo.appointment.entity.Appointment;
-import com.example.demo.appointment.enums.AppointmentStatus;
-import com.example.demo.appointment.repository.AppointmentRepository;
-import com.example.demo.schedule.entity.TimeSlot;
-import com.example.demo.schedule.enums.SlotStatus;
-import com.example.demo.schedule.repository.TimeSlotRepository;
-import com.example.demo.user.entity.Patient;
-import com.example.demo.user.entity.User;
-import com.example.demo.user.repository.PatientRepository;
-import com.example.demo.user.repository.UserRepository;
+import com.example.demo.entity.Appointment;
+import com.example.demo.entity.Patient;
+import com.example.demo.entity.TimeSlot;
+import com.example.demo.entity.User;
+import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.repository.PatientRepository;
+import com.example.demo.repository.TimeSlotRepository;
+import com.example.demo.repository.UserRepository;
 import com.example.demo.user.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -35,10 +28,10 @@ public class AppointmentService {
     private final NotificationService notificationService;
 
     public AppointmentService(AppointmentRepository appointmentRepository,
-            TimeSlotRepository timeSlotRepository,
-            PatientRepository patientRepository,
-            UserRepository userRepository,
-            NotificationService notificationService) {
+                              TimeSlotRepository timeSlotRepository,
+                              PatientRepository patientRepository,
+                              UserRepository userRepository,
+                              NotificationService notificationService) {
         this.appointmentRepository = appointmentRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.patientRepository = patientRepository;
@@ -48,14 +41,15 @@ public class AppointmentService {
 
     @Transactional
     public String bookAppointment(Long userId, Long slotId) {
-        TimeSlot slot = timeSlotRepository.findById(slotId)
+        // قفل ردیف: دو بیمار نمی‌توانند هم‌زمان یک زمان را بگیرند
+        TimeSlot slot = timeSlotRepository.findByIdForUpdate(slotId)
                 .orElseThrow(() -> new RuntimeException("زمان یافت نشد"));
 
         if (slot.getStatus() != SlotStatus.AVAILABLE) {
             throw new RuntimeException("این زمان قبلاً رزرو شده یا مسدود است");
         }
 
-        if (slot.getStartAt().isBefore(java.time.LocalDateTime.now())) {
+        if (slot.getStartAt().isBefore(LocalDateTime.now())) {
             throw new RuntimeException("این زمان گذشته است");
         }
 
@@ -63,12 +57,13 @@ public class AppointmentService {
                 .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
 
         // قانون تداخل: بیمار دو نوبت با فاصله کمتر از 1 ساعت در یک روز نداشته باشد
-        List<Appointment> patientAppointments = appointmentRepository.findByPatientId(patient.getId());
+        List<Appointment> patientAppointments =
+                appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(patient.getId());
         for (Appointment appt : patientAppointments) {
             if (appt.getStatus() == AppointmentStatus.RESERVED) {
-                // چک می‌کنیم که تاریخ نوبت قبلی با تاریخ نوبت جدید یکی باشد
                 if (appt.getSlot().getStartAt().toLocalDate().equals(slot.getStartAt().toLocalDate())) {
-                    long diffInMinutes = Math.abs(Duration.between(appt.getSlot().getStartAt(), slot.getStartAt()).toMinutes());
+                    long diffInMinutes = Math.abs(
+                            Duration.between(appt.getSlot().getStartAt(), slot.getStartAt()).toMinutes());
                     if (diffInMinutes < 60) {
                         throw new RuntimeException("شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
                     }
