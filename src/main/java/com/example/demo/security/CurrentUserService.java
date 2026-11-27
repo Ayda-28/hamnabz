@@ -18,17 +18,27 @@ public class CurrentUserService {
         this.userRepository = userRepository;
     }
 
-    public String getCurrentUsername() {
+    /**
+     * آیدی عددی کاربر لاگین‌شده را برمی‌گرداند.
+     */
+    public Long getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || authentication.getName().equals("anonymousUser")) {
             throw new RuntimeException("کاربر لاگین نشده است");
         }
-        return authentication.getName();
+        try {
+            return Long.parseLong(authentication.getName());
+        } catch (NumberFormatException e) {
+            throw new RuntimeException("شناسه کاربر نامعتبر است");
+        }
     }
 
+    /**
+     * موجودیت کاربر (User) کاربر لاگین‌شده را از دیتابیس برمی‌گرداند.
+     */
     public User getCurrentUser() {
-        String username = getCurrentUsername();
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("کاربر با این نام کاربری یافت نشد"));
+        Long userId = getCurrentUserId();
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("کاربر با این شناسه یافت نشد"));
     }
 }
