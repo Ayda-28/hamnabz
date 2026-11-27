@@ -18,9 +18,11 @@ public class RegisterRequest {
     @Size(min = 8, message = "رمز عبور باید حداقل ۸ کاراکتر باشد")
     private String password;
 
+        @NotBlank(message = "شماره موبایل الزامی است")
     @Pattern(regexp = "^09\\d{9}$", message = "فرمت شماره موبایل صحیح نیست")
     private String phone;
 
+    @NotBlank(message = "کد ملی الزامی است")
     @Pattern(regexp = "^\\d{10}$", message = "کد ملی باید ۱۰ رقم باشد")
     private String nationalCode;
 
