@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/doctor/profile")
+@RequestMapping("/api/doctors/me")
 public class DoctorProfileController {
 
     private final DoctorRepository doctorRepository;
