@@ -12,4 +12,7 @@ public interface VisitRepository extends JpaRepository<Visit, Long> {
     List<Visit> findByPatientIdOrderByCreatedAtDesc(Long patientId);
 
     List<Visit> findByDoctorIdOrderByCreatedAtDesc(Long doctorId);
+
+    // ویزیت‌هایی که همین پزشک برای همین بیمار ثبت کرده (صفحه‌ی پرونده‌ی پزشک)
+    List<Visit> findByDoctorIdAndPatientIdOrderByCreatedAtDesc(Long doctorId, Long patientId);
 }

@@ -1,0 +1,129 @@
+package com.example.demo.user.service;
+
+import com.example.demo.entity.Appointment;
+import com.example.demo.entity.Prescription;
+import com.example.demo.entity.PrescriptionVersion;
+import com.example.demo.entity.User;
+import com.example.demo.entity.Visit;
+import com.example.demo.entity.VisitVersion;
+import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.repository.PrescriptionRepository;
+import com.example.demo.repository.PrescriptionVersionRepository;
+import com.example.demo.repository.UserRepository;
+import com.example.demo.repository.VisitRepository;
+import com.example.demo.repository.VisitVersionRepository;
+import com.example.demo.user.dto.VisitRequest;
+import com.example.demo.user.dto.VisitResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+/** (اولویت پایین) ثبت ویزیت و نسخه‌ی ساده توسط پزشک. هر ویرایش یک نسخه‌ی جدید می‌سازد. */
+@Service
+public class VisitService {
+
+    private final AppointmentRepository appointmentRepository;
+    private final VisitRepository visitRepository;
+    private final VisitVersionRepository visitVersionRepository;
+    private final PrescriptionRepository prescriptionRepository;
+    private final PrescriptionVersionRepository prescriptionVersionRepository;
+    private final UserRepository userRepository;
+    private final AuditLogService auditLogService;
+
+    public VisitService(AppointmentRepository appointmentRepository,
+                        VisitRepository visitRepository,
+                        VisitVersionRepository visitVersionRepository,
+                        PrescriptionRepository prescriptionRepository,
+                        PrescriptionVersionRepository prescriptionVersionRepository,
+                        UserRepository userRepository,
+                        AuditLogService auditLogService) {
+        this.appointmentRepository = appointmentRepository;
+        this.visitRepository = visitRepository;
+        this.visitVersionRepository = visitVersionRepository;
+        this.prescriptionRepository = prescriptionRepository;
+        this.prescriptionVersionRepository = prescriptionVersionRepository;
+        this.userRepository = userRepository;
+        this.auditLogService = auditLogService;
+    }
+
+    @Transactional
+    public VisitResponse record(Long doctorUserId, Long doctorId, Long appointmentId, VisitRequest request) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .filter(a -> a.getSlot().getDoctor().getId().equals(doctorId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "نوبت یافت نشد"));
+        if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "برای نوبت لغوشده ویزیت ثبت نمی‌شود");
+        }
+
+        // با ثبت ویزیت، نوبت «انجام‌شده» می‌شود (اگر قبلاً انجام‌شده بود، تغییری نمی‌کند)
+        if (appointment.getStatus() == AppointmentStatus.RESERVED) {
+            appointment.setStatus(AppointmentStatus.COMPLETED);
+            appointmentRepository.save(appointment);
+        }
+
+        User editor = userRepository.getReferenceById(doctorUserId);
+        Visit visit = visitRepository.findByAppointmentId(appointmentId)
+                .orElseGet(() -> createVisit(appointment));
+
+        int visitVersionNo = addVisitVersion(visit, request, editor);
+
+        Integer prescriptionVersionNo = null;
+        String prescriptionText = blankToNull(request.prescriptionText());
+        if (prescriptionText != null) {
+            prescriptionVersionNo = addPrescriptionVersion(visit, prescriptionText, editor);
+        }
+
+        auditLogService.log(doctorUserId, appointment.getPatient().getId(), "RECORD_VISIT", "visit", visit.getId(), null);
+        return new VisitResponse(visit.getId(), visitVersionNo, prescriptionVersionNo);
+    }
+
+    private Visit createVisit(Appointment appointment) {
+        Visit visit = new Visit();
+        visit.setAppointment(appointment);
+        visit.setDoctor(appointment.getSlot().getDoctor());
+        visit.setPatient(appointment.getPatient());
+        return visitRepository.save(visit);
+    }
+
+    private int addVisitVersion(Visit visit, VisitRequest request, User editor) {
+        int next = visitVersionRepository.findFirstByVisitIdOrderByVersionNoDesc(visit.getId())
+                .map(v -> v.getVersionNo() + 1)
+                .orElse(1);
+        VisitVersion version = new VisitVersion();
+        version.setVisit(visit);
+        version.setVersionNo((short) next);
+        version.setPatientCondition(request.patientCondition().trim());
+        // ستون treatment_actions در دیتابیس NOT NULL است؛ اگر پزشک چیزی ننوشته، رشته‌ی خالی ذخیره می‌شود
+        String actions = blankToNull(request.treatmentActions());
+        version.setTreatmentActions(actions == null ? "" : actions);
+        version.setEditedBy(editor);
+        visitVersionRepository.save(version);
+        return next;
+    }
+
+    private int addPrescriptionVersion(Visit visit, String text, User editor) {
+        Prescription prescription = prescriptionRepository.findByVisitId(visit.getId()).stream()
+                .findFirst()
+                .orElseGet(() -> {
+                    Prescription p = new Prescription();
+                    p.setVisit(visit);
+                    return prescriptionRepository.save(p);
+                });
+        int next = prescriptionVersionRepository.findFirstByPrescriptionIdOrderByVersionNoDesc(prescription.getId())
+                .map(v -> v.getVersionNo() + 1)
+                .orElse(1);
+        PrescriptionVersion version = new PrescriptionVersion();
+        version.setPrescription(prescription);
+        version.setVersionNo((short) next);
+        version.setPrescriptionText(text);
+        version.setEditedBy(editor);
+        prescriptionVersionRepository.save(version);
+        return next;
+    }
+
+    private String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+}
