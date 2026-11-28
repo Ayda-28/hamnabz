@@ -1,5 +1,6 @@
 let REDIRECTING=false;
 (function guard(){
+  if(S.role&&S.role!='s'&&!getToken()){S.role=null;S.me=null}
   S.v=PAGE;
   if(S.role){if(PUB.includes(PAGE)||!OKV[S.role].includes(PAGE))S.v=HOME_OF[S.role]}
   else if(!PUB.includes(PAGE))S.v='login';
