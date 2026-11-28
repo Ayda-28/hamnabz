@@ -2,7 +2,7 @@ const KD='hn_data',KS='hn_session';
 
 const ld=(st,k)=>{try{return JSON.parse(st.getItem(k)||'{}')}catch(e){return{}}};
 
-const D=Object.assign({docs:[],appts:[],reqs:[],notes:[],pts:[],secs:[],avail:[],vac:[],admin:{n:'مدیر سامانه',u:'ayda',pw:ADMIN_DEFAULT_PW}},ld(localStorage,KD));
+const D=Object.assign({docs:[],appts:[],reqs:[],notes:[],pts:[],secs:[],avail:[],vac:[],admin:{n:'مدیر سامانه',u:'admin'}},ld(localStorage,KD));
 D.admin={n:'مدیر سامانه',u:(D.admin&&D.admin.u)||'admin'};
 
 const _s=ld(sessionStorage,KS);
