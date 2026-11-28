@@ -1,0 +1,105 @@
+package com.example.demo.user.service;
+
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.User;
+import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.entity.enums.RoleName;
+import com.example.demo.repository.DoctorRepository;
+import com.example.demo.repository.UserRepository;
+import com.example.demo.user.dto.DoctorRegisterRequest;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class DoctorService {
+
+    private final UserRepository userRepository;
+    private final DoctorRepository doctorRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Transactional
+    public Doctor updateProfile(Long userId, com.example.demo.user.dto.DoctorProfileUpdateRequest request) {
+        Doctor doctor = doctorRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+
+        doctor.getUser().setFirstName(request.getFirstName());
+        doctor.getUser().setLastName(request.getLastName());
+        doctor.setSpecialty(request.getSpecialty());
+        doctor.setClinicName(request.getClinicName());
+        doctor.setClinicAddress(request.getClinicAddress());
+        doctor.setExperienceYears(request.getExperienceYears());
+        doctor.setEducation(request.getEducation());
+
+        userRepository.save(doctor.getUser());
+        return doctorRepository.save(doctor);
+    }
+
+    public DoctorService(UserRepository userRepository, DoctorRepository doctorRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.doctorRepository = doctorRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Transactional
+    public String registerDoctor(DoctorRegisterRequest request) {
+        if (blank(request.username) || blank(request.password) || blank(request.firstName)
+                || blank(request.lastName) || blank(request.phone)
+                || blank(request.medicalLicenseNo) || blank(request.specialty)
+                || blank(request.clinicName) || blank(request.clinicAddress)
+                || blank(request.education) || request.experienceYears == null) {
+            throw new RuntimeException("فیلدهای الزامی را کامل کنید");
+        }
+        if (request.experienceYears < 0 || request.experienceYears > 80) {
+            throw new RuntimeException("سال‌های تجربه معتبر نیست");
+        }
+        if (request.password.length() < 8) {
+            throw new RuntimeException("رمز عبور باید حداقل ۸ کاراکتر باشد");
+        }
+        if (!request.phone.matches("^09\\d{9}$")) {
+            throw new RuntimeException("فرمت شماره موبایل صحیح نیست");
+        }
+        if (userRepository.existsByPhone(request.phone)) {
+            throw new RuntimeException("شماره موبایل تکراری است");
+        }
+        if (userRepository.existsByUsername(request.username)) {
+            throw new RuntimeException("نام کاربری تکراری است");
+        }
+        if (doctorRepository.existsByMedicalLicenseNo(request.medicalLicenseNo)) {
+            throw new RuntimeException("شماره نظام پزشکی تکراری است");
+        }
+
+        User user = new User();
+        user.setUsername(request.username);
+        user.setFirstName(request.firstName);
+        user.setLastName(request.lastName);
+        user.setPhone(request.phone);
+        user.setPasswordHash(passwordEncoder.encode(request.password));
+        user.setRole(RoleName.DOCTOR);
+        user.setActive(true);
+        user = userRepository.save(user);
+
+        Doctor doctor = new Doctor();
+        doctor.setUser(user);
+        doctor.setMedicalLicenseNo(request.medicalLicenseNo);
+        doctor.setSpecialty(request.specialty);
+        doctor.setClinicName(request.clinicName);
+        doctor.setClinicAddress(request.clinicAddress);
+        doctor.setExperienceYears(request.experienceYears.shortValue());
+        doctor.setEducation(request.education);
+        doctor.setApprovalStatus(ApprovalStatus.PENDING);
+        doctorRepository.save(doctor);
+
+        return "درخواست عضویت پزشک ثبت شد و در انتظار تأیید مدیر است.";
+    }
+
+    private boolean blank(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
+    public List<Doctor> getApprovedDoctors() {
+        return doctorRepository.findByApprovalStatus(ApprovalStatus.APPROVED);
+    }
+}
