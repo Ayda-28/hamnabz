@@ -46,7 +46,7 @@ select u.id, 'LIC-1004', 'متخصص قلب و عروق', 'مطب نوری',
        'اصفهان، خیابان سپه، پلاک ۳', 3, 'دانشگاه علوم پزشکی اصفهان', 'PENDING'
 from users u where u.username = 'dr.pending';
 
---منشی ها
+-- منشی ها
 insert into secretaries (user_id, doctor_id)
 select su.id, d.id
 from users su, users du join doctors d on d.user_id = du.id
@@ -67,7 +67,7 @@ select id, '1234567893' from users where username = 'pat.amir';
 
 insert into consents (patient_id, consent_version) select id, 'v1.0' from patients;
 
---Time slots:  روز آینده ×  نوبت نیم‌ساعته ×  پزشک تأییدشده
+-- Time slots:  روز آینده ×  نوبت نیم‌ساعته ×  پزشک تأییدشده
 -- 3 × 6  × 5
 insert into time_slots (doctor_id, start_at, end_at, status)
 select d.id,
