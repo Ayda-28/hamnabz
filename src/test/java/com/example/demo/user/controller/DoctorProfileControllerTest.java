@@ -9,7 +9,7 @@ import com.example.demo.user.service.DoctorService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,19 +32,19 @@ class DoctorProfileControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private DoctorRepository doctorRepository;
 
-    @MockBean
+    @MockitoBean
     private DoctorService doctorService;
 
-    @MockBean
+    @MockitoBean
     private CurrentUserService currentUserService;
 
-    @MockBean
+    @MockitoBean
     private com.example.demo.security.JwtService jwtService;
 
-    @MockBean
+    @MockitoBean
     private com.example.demo.security.CustomUserDetailsService customUserDetailsService;
 
     @Test
