@@ -20,6 +20,23 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Transactional
+    public Doctor updateProfile(Long userId, com.example.demo.user.dto.DoctorProfileUpdateRequest request) {
+        Doctor doctor = doctorRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+
+        doctor.getUser().setFirstName(request.getFirstName());
+        doctor.getUser().setLastName(request.getLastName());
+        doctor.setSpecialty(request.getSpecialty());
+        doctor.setClinicName(request.getClinicName());
+        doctor.setClinicAddress(request.getClinicAddress());
+        doctor.setExperienceYears(request.getExperienceYears());
+        doctor.setEducation(request.getEducation());
+
+        userRepository.save(doctor.getUser());
+        return doctorRepository.save(doctor);
+    }
+
     public DoctorService(UserRepository userRepository, DoctorRepository doctorRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.doctorRepository = doctorRepository;
