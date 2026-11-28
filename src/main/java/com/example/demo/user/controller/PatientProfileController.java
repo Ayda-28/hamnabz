@@ -1,34 +1,34 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.user.controller;
 
-/**
- *
- * @author Parand
- */
-import com.example.demo.entity.Patient;
-import com.example.demo.repository.PatientRepository;
+import com.example.demo.security.CurrentUserService;
+import com.example.demo.user.dto.PatientProfileRequest;
+import com.example.demo.user.dto.PatientProfileResponse;
+import com.example.demo.user.service.PatientService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/patients/me")
 public class PatientProfileController {
 
-    private final PatientRepository patientRepository;
+    private final PatientService patientService;
+    private final CurrentUserService currentUserService;
 
-    public PatientProfileController(PatientRepository patientRepository) {
-        this.patientRepository = patientRepository;
+    public PatientProfileController(PatientService patientService, CurrentUserService currentUserService) {
+        this.patientService = patientService;
+        this.currentUserService = currentUserService;
     }
 
     @GetMapping
-    public ResponseEntity<?> getMyProfile(Authentication auth) {
-        Long userId = Long.parseLong(auth.getName());
-        Patient patient = patientRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
-        return ResponseEntity.ok(patient);
+    public ResponseEntity<?> getMyProfile() {
+        Long userId = currentUserService.getCurrentUserId();
+        return ResponseEntity.ok(patientService.getProfile(userId));
+    }
+
+    @PutMapping
+    public ResponseEntity<?> updateMyProfile(@Valid @RequestBody PatientProfileRequest request) {
+        Long userId = currentUserService.getCurrentUserId();
+        return ResponseEntity.ok(patientService.updateProfile(userId, request));
     }
 }
