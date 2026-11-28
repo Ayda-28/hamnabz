@@ -1,0 +1,23 @@
+package com.example.demo.repository;
+
+import com.example.demo.entity.DoctorLeave;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface DoctorLeaveRepository extends JpaRepository<DoctorLeave, Long> {
+
+    List<DoctorLeave> findByDoctorIdOrderByStartAtDesc(Long doctorId);
+
+    @Query("""
+            select count(l) from DoctorLeave l
+            where l.doctor.id = :doctorId
+              and l.startAt < :end
+              and l.endAt > :start
+            """)
+    long countOverlapping(@Param("doctorId") Long doctorId,
+                          @Param("start") LocalDateTime start,
+                          @Param("end") LocalDateTime end);
+}
