@@ -68,7 +68,7 @@ class DoctorProfileControllerTest {
         when(currentUserService.getCurrentUser()).thenReturn(user);
         when(doctorRepository.findByUserId(1L)).thenReturn(Optional.of(doctor));
 
-        mockMvc.perform(get("/api/doctor/profile").with(user("doctor")))
+        mockMvc.perform(get("/api/doctors/me").with(user("doctor")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.specialty").value("قلب"))
                 .andExpect(jsonPath("$.clinicName").value("مطب قلب"))
@@ -107,7 +107,7 @@ class DoctorProfileControllerTest {
         when(currentUserService.getCurrentUser()).thenReturn(user);
         when(doctorService.updateProfile(eq(1L), any())).thenReturn(updatedDoctor);
 
-        mockMvc.perform(put("/api/doctor/profile")
+        mockMvc.perform(put("/api/doctors/me")
                         .with(user("doctor"))
                         .with(csrf()) // این خط برای رد شدن از فیلتر امنیتی CSRF اضافه شد
                         .contentType(MediaType.APPLICATION_JSON)
@@ -126,7 +126,7 @@ class DoctorProfileControllerTest {
         when(currentUserService.getCurrentUser()).thenReturn(user);
         when(doctorRepository.findByUserId(1L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/api/doctor/profile").with(user("doctor")))
+        mockMvc.perform(get("/api/doctors/me").with(user("doctor")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("پزشک یافت نشد"));
     }

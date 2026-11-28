@@ -1,10 +1,10 @@
 package com.example.demo.user.controller;
 
 import com.example.demo.security.CurrentUserService;
-import com.example.demo.entity.Patient;
-import com.example.demo.entity.User;
-import com.example.demo.repository.PatientRepository;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.security.CustomUserDetailsService;
+import com.example.demo.security.JwtService;
+import com.example.demo.user.dto.PatientProfileResponse;
+import com.example.demo.user.service.PatientService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -12,10 +12,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.Optional;
-
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -27,38 +24,25 @@ class PatientProfileControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private PatientRepository patientRepository;
-
-    @MockBean
-    private UserRepository userRepository;
+    private PatientService patientService;
 
     @MockBean
     private CurrentUserService currentUserService;
 
     @MockBean
-    private com.example.demo.security.JwtService jwtService;
+    private JwtService jwtService;
 
     @MockBean
-    private com.example.demo.security.CustomUserDetailsService customUserDetailsService;
+    private CustomUserDetailsService customUserDetailsService;
 
     @Test
     @WithMockUser
     void testGetMyProfile_ShouldReturnProfile() throws Exception {
-        User user = new User();
-        user.setId(1L);
-        user.setFirstName("مبینا");
-        user.setLastName("محمدی");
-        user.setPhone("09123456789");
+        when(currentUserService.getCurrentUserId()).thenReturn(1L);
+        when(patientService.getProfile(1L)).thenReturn(
+                new PatientProfileResponse(10L, "مبینا", "محمدی", "1234567890", "09123456789"));
 
-        Patient patient = new Patient();
-        patient.setId(10L);
-        patient.setUser(user);
-        patient.setNationalCode("1234567890");
-
-        when(currentUserService.getCurrentUser()).thenReturn(user);
-        when(patientRepository.findByUserId(1L)).thenReturn(Optional.of(patient));
-
-        mockMvc.perform(get("/api/patient/profile").with(user("testuser")))
+        mockMvc.perform(get("/api/patients/me"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("مبینا"))
                 .andExpect(jsonPath("$.lastName").value("محمدی"))
