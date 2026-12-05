@@ -31,8 +31,8 @@ Java 17، Spring Boot 3.5 (Web، Security، Data JPA، Validation)، Hibernate،
 <div dir="ltr">
 
 ```bash
-git clone https://github.com/Ayda-28/tapesh-hamnabz.git
-cd tapesh-hamnabz
+git clone https://github.com/Ayda-28/hamnabz
+cd hamnabz
 git checkout develop
 ```
 
