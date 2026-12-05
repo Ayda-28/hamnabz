@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-page="pp" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>پروفایل | هم‌نبض</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/panel.css">
+<script src="../../js/core/config.js"></script>
+<script src="../../js/core/api.js"></script>
+<script src="../../js/core/storage.js"></script>
+<script src="../../js/core/guard.js"></script>
+</head>
+<body>
+<div class="ly">
+  <aside class="sd">
+    <div class="lg" data-logout>✚ هم‌نبض<span>.</span></div>
+    <p class="us"></p>
+    <a href="dashboard.html" data-nav>⌂ داشبورد</a>
+    <a href="search.html" data-nav>⌕ جست‌وجوی پزشک</a>
+    <a href="appointments.html" data-nav>▦ نوبت‌های من</a>
+    <a href="notifications.html" data-nav>🔔 اعلان‌ها <span class="tg e" id="nc-badge" hidden></span></a>
+    <a class="on" href="profile.html" data-nav>☺ پروفایل</a>
+    <a href="../../index.html" data-logout>← خروج</a>
+  </aside>
+  <main class="mn">
+    <div class="al" data-alert hidden><span data-alert-text></span><a data-close-alert>✕</a></div>
+    <h1>پروفایل</h1>
+    <div class="sl" style="margin-bottom:16px"><button data-tab="a">اطلاعات حساب</button><button data-tab="m">اطلاعات پزشکی</button><button data-tab="v">سوابق ویزیت و نسخه</button><button data-tab="k">حریم خصوصی</button></div>
+    <div data-panel="a" hidden>
+      <div class="c"><h3>اطلاعات شخصی</h3><div class="row"><div><label for="n1">نام و نام خانوادگی</label><input id="n1"></div><div><label for="n2">شماره تماس</label><input id="n2"></div><div><label for="n3">کد ملی</label><input id="n3"></div></div><p class="nt">کد ملی و شماره تماس برای ورود به سامانه استفاده می‌شوند.</p><button id="save-account">ذخیره تغییرات</button></div>
+      <div class="c"><h3>تغییر رمز عبور</h3><div class="row"><div><label for="pw0">رمز عبور فعلی</label><input id="pw0" type="password"></div><div></div><div><label for="pw1">رمز جدید (حداقل ۸ کاراکتر)</label><input id="pw1" type="password"></div><div><label for="pw2">تکرار رمز جدید</label><input id="pw2" type="password"></div></div><br><button id="save-pw">تغییر رمز عبور</button></div>
+    </div>
+    <div data-panel="m" hidden>
+      <div class="c" style="border-color:#f0c9c4"><h3>⚠ حساسیت‌های دارویی</h3><div id="med-alg"></div><br><button class="o sm" data-med-add="alg">+ افزودن</button></div>
+      <div class="c"><h3>بیماری‌های قبلی</h3><div id="med-dis"></div><br><button class="o sm" data-med-add="dis">+ افزودن</button></div>
+      <div class="c"><h3>داروهای مصرفی</h3><div id="med-drg"></div><br><button class="o sm" data-med-add="drg">+ افزودن</button></div>
+    </div>
+    <div data-panel="v" hidden>
+      <div class="c"><span class="tg n">🔒 فقط مشاهده</span><p class="nt">این اطلاعات توسط پزشک ثبت شده و قابل ویرایش نیست.</p><div class="tw"><table><thead><tr><th>تاریخ</th><th>نتیجه ویزیت</th><th>نسخه</th></tr></thead><tbody id="visits"></tbody></table></div></div>
+    </div>
+    <div data-panel="k" hidden>
+      <div class="c"><h3>دسترسی پزشکان</h3><p class="nt">هر زمان بخواهید می‌توانید دسترسی یک پزشک به پروندهٔ خود را لغو کنید یا دوباره فعال کنید.</p><div class="tw"><table><thead><tr><th>پزشک</th><th>دلیل ارتباط</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="access"></tbody></table></div></div>
+      <div class="c" style="border-color:#f0c9c4"><h3>حذف حساب</h3><p class="nt">حساب غیرفعال می‌شود و سوابق نوبت‌ها حفظ می‌ماند.</p><button class="od" id="delete-account">درخواست حذف حساب</button></div>
+    </div>
+  </main>
+</div>
+<div class="md" id="modal" hidden>
+  <div>
+    <h3 id="modal-title"></h3>
+    <div id="modal-body"></div>
+    <div class="ac"><button id="modal-ok">تأیید</button><button class="o" id="modal-cancel">انصراف</button></div>
+  </div>
+</div>
+<template id="tpl-med"><input id="mi"></template>
+<template id="tpl-delete">برای تأیید، رمز عبور را وارد کنید.<input id="pp" type="password"></template>
+<script src="../../js/core/utils.js"></script>
+<script src="../../js/core/ui.js"></script>
+<script src="../../js/core/layout.js"></script>
+<script src="../../js/pages/patient/profile.js"></script>
+</body>
+</html>
