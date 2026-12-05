@@ -10,9 +10,8 @@ on('click','#modal-cancel',()=>{S.m=null;R()});
 function R(){if(REDIRECTING)return;save();renderAlert();renderModal();if(typeof renderPage=='function')renderPage();if(typeof renderLayout=='function')renderLayout()}
 
 function redirect(v){S.v=v;REDIRECTING=true;save();location.href=ROOT+PAGES[v]}
-function out(){S.role=null;S.v='home';S.msg=null;redirect('home')}
-
+function out(){setToken(null);S.role=null;S.v='home';S.msg=null;redirect('home')}
 on('click','[data-close-alert]',()=>{S.msg=null;R()});
 on('click','[data-go]',()=>{S.msg=null;save()});
 on('click','[data-nav]',t=>{S.msg=null;S.m=null;S.tab='a';if(t.hasAttribute('data-reset-slot'))S.slot=null;save()});
-on('click','[data-logout]',(t,e)=>{if(t.tagName=='A'){S.role=null;S.v='home';S.msg=null;save()}else{e.preventDefault();out()}});
+on('click','[data-logout]',(t,e)=>{setToken(null);if(t.tagName=='A'){S.role=null;S.v='home';S.msg=null;save()}else{e.preventDefault();out()}});

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../../css/components.css">
 <link rel="stylesheet" href="../../css/public.css">
 <script src="../../js/core/config.js"></script>
+<script src="../../js/core/api.js"></script>
 <script src="../../js/core/storage.js"></script>
 <script src="../../js/core/guard.js"></script>
 </head>
@@ -24,10 +25,10 @@
   <div class="c">
     <h1>ورود به سامانه</h1>
     <div class="al" data-alert hidden><span data-alert-text></span><a data-close-alert>✕</a></div>
-    <label>نقش (برای نمایش)</label>
+    <label for="rl">نقش (برای نمایش)</label>
     <select id="rl"><option value="p">بیمار</option><option value="d">پزشک</option><option value="s">منشی</option><option value="m">مدیر سامانه</option></select>
-    <div><label>نام کاربری <span class="er">*</span></label><input id="un"></div>
-    <div><label>رمز عبور <span class="er">*</span></label><input id="pw" type="password"></div>
+    <div><label for="un">نام کاربری <span class="er">*</span></label><input id="un"></div>
+    <div><label for="pw">رمز عبور <span class="er">*</span></label><input id="pw" type="password"></div>
     <p class="nt">بیمار: ورود با کد ملی یا شماره تماس · پزشک و منشی: ورود با نام کاربری ثبت‌شده</p>
     <br>
     <button style="width:100%" id="login-btn">ورود</button>

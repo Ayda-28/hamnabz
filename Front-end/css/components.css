@@ -7,6 +7,7 @@ button:disabled{background:#e5ebf2;color:#9aa8ba;cursor:not-allowed}
 
 input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid #d9e2ee;border-radius:10px;background:#fff;color:var(--tx)}textarea{min-height:90px}
 label{display:block;font-weight:600;margin:12px 0 4px;font-size:13px}
+.sec-label{display:block;font-weight:600;margin:12px 0 4px;font-size:13px}
 
 .lg{font-size:24px;font-weight:800;color:var(--n);cursor:pointer}.lg span{color:var(--t)}
 
