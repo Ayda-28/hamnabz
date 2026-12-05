@@ -1,2 +1,0 @@
-function renderPage(){$('#cnt-pts').textContent=D.pts.filter(p=>!p.guest).length;$('#cnt-docs').textContent=D.docs.filter(d=>d.st=='a').length;$('#cnt-appts').textContent=D.appts.filter(a=>a.st=='r').length;$('#cnt-reqs').textContent=D.reqs.filter(r=>r.st=='w').length}
-R();
