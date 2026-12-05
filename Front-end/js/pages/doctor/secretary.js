@@ -1,5 +1,5 @@
-const mySecs=()=>D.secs.filter(z=>z.did==S.did);
-const findSec=u=>D.secs.find(z=>z.did==S.did&&z.u==u);
+const mySecs=()=>D.secs.filter(z=>z.did===S.did);
+const findSec=u=>D.secs.find(z=>z.did===S.did&&z.u===u);
 
 function renderPage(){
   const l=mySecs();

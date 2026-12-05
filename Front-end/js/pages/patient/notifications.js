@@ -1,5 +1,5 @@
 function renderPage() {
-    $('#notes').innerHTML = D.notes.filter(n => n[2] == S.me.id)
+    $('#notes').innerHTML = D.notes.filter(n => n[2] === S.me.id)
             .map(n => `<div class="c" style="border-right:4px solid var(--t)">${esc(n[0])}<br><span class="nt">${n[1]}</span></div>`).join('')
         || '<div class="c">اعلانی ندارید.</div>';
 }

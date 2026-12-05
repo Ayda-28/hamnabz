@@ -1,6 +1,6 @@
-function ctx(){const a=D.appts.find(x=>x.id==S.pt),p=D.pts.find(x=>x.id==a.pid)||{med:{dis:[],drg:[],alg:[]},vis:[],rev:[]};return{a,p,ok:S.role=='d'&&a.acc&&!(p.rev||[]).includes(S.did)}}
+function ctx(){const a=D.appts.find(x=>x.id===S.pt),p=D.pts.find(x=>x.id===a.pid)||{med:{dis:[],drg:[],alg:[]},vis:[],rev:[]};return{a,p,ok:S.role==='d'&&a.acc&&!(p.rev||[]).includes(S.did)}}
 
-const mine=v=>!v.doc||v.doc==S.did;
+const mine=v=>!v.doc||v.doc===S.did;
 
 const lastMine=p=>p.vis.findIndex(mine);
 function renderPage(){const{a,p,ok}=ctx();$('#denied').hidden=ok;$('#record').hidden=!ok;if(!ok)return;
@@ -14,7 +14,7 @@ on('click','[data-vedit]',t=>{const{a,p}=ctx(),v=p.vis[Number(t.dataset.vedit)];
   M('ویرایش ویزیت و نسخه',tpl('tpl-edit-visit'),()=>{
     if(!chk(['ev1','ev2']))return;
     const res=$('#ev1').value,rx=$('#ev2').value;
-    if(res==v.res&&rx==v.rx){S.m=null;say('تغییری ایجاد نشد.','w');return R()}
+    if(res===v.res&&rx===v.rx){S.m=null;say('تغییری ایجاد نشد.','w');return R()}
     (v.log=v.log||[]).push({at:now(),res:v.res,rx:v.rx});
     v.res=res;v.rx=rx;v.doc=v.doc||S.did;v.edited=now();
     if(!p.guest)D.notes.unshift(['پزشک '+dn(S.did).n+' نسخه/نتیجه ویزیت '+v.day+' شما را ویرایش کرد.',today(),p.id]);

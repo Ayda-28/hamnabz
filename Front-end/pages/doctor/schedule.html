@@ -33,16 +33,17 @@
       <p class="nt">برای هر تاریخ، ساعت‌های قابل رزرو را جداگانه وارد کنید. فقط تاریخ‌ها و ساعت‌های ثبت‌شده در این بخش به بیماران نمایش داده می‌شوند.</p>
       <label>1) روزها را انتخاب کنید (می‌توانید چند روز را با هم انتخاب کنید)</label>
       <div class="dp" id="day-picker"></div>
-      <label>یا تاریخ دلخواه را تایپ کنید (اختیاری؛ مثلاً ۱۴۰۵/۰۹/۰۵)</label><input id="avday" placeholder="۱۴۰۵/۰۹/۰۵">
+      <label>یا تاریخ دلخواه را تایپ کنید (اختیاری؛ مثلاً ۱۴۰۵/۰۹/۰۵)</label><label for="avday"></label><input id="avday" placeholder="۱۴۰۵/۰۹/۰۵">
       <label>2) ساعت‌ها را بسازید: بازهٔ کاری و مدت هر نوبت</label>
       <div class="row">
-        <div><label class="nt">از ساعت</label><input type="time" id="gen-from" value="09:00"></div>
-        <div><label class="nt">تا ساعت</label><input type="time" id="gen-to" value="13:00"></div>
+        <div><label class="nt">از ساعت</label><label for="gen-from"></label><input type="time" id="gen-from" value="09:00"></div>
+        <div><label class="nt">تا ساعت</label><label for="gen-to"></label><input type="time" id="gen-to" value="13:00"></div>
       </div>
       <label class="nt">مدت هر نوبت</label>
-      <select id="gen-dur"><option value="15">۱۵ دقیقه</option><option value="20">۲۰ دقیقه</option><option value="30" selected>۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۶۰ دقیقه</option></select>
+      <label for="gen-dur"></label><select id="gen-dur"><option value="15">۱۵ دقیقه</option><option value="20">۲۰ دقیقه</option><option value="30" selected>۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۶۰ دقیقه</option></select>
       <br><br><button class="o" id="gen-slots" type="button">ساخت ساعت‌ها</button>
-      <label>ساعت‌های آزاد (خودکار پر می‌شود؛ در صورت نیاز می‌توانید دستی تغییر دهید یا با ویرگول جدا بنویسید)</label><input id="avtimes" placeholder="۰۹:۰۰، ۰۹:۳۰، ۱۰:۰۰">
+      <label>ساعت‌های آزاد (خودکار پر می‌شود؛ در صورت نیاز می‌توانید دستی تغییر دهید یا با ویرگول جدا بنویسید)</label><label
+            for="avtimes"></label><input id="avtimes" placeholder="۰۹:۰۰، ۰۹:۳۰، ۱۰:۰۰">
       <br><br><button id="add-avail">افزودن تاریخ و ساعت‌ها</button>
     </div>
     <div class="c">
@@ -64,7 +65,8 @@
     <div class="ac"><button id="modal-ok">تأیید</button><button class="o" id="modal-cancel">انصراف</button></div>
   </div>
 </div>
-<template id="tpl-vac"><label>از تاریخ</label><input id="v1" placeholder="۱۴۰۵/۰۸/۲۵"><label>تا تاریخ</label><input id="v2" placeholder="۱۴۰۵/۰۸/۲۷"></template>
+<template id="tpl-vac"><label>از تاریخ</label><label for="v1"></label><input id="v1" placeholder="۱۴۰۵/۰۸/۲۵"><label>تا تاریخ</label><label
+        for="v2"></label><input id="v2" placeholder="۱۴۰۵/۰۸/۲۷"></template>
 <script src="../../js/core/utils.js"></script>
 <script src="../../js/core/ui.js"></script>
 <script src="../../js/core/layout.js"></script>

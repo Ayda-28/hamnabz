@@ -42,8 +42,8 @@
       <div class="c"><h3>سوابق من</h3><div class="tw"><table><thead><tr><th>تاریخ</th><th>نتیجه</th><th>نسخه</th><th></th></tr></thead><tbody id="visits"></tbody></table></div><br><button class="o sm" id="add-fix">افزودن اصلاحیه</button></div>
       <div class="c">
         <h3>ثبت ویزیت و نسخه</h3>
-        <label>نتیجه ویزیت</label><textarea id="vr"></textarea>
-        <label>نسخه ساده (متنی)</label><textarea id="vx"></textarea>
+        <label>نتیجه ویزیت</label><label for="vr"></label><textarea id="vr"></textarea>
+        <label>نسخه ساده (متنی)</label><label for="vx"></label><textarea id="vx"></textarea>
         <br><button id="save-visit">ذخیره</button>
       </div>
     </div>
@@ -56,8 +56,9 @@
     <div class="ac"><button id="modal-ok">تأیید</button><button class="o" id="modal-cancel">انصراف</button></div>
   </div>
 </div>
-<template id="tpl-edit-visit"><label>نتیجه ویزیت</label><textarea id="ev1"></textarea><label>نسخه</label><textarea id="ev2"></textarea><p class="nt">نسخهٔ قبلی در تاریخچه نگه داشته می‌شود و بیمار از ویرایش مطلع می‌شود.</p></template>
-<template id="tpl-fix">سابقه قبلی حفظ می‌شود.<textarea id="fx"></textarea></template>
+<template id="tpl-edit-visit"><label>نتیجه ویزیت</label><label for="ev1"></label><textarea id="ev1"></textarea><label>نسخه</label><label
+        for="ev2"></label><textarea id="ev2"></textarea><p class="nt">نسخهٔ قبلی در تاریخچه نگه داشته می‌شود و بیمار از ویرایش مطلع می‌شود.</p></template>
+<template id="tpl-fix">سابقه قبلی حفظ می‌شود.<label for="fx"></label><textarea id="fx"></textarea></template>
 <script src="../../js/core/utils.js"></script>
 <script src="../../js/core/ui.js"></script>
 <script src="../../js/core/layout.js"></script>

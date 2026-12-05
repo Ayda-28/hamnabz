@@ -1,12 +1,12 @@
-function rows(mode){let l=D.appts.filter(a=>mode=='p'?a.pid==S.me.id:a.doc==S.did);return l.map(a=>{const can=a.st=='r'&&(mode!='p'||canCancel(a));const g=mode!='p'&&(D.pts.find(p=>p.id==a.pid)||{}).guest;return`<tr><td>${mode=='p'?esc(dn(a.doc).n):esc(a.pt)}${g?' <span class="tg n">بدون ثبت‌نام</span>':''}</td><td>${a.day}</td><td>${a.tm}</td>${S.role=='s'?`<td>${esc(a.ph)}</td>`:''}<td>${tg(a.st)}</td><td>${mode=='d'&&S.role=='d'?`<button class="o sm" data-record="${a.id}">پرونده</button> `:''}${a.st=='r'?`<button class="od sm" ${can?'':'disabled title="مهلت لغو گذشته است"'} data-cancel="${a.id}" data-mode="${mode}">لغو</button>`:''}</td></tr>`}).join('')}
+function rows(mode){let l=D.appts.filter(a=>mode==='p'?a.pid===S.me.id:a.doc===S.did);return l.map(a=>{const can=a.st==='r'&&(mode!=='p'||canCancel(a));const g=mode!=='p'&&(D.pts.find(p=>p.id===a.pid)||{}).guest;return`<tr><td>${mode==='p'?esc(dn(a.doc).n):esc(a.pt)}${g?' <span class="tg n">بدون ثبت‌نام</span>':''}</td><td>${a.day}</td><td>${a.tm}</td>${S.role==='s'?`<td>${esc(a.ph)}</td>`:''}<td>${tg(a.st)}</td><td>${mode==='d'&&S.role==='d'?`<button class="o sm" data-record="${a.id}">پرونده</button> `:''}${a.st==='r'?`<button class="od sm" ${can?'':'disabled title="مهلت لغو گذشته است"'} data-cancel="${a.id}" data-mode="${mode}">لغو</button>`:''}</td></tr>`}).join('')}
 function cx(id, m) {
-    const z = D.appts.find(a => a.id == id);
-    if (m == 'p' && z && !canCancel(z)) { say('مهلت لغو این نوبت (۲۴ ساعت قبل از زمان نوبت) گذشته است.', 'e'); return R(); }
+    const z = D.appts.find(a => a.id === id);
+    if (m === 'p' && z && !canCancel(z)) { say('مهلت لغو این نوبت (۲۴ ساعت قبل از زمان نوبت) گذشته است.', 'e'); return R(); }
     M('لغو نوبت',
-        m == 'p' ? 'نوبت لغو شود؟ لغو فقط تا ۲۴ ساعت قبل از زمان نوبت امکان‌پذیر است.'
+        m === 'p' ? 'نوبت لغو شود؟ لغو فقط تا ۲۴ ساعت قبل از زمان نوبت امکان‌پذیر است.'
             : 'نوبت لغو شود؟ بیمار با اعلان درون‌سیستمی مطلع می‌شود.',
         async () => {
-            if (m == 'p') {                                   // بیمار: از طریق API
+            if (m === 'p') {                                   // بیمار: از طریق API
                 try {
                     await api('/patients/me/appointments/' + id + '/cancel', { method: 'POST', body: {} });
                     await loadMyAppointments();
@@ -14,7 +14,7 @@ function cx(id, m) {
                 } catch (e) { S.m = null; say(e.message, 'e'); }
                 return R();
             }
-            const q = D.appts.find(a => a.id == id);          // پزشک/منشی: فعلاً دادهٔ محلی
+            const q = D.appts.find(a => a.id === id);          // پزشک/منشی: فعلاً دادهٔ محلی
             q.st = 'c';
             D.notes.unshift(['نوبت شما با ' + dn(q.doc).n + ' توسط مرکز لغو شد.', q.day, q.pid]);
             S.m = null; say('نوبت لغو شد.'); R();

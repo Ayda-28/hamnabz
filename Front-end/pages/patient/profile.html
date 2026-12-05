@@ -30,8 +30,13 @@
     <h1>پروفایل</h1>
     <div class="sl" style="margin-bottom:16px"><button data-tab="a">اطلاعات حساب</button><button data-tab="m">اطلاعات پزشکی</button><button data-tab="v">سوابق ویزیت و نسخه</button><button data-tab="k">حریم خصوصی</button></div>
     <div data-panel="a" hidden>
-      <div class="c"><h3>اطلاعات شخصی</h3><div class="row"><div><label>نام و نام خانوادگی</label><input id="n1"></div><div><label>شماره تماس</label><input id="n2"></div><div><label>کد ملی</label><input id="n3"></div></div><p class="nt">کد ملی و شماره تماس برای ورود به سامانه استفاده می‌شوند.</p><button id="save-account">ذخیره تغییرات</button></div>
-      <div class="c"><h3>تغییر رمز عبور</h3><div class="row"><div><label>رمز عبور فعلی</label><input id="pw0" type="password"></div><div></div><div><label>رمز جدید (حداقل ۸ کاراکتر)</label><input id="pw1" type="password"></div><div><label>تکرار رمز جدید</label><input id="pw2" type="password"></div></div><br><button id="save-pw">تغییر رمز عبور</button></div>
+      <div class="c"><h3>اطلاعات شخصی</h3><div class="row"><div><label>نام و نام خانوادگی</label><label
+              for="n1"></label><input id="n1"></div><div><label>شماره تماس</label><label for="n2"></label><input id="n2"></div><div><label>کد ملی</label><label
+              for="n3"></label><input id="n3"></div></div><p class="nt">کد ملی و شماره تماس برای ورود به سامانه استفاده می‌شوند.</p><button id="save-account">ذخیره تغییرات</button></div>
+      <div class="c"><h3>تغییر رمز عبور</h3><div class="row"><div><label>رمز عبور فعلی</label><label
+              for="pw0"></label><input id="pw0" type="password"></div><div></div><div><label>رمز جدید (حداقل ۸ کاراکتر)</label><label
+              for="pw1"></label><input id="pw1" type="password"></div><div><label>تکرار رمز جدید</label><label
+              for="pw2"></label><input id="pw2" type="password"></div></div><br><button id="save-pw">تغییر رمز عبور</button></div>
     </div>
     <div data-panel="m" hidden>
       <div class="c" style="border-color:#f0c9c4"><h3>⚠ حساسیت‌های دارویی</h3><div id="med-alg"></div><br><button class="o sm" data-med-add="alg">+ افزودن</button></div>
@@ -54,8 +59,8 @@
     <div class="ac"><button id="modal-ok">تأیید</button><button class="o" id="modal-cancel">انصراف</button></div>
   </div>
 </div>
-<template id="tpl-med"><input id="mi"></template>
-<template id="tpl-delete">برای تأیید، رمز عبور را وارد کنید.<input id="pp" type="password"></template>
+<template id="tpl-med"><label for="mi"></label><input id="mi"></template>
+<template id="tpl-delete">برای تأیید، رمز عبور را وارد کنید.<label for="pp"></label><input id="pp" type="password"></template>
 <script src="../../js/core/utils.js"></script>
 <script src="../../js/core/ui.js"></script>
 <script src="../../js/core/layout.js"></script>

@@ -1,4 +1,4 @@
-const myReq=()=>D.reqs.find(q=>q.did==S.did);
+const myReq=()=>D.reqs.find(q=>q.did===S.did);
 function renderPage(){const d=dn(S.did),set=(i,v)=>{$('#'+i).value=v},q=myReq();
   $('#login-card').hidden=!q;if(q)set('e2',q.u);
   set('f0n',d.n);set('f0o',d.no);set('f1',d.sp);set('f2',d.cl);set('f3',d.ad);set('f4',d.tel);set('f5',d.ex);set('f6',d.ed);set('f7',d.fl.join('، '));set('f8',d.sv.join('، '));set('f9',d.bio)}
