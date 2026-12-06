@@ -17,8 +17,8 @@ def login(username, password=PW):
     return requests.post(f"{BASE}/auth/login", json={"username": username, "password": password})
 
 
-def auth(username):
-    r = login(username)
+def auth(username, password=PW):
+    r = login(username, password)
     assert r.status_code == 200, r.text
     return {"Authorization": "Bearer " + r.json()["token"]}
 
@@ -110,7 +110,7 @@ def test_inactive_doctor_cannot_login():
 @pytest.mark.skipif(not ADMIN_USERNAME, reason="ADMIN_USERNAME/ADMIN_PASSWORD env vars not set for this run")
 def test_admin_sees_limited_stats_without_patient_identity():
     """FR-15: آمار و فهرست نوبت‌های مدیر نباید هویت بیمار را نشان دهد."""
-    admin = auth(ADMIN_USERNAME)
+    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
     resp = requests.get(f"{BASE}/admin/doctors", headers=admin)
     assert resp.status_code == 200, resp.text
     # فهرست پزشکان برای مدیر: اطلاعات بیمار (هویت) نباید اینجا باشد؛ خود پزشک مشکلی ندارد.
@@ -123,7 +123,7 @@ def test_admin_toggle_status_does_not_yet_autocancel_future_appointments():
     غیرفعال‌سازی پزشک فقط ApprovalStatus را عوض می‌کند و نوبت آینده را خودکار لغو نمی‌کند.
     این تست رفتار *فعلی* را مستند می‌کند تا وقتی FR-14 واقعاً پیاده شد، شکست بخورد و یادآوری کند
     این تست (و مستندات) باید به‌روزرسانی شوند؛ پرچم است، نه تأیید که رفتار درست است."""
-    admin = auth(ADMIN_USERNAME)
+    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
     # دکتر رحیمی نوبت رزروشده دارد (V2 demo data، شماره نظام پزشکی LIC-1001)
     doctors = requests.get(f"{BASE}/admin/doctors", headers=admin).json()
     rahimi = next(d for d in doctors if d.get("medicalLicenseNo") == "LIC-1001")
