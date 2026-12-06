@@ -1,18 +1,24 @@
-"""Smoke/E2E test for Tapesh-Hamnabz API.  Run:  pip install requests pytest  &&  pytest -v test_e2e.py
-App must be running on BASE_URL with the V2 demo data (password of demo users: Demo@12345)."""
+"""Smoke/E2E test for Hamnabz API.  Run:  pip install requests pytest  &&  pytest -v test_e2e.py
+App must be running on BASE_URL with the V2+V5 demo data (password of demo users: Demo@12345).
+Admin credentials come from the running app's own application.properties (admin.username/admin.password);
+set ADMIN_USERNAME / ADMIN_PASSWORD env vars if they differ from the defaults below, otherwise
+admin-only tests are skipped rather than guessing wrong credentials."""
 import os, random, threading
+import pytest
 import requests
 
 BASE = os.getenv("BASE_URL", "http://localhost:8080") + "/api"
 PW = "Demo@12345"
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
 
 
 def login(username, password=PW):
     return requests.post(f"{BASE}/auth/login", json={"username": username, "password": password})
 
 
-def auth(username):
-    r = login(username)
+def auth(username, password=PW):
+    r = login(username, password)
     assert r.status_code == 200, r.text
     return {"Authorization": "Bearer " + r.json()["token"]}
 
@@ -78,6 +84,65 @@ def test_roles_are_separated():
 def test_secretary_has_no_medical_access():
     sec = auth("sec.zahra")
     assert requests.get(f"{BASE}/doctors/me/patients/1/medical-info", headers=sec).status_code == 403
+
+
+# ---------- نقش‌ها با داده‌ی V5 (پزشک REJECTED / INACTIVE) ----------
+def test_rejected_doctor_sees_own_status_but_not_public_listing():
+    """FR-06: پزشک باید وضعیت رد شدن درخواست خودش را ببیند؛
+    FR-11/پوشش فعلی test_public_doctors_only_approved_and_no_secrets: در فهرست عمومی دیده نشود."""
+    doc = auth("dr.rejected")
+    me = requests.get(f"{BASE}/doctors/me", headers=doc)
+    assert me.status_code == 200, me.text
+    assert me.json()["approvalStatus"] == "REJECTED"
+
+    public_ids = [d["id"] for d in requests.get(f"{BASE}/public/doctors").json()]
+    assert me.json()["id"] not in public_ids
+
+
+def test_inactive_doctor_cannot_login():
+    """طبق UserService.login: پزشک INACTIVE اصلاً اجازه‌ی ورود ندارد (نه فقط حذف از فهرست عمومی).
+    این رفتار سخت‌گیرانه‌تر از آن چیزی است که ابتدا فرض شده بود، ولی با FR-11 سازگار و درست است."""
+    r = login("dr.inactive")
+    assert r.status_code == 401, r.text
+    assert "غیرفعال" in r.json()["error"]
+
+
+@pytest.mark.skipif(not ADMIN_USERNAME, reason="ADMIN_USERNAME/ADMIN_PASSWORD env vars not set for this run")
+def test_admin_sees_limited_stats_without_patient_identity():
+    """FR-15: آمار و فهرست نوبت‌های مدیر نباید هویت بیمار را نشان دهد."""
+    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
+    resp = requests.get(f"{BASE}/admin/doctors", headers=admin)
+    assert resp.status_code == 200, resp.text
+    # فهرست پزشکان برای مدیر: اطلاعات بیمار (هویت) نباید اینجا باشد؛ خود پزشک مشکلی ندارد.
+    assert '"nationalCode"' not in resp.text
+
+
+@pytest.mark.skipif(not ADMIN_USERNAME, reason="ADMIN_USERNAME/ADMIN_PASSWORD env vars not set for this run")
+def test_admin_toggle_status_does_not_yet_autocancel_future_appointments():
+    """ثبت‌وضعیت فعلی FR-14 (نه یک ادعای موفقیت قلابی): طبق بررسی کد (AdminService.toggleDoctorStatus)،
+    غیرفعال‌سازی پزشک فقط ApprovalStatus را عوض می‌کند و نوبت آینده را خودکار لغو نمی‌کند.
+    این تست رفتار *فعلی* را مستند می‌کند تا وقتی FR-14 واقعاً پیاده شد، شکست بخورد و یادآوری کند
+    این تست (و مستندات) باید به‌روزرسانی شوند؛ پرچم است، نه تأیید که رفتار درست است."""
+    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
+    # دکتر رحیمی نوبت رزروشده دارد (V2 demo data، شماره نظام پزشکی LIC-1001)
+    doctors = requests.get(f"{BASE}/admin/doctors", headers=admin).json()
+    rahimi = next(d for d in doctors if d.get("medicalLicenseNo") == "LIC-1001")
+    before_status = rahimi.get("approvalStatus")
+
+    toggled = requests.put(f"{BASE}/admin/doctors/{rahimi['id']}/toggle-status", headers=admin)
+    assert toggled.status_code == 200, toggled.text
+    try:
+        # نوبت‌های رزروشده‌ی قبلی هنوز RESERVED می‌مانند (FR-14 پیاده نشده) -- این خط مستندسازی گپ است
+        patient = auth("pat.reza")
+        mine = requests.get(f"{BASE}/patients/me/appointments", headers=patient).json()
+        reserved_with_rahimi = [a for a in mine if a["doctorId"] == rahimi["id"] and a["status"] == "RESERVED"]
+        # شکست این assert یعنی FR-14 پیاده شده؛ کامنت بالا و TODO مرتبط را به‌روزرسانی کنید
+        assert reserved_with_rahimi, "اگر این خط fail شد یعنی FR-14 (لغو خودکار) پیاده شده؛ تست و مستندات را به‌روز کنید"
+    finally:
+        # وضعیت را به حالت قبل برگردان تا بقیه‌ی تست‌ها (که به dr.rahimi تکیه دارند) خراب نشوند
+        if before_status:
+            back = requests.put(f"{BASE}/admin/doctors/{rahimi['id']}/toggle-status", headers=admin)
+            assert back.status_code == 200
 
 
 # ---------- رزرو و لغو ----------

@@ -40,7 +40,7 @@ git checkout develop
 
 **۲. روشن بودن MySQL**
 
-سرویس MySQL باید روشن باشد (در ویندوز: Services، `MySQL80`، وضعیت Running). نیازی نیست دیتابیس را دستی بسازید؛ برنامه دیتابیس `tapesh` را خودش می‌سازد.
+سرویس MySQL باید روشن باشد (در ویندوز: Services، `MySQL80`، وضعیت Running). نیازی نیست دیتابیس را دستی بسازید؛ برنامه دیتابیس `hamnabz` را خودش می‌سازد.
 
 **۳. ساخت فایل تنظیمات شخصی**
 
@@ -130,7 +130,7 @@ http://localhost:8080/Front-end/index.html
 <div dir="ltr">
 
 ```sql
-DROP DATABASE tapesh;
+DROP DATABASE hamnabz;
 ```
 
 </div>
