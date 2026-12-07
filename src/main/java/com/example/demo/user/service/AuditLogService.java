@@ -7,9 +7,27 @@ import com.example.demo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** ثبت رویدادهای حساس (مثل دیدن پرونده‌ی بیمار توسط پزشک) در جدول audit_logs. */
+/**
+ * ثبت رویدادهای حساس (FR-47) همراه با کاربر انجام‌دهنده و زمان در جدول audit_logs:
+ * مشاهده‌ی اطلاعات پزشکی، ثبت نسخه، تغییر یا لغو نوبت، تغییر برنامه‌ی حضور،
+ * و تأیید/رد/غیرفعال‌سازی پزشک.
+ */
 @Service
 public class AuditLogService {
+
+    // رویدادهای حساس FR-47 (مقدار ستون action در audit_logs؛ حداکثر ۴۰ نویسه)
+    public static final String VIEW_MEDICAL_INFO = "VIEW_MEDICAL_INFO";
+    public static final String VIEW_VISITS = "VIEW_VISITS";
+    public static final String RECORD_VISIT = "RECORD_VISIT";
+    public static final String RECORD_PRESCRIPTION = "RECORD_PRESCRIPTION";
+    public static final String CANCEL_APPOINTMENT = "CANCEL_APPOINTMENT";
+    public static final String COMPLETE_APPOINTMENT = "COMPLETE_APPOINTMENT";
+    public static final String GENERATE_SLOTS = "GENERATE_SLOTS";
+    public static final String ADD_LEAVE = "ADD_LEAVE";
+    public static final String APPROVE_DOCTOR = "APPROVE_DOCTOR";
+    public static final String REJECT_DOCTOR = "REJECT_DOCTOR";
+    public static final String DEACTIVATE_DOCTOR = "DEACTIVATE_DOCTOR";
+    public static final String ACTIVATE_DOCTOR = "ACTIVATE_DOCTOR";
 
     private final AuditLogRepository auditLogRepository;
     private final UserRepository userRepository;
