@@ -102,6 +102,8 @@ class VisitServiceTest {
         // treatment_actions در دیتابیس NOT NULL است
         assertEquals("", captor.getValue().getTreatmentActions());
         verify(audit).log(eq(USER_ID), eq(1L), eq("RECORD_VISIT"), eq("visit"), eq(11L), isNull());
+        // بدون نسخه، رویداد ثبت نسخه لاگ نمی‌شود
+        verify(audit, never()).log(any(), any(), eq("RECORD_PRESCRIPTION"), any(), any(), any());
         verifyNoInteractions(prescriptionVersions);
     }
 
@@ -144,6 +146,8 @@ class VisitServiceTest {
         ArgumentCaptor<PrescriptionVersion> captor = ArgumentCaptor.forClass(PrescriptionVersion.class);
         verify(prescriptionVersions).save(captor.capture());
         assertEquals("آسپرین", captor.getValue().getPrescriptionText());
+        // FR-47: ثبت نسخه همراه با کاربر انجام‌دهنده لاگ می‌شود
+        verify(audit).log(eq(USER_ID), eq(1L), eq("RECORD_PRESCRIPTION"), eq("prescription"), eq(21L), isNull());
     }
 
     @Test

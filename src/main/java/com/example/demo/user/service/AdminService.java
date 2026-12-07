@@ -16,10 +16,13 @@ public class AdminService {
 
     private final DoctorRepository doctorRepository;
     private final UserRepository userRepository;
+    private final AuditLogService auditLogService;
 
-    public AdminService(DoctorRepository doctorRepository, UserRepository userRepository) {
+    public AdminService(DoctorRepository doctorRepository, UserRepository userRepository,
+                        AuditLogService auditLogService) {
         this.doctorRepository = doctorRepository;
         this.userRepository = userRepository;
+        this.auditLogService = auditLogService;
     }
 
     public List<Doctor> getPendingDoctors() {
@@ -43,6 +46,11 @@ public class AdminService {
         doctor.setReviewedAt(LocalDateTime.now());
         doctorRepository.save(doctor);
 
+        // FR-47: تأیید یا رد پزشک
+        auditLogService.log(adminId, null,
+                request.approve ? AuditLogService.APPROVE_DOCTOR : AuditLogService.REJECT_DOCTOR,
+                "doctor", doctor.getId(), null);
+
         return request.approve ? "پزشک تأیید شد" : "درخواست پزشک رد شد";
     }
 
@@ -51,17 +59,19 @@ public class AdminService {
     }
 
     @Transactional
-    public String toggleDoctorStatus(Long doctorId) {
+    public String toggleDoctorStatus(Long doctorId, Long adminId) {
         Doctor doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
 
-        if (doctor.getApprovalStatus() == ApprovalStatus.INACTIVE) {
-            doctor.setApprovalStatus(ApprovalStatus.APPROVED);
-        } else {
-            doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
-        }
+        boolean reactivated = doctor.getApprovalStatus() == ApprovalStatus.INACTIVE;
+        doctor.setApprovalStatus(reactivated ? ApprovalStatus.APPROVED : ApprovalStatus.INACTIVE);
 
         doctorRepository.save(doctor);
+
+        // FR-47: غیرفعال‌سازی (یا فعال‌سازی دوباره) پزشک
+        auditLogService.log(adminId, null,
+                reactivated ? AuditLogService.ACTIVATE_DOCTOR : AuditLogService.DEACTIVATE_DOCTOR,
+                "doctor", doctor.getId(), null);
         return "وضعیت پزشک با موفقیت تغییر کرد";
     }
 }

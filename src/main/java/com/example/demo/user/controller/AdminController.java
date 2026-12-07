@@ -50,7 +50,8 @@ public class AdminController {
     }
 
     @PutMapping("/doctors/{doctorId}/toggle-status")
-    public ResponseEntity<?> toggleDoctorStatus(@PathVariable Long doctorId) {
-        return ResponseEntity.ok(Map.of("message", adminService.toggleDoctorStatus(doctorId)));
+    public ResponseEntity<?> toggleDoctorStatus(@PathVariable Long doctorId, Authentication authentication) {
+        Long adminId = Long.parseLong(authentication.getName());
+        return ResponseEntity.ok(Map.of("message", adminService.toggleDoctorStatus(doctorId, adminId)));
     }
 }

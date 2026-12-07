@@ -72,7 +72,12 @@ public class VisitService {
         Integer prescriptionVersionNo = null;
         String prescriptionText = blankToNull(request.prescriptionText());
         if (prescriptionText != null) {
-            prescriptionVersionNo = addPrescriptionVersion(visit, prescriptionText, editor);
+            PrescriptionVersion prescriptionVersion = addPrescriptionVersion(visit, prescriptionText, editor);
+            prescriptionVersionNo = (int) prescriptionVersion.getVersionNo();
+            // FR-47: ثبت (یا اصلاح) نسخه
+            auditLogService.log(doctorUserId, appointment.getPatient().getId(),
+                    AuditLogService.RECORD_PRESCRIPTION, "prescription",
+                    prescriptionVersion.getPrescription().getId(), null);
         }
 
         auditLogService.log(doctorUserId, appointment.getPatient().getId(), "RECORD_VISIT", "visit", visit.getId(), null);
@@ -103,7 +108,7 @@ public class VisitService {
         return next;
     }
 
-    private int addPrescriptionVersion(Visit visit, String text, User editor) {
+    private PrescriptionVersion addPrescriptionVersion(Visit visit, String text, User editor) {
         Prescription prescription = prescriptionRepository.findByVisitId(visit.getId()).stream()
                 .findFirst()
                 .orElseGet(() -> {
@@ -120,7 +125,7 @@ public class VisitService {
         version.setPrescriptionText(text);
         version.setEditedBy(editor);
         prescriptionVersionRepository.save(version);
-        return next;
+        return version;
     }
 
     private String blankToNull(String s) {

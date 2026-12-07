@@ -8,6 +8,7 @@ import com.example.demo.entity.enums.SlotStatus;
 import com.example.demo.repository.AppointmentRepository;
 import com.example.demo.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.user.service.AuditLogService;
 import com.example.demo.user.service.NotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,15 +30,18 @@ public class AppointmentQueryService {
     private final TimeSlotRepository timeSlotRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final AuditLogService auditLogService;
 
     public AppointmentQueryService(AppointmentRepository appointmentRepository,
                                    TimeSlotRepository timeSlotRepository,
                                    UserRepository userRepository,
-                                   NotificationService notificationService) {
+                                   NotificationService notificationService,
+                                   AuditLogService auditLogService) {
         this.appointmentRepository = appointmentRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
+        this.auditLogService = auditLogService;
     }
 
     // ---------------- بیمار
@@ -61,7 +65,7 @@ public class AppointmentQueryService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "لغو نوبت فقط تا " + PATIENT_CANCEL_MIN_HOURS + " ساعت پیش از زمان آن ممکن است");
         }
-        cancel(appointment, userId, reason);
+        cancel(appointment, userId, reason, "PATIENT");
 
         // اعلان درون‌سیستمی به پزشک
         notificationService.createNotification(appointment.getSlot().getDoctor().getUser(), appointment,
@@ -87,9 +91,12 @@ public class AppointmentQueryService {
             case "COMPLETED" -> {
                 appointment.setStatus(AppointmentStatus.COMPLETED);
                 appointmentRepository.save(appointment);
+                // FR-47: تغییر وضعیت نوبت
+                auditLogService.log(userId, appointment.getPatient().getId(),
+                        AuditLogService.COMPLETE_APPOINTMENT, "appointment", appointment.getId(), null);
             }
             case "CANCELLED" -> {
-                cancel(appointment, userId, reason);
+                cancel(appointment, userId, reason, "DOCTOR_OR_SECRETARY");
                 // FR-24: اعلان درون‌سیستمی به بیمار
                 notificationService.createNotification(appointment.getPatient().getUser(), appointment,
                         "APPOINTMENT_CANCELLED", "نوبت شما توسط پزشک لغو شد");
@@ -107,7 +114,7 @@ public class AppointmentQueryService {
     }
 
     /** نوبت را لغو می‌کند و زمانِ رزروشده را دوباره برای رزرو آزاد می‌کند. */
-    private void cancel(Appointment appointment, Long userId, String reason) {
+    private void cancel(Appointment appointment, Long userId, String reason, String cancelledByRole) {
         appointment.setStatus(AppointmentStatus.CANCELLED);
         appointment.setCancelledBy(userRepository.getReferenceById(userId));
         appointment.setCancelledAt(LocalDateTime.now()); // قید ck_appt_cancel_consistency
@@ -119,6 +126,11 @@ public class AppointmentQueryService {
             slot.setStatus(SlotStatus.AVAILABLE);
             timeSlotRepository.save(slot);
         }
+
+        // FR-47: لغو نوبت (چه کسی لغو کرد در details می‌آید)
+        auditLogService.log(userId, appointment.getPatient().getId(),
+                AuditLogService.CANCEL_APPOINTMENT, "appointment", appointment.getId(),
+                "by=" + cancelledByRole);
     }
 
     private AppointmentView toView(Appointment a) {

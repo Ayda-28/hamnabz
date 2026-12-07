@@ -68,7 +68,8 @@ public class TimeSlotController {
     @PostMapping("/generate")
     public ResponseEntity<?> generateSlots(@RequestBody TimeSlotGenerateRequest request) {
         Long doctorId = extractDoctorId();
-        List<TimeSlot> slots = timeSlotService.generateSlots(doctorId, request);
+        User actor = currentUserService.getCurrentUser();
+        List<TimeSlot> slots = timeSlotService.generateSlots(doctorId, actor.getId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "message", "زمان‌ها با موفقیت ثبت شدند",
                 "count", slots.size()
