@@ -16,6 +16,7 @@ import com.example.demo.entity.enums.SlotStatus;
 import com.example.demo.repository.AppointmentRepository;
 import com.example.demo.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.user.service.AuditLogService;
 import com.example.demo.user.service.NotificationService;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -35,6 +36,7 @@ class AppointmentQueryServiceTest {
     private TimeSlotRepository timeSlotRepository;
     private UserRepository userRepository;
     private NotificationService notificationService;
+    private AuditLogService audit;
     private AppointmentQueryService service;
 
     private User doctorUser;
@@ -48,8 +50,9 @@ class AppointmentQueryServiceTest {
         timeSlotRepository = mock(TimeSlotRepository.class);
         userRepository = mock(UserRepository.class);
         notificationService = mock(NotificationService.class);
+        audit = mock(AuditLogService.class);
         service = new AppointmentQueryService(appointmentRepository, timeSlotRepository,
-                userRepository, notificationService);
+                userRepository, notificationService, audit);
 
         doctorUser = TestData.user(70L, "سارا", "رضایی", "09120000007");
         patientUser = TestData.user(200L, "علی", "احمدی", "09120000001");
@@ -189,5 +192,47 @@ class AppointmentQueryServiceTest {
         assertEquals("علی احمدی", v.patientName());
         assertEquals("09120000001", v.patientPhone());
         assertEquals("RESERVED", v.status());
+    }
+
+    // ---------------- FR-47: ثبت لاگ حسابرسی
+
+    @Test
+    void patientCancelIsAuditLogged() {
+        appointment(LocalDateTime.now().plusDays(2), AppointmentStatus.RESERVED);
+
+        service.cancelByPatient(50L, PATIENT_ID, USER_ID, null);
+
+        verify(audit).log(eq(USER_ID), eq(PATIENT_ID), eq("CANCEL_APPOINTMENT"), eq("appointment"),
+                eq(50L), eq("by=PATIENT"));
+    }
+
+    @Test
+    void doctorCancelIsAuditLogged() {
+        appointment(LocalDateTime.now().plusHours(3), AppointmentStatus.RESERVED);
+
+        service.changeStatusByDoctor(50L, DOCTOR_ID, USER_ID, "CANCELLED", null);
+
+        verify(audit).log(eq(USER_ID), eq(PATIENT_ID), eq("CANCEL_APPOINTMENT"), eq("appointment"),
+                eq(50L), eq("by=DOCTOR_OR_SECRETARY"));
+    }
+
+    @Test
+    void doctorCompleteIsAuditLogged() {
+        appointment(LocalDateTime.now().plusHours(3), AppointmentStatus.RESERVED);
+
+        service.changeStatusByDoctor(50L, DOCTOR_ID, USER_ID, "COMPLETED", null);
+
+        verify(audit).log(eq(USER_ID), eq(PATIENT_ID), eq("COMPLETE_APPOINTMENT"), eq("appointment"),
+                eq(50L), isNull());
+    }
+
+    @Test
+    void failedCancelIsNotAuditLogged() {
+        appointment(LocalDateTime.now().plusHours(5), AppointmentStatus.RESERVED);
+
+        assertThrows(ResponseStatusException.class,
+                () -> service.cancelByPatient(50L, PATIENT_ID, USER_ID, null));
+
+        verifyNoInteractions(audit);
     }
 }

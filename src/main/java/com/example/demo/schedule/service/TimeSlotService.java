@@ -10,6 +10,7 @@ import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
+import com.example.demo.user.service.AuditLogService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,19 +27,22 @@ public class TimeSlotService {
     private final DoctorRepository doctorRepository;
     private final DoctorLeaveRepository doctorLeaveRepository;
     private final UserRepository userRepository;
+    private final AuditLogService auditLogService;
 
     public TimeSlotService(TimeSlotRepository timeSlotRepository,
                            DoctorRepository doctorRepository,
                            DoctorLeaveRepository doctorLeaveRepository,
-                           UserRepository userRepository) {
+                           UserRepository userRepository,
+                           AuditLogService auditLogService) {
         this.timeSlotRepository = timeSlotRepository;
         this.doctorRepository = doctorRepository;
         this.doctorLeaveRepository = doctorLeaveRepository;
         this.userRepository = userRepository;
+        this.auditLogService = auditLogService;
     }
 
     @Transactional
-    public List<TimeSlot> generateSlots(Long doctorId, TimeSlotGenerateRequest request) {
+    public List<TimeSlot> generateSlots(Long doctorId, Long actorUserId, TimeSlotGenerateRequest request) {
         if (request.durationMinutes <= 0) {
             throw new RuntimeException("مدت زمان هر نوبت باید بزرگتر از صفر باشد");
         }
@@ -72,6 +76,12 @@ public class TimeSlotService {
                 current = current.plusMinutes(request.durationMinutes);
             }
         }
+
+        // FR-47: تغییر برنامه‌ی حضور (فقط وقتی زمان تازه‌ای ساخته شد)
+        if (!createdSlots.isEmpty()) {
+            auditLogService.log(actorUserId, null, AuditLogService.GENERATE_SLOTS, "doctor", doctorId,
+                    "slots=" + createdSlots.size());
+        }
         return createdSlots;
     }
 
@@ -95,6 +105,10 @@ public class TimeSlotService {
         leave.setEndAt(to);
         leave.setCreatedBy(actor);
         doctorLeaveRepository.save(leave);
+
+        // FR-47: ثبت مرخصی = تغییر برنامه‌ی حضور
+        auditLogService.log(actorUserId, null, AuditLogService.ADD_LEAVE, "doctor_leave", leave.getId(),
+                "from=" + startDate + ",to=" + endDate);
 
         // فقط زمان‌های آزاد مسدود می‌شوند؛ نوبت‌های رزروشده حذف نمی‌شوند
         List<TimeSlot> slots = timeSlotRepository.findByDoctorIdAndStartAtBetweenOrderByStartAt(doctorId, from, to);
