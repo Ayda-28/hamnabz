@@ -1,23 +1,158 @@
-function ctx(){const a=D.appts.find(x=>x.id==S.pt),p=D.pts.find(x=>x.id==a.pid)||{med:{dis:[],drg:[],alg:[]},vis:[],rev:[]};return{a,p,ok:S.role=='d'&&a.acc&&!(p.rev||[]).includes(S.did)}}
+// پرونده‌ی بیمار از دید پزشک — همه‌ی داده‌ها از API خوانده و ثبت می‌شوند.
 
-const mine=v=>!v.doc||v.doc==S.did;
+let recordDenied = false;   // بیمار دسترسی را لغو کرده یا مرتبط نیست (403)
+let recordAppt = null;      // نوبتی که از فهرست نوبت‌ها باز شده
+let recordPatient = null;   // { id, name }
+let recordMedical = [];     // اطلاعات پزشکی بیمار (ALLERGY / DISEASE / MEDICATION)
+let recordVisits = [];      // ویزیت‌های همین پزشک برای این بیمار (آخرین نسخه‌ی هر ویزیت)
 
-const lastMine=p=>p.vis.findIndex(mine);
-function renderPage(){const{a,p,ok}=ctx();$('#denied').hidden=ok;$('#record').hidden=!ok;if(!ok)return;
-  $('#pt-name').textContent=a.pt;$('#pt-guest').hidden=!p.guest;
-  $('#med-alg').textContent=p.med.alg.join('، ');$('#med-dis').textContent=p.med.dis.join('، ');$('#med-drg').textContent=p.med.drg.join('، ');
-  fill('visits',p.vis.map((v,i)=>mine(v)?`<tr><td>${v.day}${v.edited?`<br><span class="tg w">ویرایش‌شده</span><br><span class="nt">${esc(v.edited)}</span>`:''}</td><td>${esc(v.res)}${v.fix?`<br><span class="tg w">اصلاحیه</span> ${esc(v.fix)}`:''}</td><td>${esc(v.rx)}</td><td>${mine(v)?`<button class="o sm" data-vedit="${i}">ویرایش</button>`:''}</td></tr>`:'').join(''))}
-$('#add-fix').addEventListener('click',()=>{const{p}=ctx();M('افزودن اصلاحیه',tpl('tpl-fix'),()=>{const i=lastMine(p);if(!chk(['fx'])||i<0)return;p.vis[i].fix=$('#fx').value;S.m=null;say('اصلاحیه افزوده شد.');R()})});
-$('#save-visit').addEventListener('click',()=>{const{a,p}=ctx();if(chk(['vr','vx'])){p.vis.unshift({day:today(),res:$('#vr').value,rx:$('#vx').value,fix:'',doc:S.did});a.st='d';$('#vr').value='';$('#vx').value='';say('ویزیت و نسخه ثبت شد. وضعیت نوبت: انجام‌شده');R()}else{say('نتیجه ویزیت و نسخه را وارد کنید.','e');R()}});
+// بارگذاری پرونده
+async function loadPatientRecord() {
+  recordDenied = false;
 
-on('click','[data-vedit]',t=>{const{a,p}=ctx(),v=p.vis[Number(t.dataset.vedit)];if(!v||!mine(v))return;
-  M('ویرایش ویزیت و نسخه',tpl('tpl-edit-visit'),()=>{
-    if(!chk(['ev1','ev2']))return;
-    const res=$('#ev1').value,rx=$('#ev2').value;
-    if(res==v.res&&rx==v.rx){S.m=null;say('تغییری ایجاد نشد.','w');return R()}
-    (v.log=v.log||[]).push({at:now(),res:v.res,rx:v.rx});
-    v.res=res;v.rx=rx;v.doc=v.doc||S.did;v.edited=now();
-    if(!p.guest)D.notes.unshift(['پزشک '+dn(S.did).n+' نسخه/نتیجه ویزیت '+v.day+' شما را ویرایش کرد.',today(),p.id]);
-    S.m=null;say('ویزیت و نسخه ویرایش شد.');R()});
-  $('#ev1').value=v.res;$('#ev2').value=v.rx});
+  try {
+    await loadDoctorAppointments();
+
+    const a = D.appts.find(x => x.id === S.pt);
+    if (!a) {
+      say('نوبت موردنظر پیدا نشد.', 'e');
+      return redirect('da');
+    }
+
+    recordAppt = a;
+    recordPatient = { id: a.pid, name: a.pt };
+
+    const [medical, visits] = await Promise.all([
+      api('/doctors/me/patients/' + a.pid + '/medical-info'),
+      api('/doctors/me/patients/' + a.pid + '/visits')
+    ]);
+
+    recordMedical = medical;
+    recordVisits = visits;
+  } catch (e) {
+    if (e.status === 403) {
+      recordDenied = true;
+    } else {
+      say(e.message || 'دریافت پرونده ناموفق بود.', 'e');
+    }
+  }
+
+  R();
+}
+
+// بارگذاری مجدد ویزیت‌ها بعد از ثبت یا ویرایش
+async function reloadVisits() {
+  recordVisits = await api('/doctors/me/patients/' + recordPatient.id + '/visits');
+}
+
+// ثبت ویزیت جدید یا نسخه‌ی جدید یک ویزیت (هر بار یک نسخه‌ی تازه ساخته می‌شود)
+async function submitVisit(appointmentId, body, successMsg) {
+  try {
+    await api('/doctors/me/appointments/' + appointmentId + '/visit', {
+      method: 'POST',
+      body
+    });
+
+    S.m = null;
+    await Promise.all([reloadVisits(), loadDoctorAppointments()]);
+    say(successMsg);
+  } catch (e) {
+    say(e.message || 'ثبت ویزیت انجام نشد.', 'e');
+    return renderAlert();
+  }
+
+  R();
+}
+
+function renderPage() {
+  $('#denied').hidden = !recordDenied;
+  $('#record').hidden = recordDenied || !recordPatient;
+
+  if (recordDenied || !recordPatient) return;
+
+  $('#pt-name').textContent = recordPatient.name;
+  $('#pt-guest').hidden = true;
+
+  const byType = type => recordMedical
+      .filter(m => m.type === type)
+      .map(m => esc(m.title))
+      .join('، ') || 'ثبت نشده';
+
+  $('#med-alg').innerHTML = byType('ALLERGY');
+  $('#med-dis').innerHTML = byType('DISEASE');
+  $('#med-drg').innerHTML = byType('MEDICATION');
+
+  fill('visits', recordVisits.map((v, i) => `
+    <tr>
+      <td>${faDate(v.visitAt)}<br><span class="nt">نسخه ${v.versionNo}</span></td>
+      <td>${esc(v.patientCondition)}${v.treatmentActions
+      ? `<br><span class="nt">اقدامات: ${esc(v.treatmentActions)}</span>`
+      : ''}</td>
+      <td>${esc(v.prescriptionText || '—')}</td>
+      <td><button class="o sm" data-vedit="${i}">ویرایش</button></td>
+    </tr>
+  `).join(''));
+}
+
+// ثبت ویزیت و نسخه‌ی جدید برای نوبت فعلی
+$('#save-visit').addEventListener('click', () => {
+  const condition = $('#vr').value.trim();
+  const rx = $('#vx').value.trim();
+
+  if (!condition) {
+    say('نتیجه ویزیت را وارد کنید.', 'e');
+    return R();
+  }
+
+  submitVisit(
+      recordAppt.id,
+      { patientCondition: condition, prescriptionText: rx || null },
+      'ویزیت و نسخه ثبت شد. وضعیت نوبت: انجام‌شده'
+  ).then(() => {
+    $('#vr').value = '';
+    $('#vx').value = '';
+  });
+});
+
+// ویرایش یک ویزیت: نسخه‌ی جدیدی روی همان نوبت ثبت می‌شود و نسخه‌های قبلی می‌مانند
+on('click', '[data-vedit]', t => {
+  const v = recordVisits[Number(t.dataset.vedit)];
+  if (!v) return;
+
+  M(
+      'ویرایش ویزیت و نسخه',
+      tpl('tpl-edit-visit'),
+      async () => {
+        const condition = $('#ev1').value.trim();
+        const rx = $('#ev2').value.trim();
+
+        if (!condition) {
+          say('نتیجه ویزیت را وارد کنید.', 'e');
+          return renderAlert();
+        }
+
+        if (condition === v.patientCondition && rx === (v.prescriptionText || '')) {
+          S.m = null;
+          say('تغییری ایجاد نشد.', 'w');
+          return R();
+        }
+
+        await submitVisit(
+            v.appointmentId,
+            {
+              patientCondition: condition,
+              // اقدامات درمانی را نگه می‌داریم، چون هر نسخه‌ی جدید همه‌ی فیلدها را از نو ذخیره می‌کند
+              treatmentActions: v.treatmentActions || null,
+              prescriptionText: rx || null
+            },
+            'ویزیت و نسخه ویرایش شد.'
+        );
+      }
+  );
+
+  $('#ev1').value = v.patientCondition;
+  $('#ev2').value = v.prescriptionText || '';
+});
+
 R();
+loadPatientRecord();

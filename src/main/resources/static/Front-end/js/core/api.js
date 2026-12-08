@@ -70,17 +70,22 @@ async function loadSlots(docId) {
         (by[day] = by[day] || []).push(tm);
         S.slotIds[docId + '|' + day + '|' + tm] = s.id;
     });
-    D.avail = D.avail.filter(x => x.doc != docId)
+    D.avail = D.avail.filter(x => x.doc !== docId)
         .concat(Object.keys(by).map(day => ({ doc: docId, day, slots: by[day].sort() })));
 }
 async function loadMyAppointments() {
     const l = await api('/patients/me/appointments');
     D.appts = l.map(mapAppt);
     l.forEach(a => {   // نام پزشک برای جدول‌ها
-        if (!D.docs.some(d => d.id == a.doctorId))
+        if (!D.docs.some(d => d.id === a.doctorId))
             D.docs.push({ id: a.doctorId, n: a.doctorName, sp: '', cl: '', ad: '', ex: 0, ed: '', no: '', tel: '', bio: '', fl: [], sv: [], st: 'a' });
     });
 }
+function renderPage(){fill('appts',rows('d'))}
+if (S.role === 'd') {
+    loadDoctorAppointments().then(R).catch(e => { say(e.message, 'e'); R(); });
+}
+R();
 async function loadNotes() {
     const l = await api('/patients/me/notifications');
     D.notes = l.filter(n => !n.read).map(n => [n.message, faDate(n.createdAt) + ' ' + hhmm(n.createdAt), S.me.id]);

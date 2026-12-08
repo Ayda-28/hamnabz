@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="fa" dir="rtl" data-page="dt" data-root="../../">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>پرونده بیمار | هم‌نبض</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/base.css">
-<link rel="stylesheet" href="../../css/components.css">
-<link rel="stylesheet" href="../../css/panel.css">
-<script src="../../js/core/config.js"></script>
-<script src="../../js/core/api.js"></script>
-<script src="../../js/core/storage.js"></script>
-<script src="../../js/core/guard.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>پرونده بیمار | هم‌نبض</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/panel.css">
+  <script src="../../js/core/config.js"></script>
+  <script src="../../js/core/api.js"></script>
+  <script src="../../js/core/storage.js"></script>
+  <script src="../../js/core/guard.js"></script>
 </head>
 <body>
 <div class="ly">
@@ -39,7 +39,7 @@
         <div class="c"><h3>بیماری‌های قبلی</h3><span id="med-dis"></span></div>
         <div class="c"><h3>داروها</h3><span id="med-drg"></span></div>
       </div>
-      <div class="c"><h3>سوابق من</h3><div class="tw"><table><thead><tr><th>تاریخ</th><th>نتیجه</th><th>نسخه</th><th></th></tr></thead><tbody id="visits"></tbody></table></div><br><button class="o sm" id="add-fix">افزودن اصلاحیه</button></div>
+      <div class="c"><h3>سوابق ویزیت</h3><div class="tw"><table><thead><tr><th>تاریخ</th><th>نتیجه</th><th>نسخه</th><th></th></tr></thead><tbody id="visits"></tbody></table></div></div>
       <div class="c">
         <h3>ثبت ویزیت و نسخه</h3>
         <label for="vr">نتیجه ویزیت</label><textarea id="vr"></textarea>
@@ -56,8 +56,7 @@
     <div class="ac"><button id="modal-ok">تأیید</button><button class="o" id="modal-cancel">انصراف</button></div>
   </div>
 </div>
-<template id="tpl-edit-visit"><label for="ev1">نتیجه ویزیت</label><textarea id="ev1"></textarea><label for="ev2">نسخه</label><textarea id="ev2"></textarea><p class="nt">نسخهٔ قبلی در تاریخچه نگه داشته می‌شود و بیمار از ویرایش مطلع می‌شود.</p></template>
-<template id="tpl-fix">سابقه قبلی حفظ می‌شود.<textarea id="fx"></textarea></template>
+<template id="tpl-edit-visit"><label for="ev1">نتیجه ویزیت</label><textarea id="ev1"></textarea><label for="ev2">نسخه</label><textarea id="ev2"></textarea><p class="nt">نسخهٔ قبلی در تاریخچه نگه داشته می‌شود.</p></template>
 <script src="../../js/core/utils.js"></script>
 <script src="../../js/core/ui.js"></script>
 <script src="../../js/core/layout.js"></script>
