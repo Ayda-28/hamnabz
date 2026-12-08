@@ -33,6 +33,9 @@ public class Doctor {
     @Column(name = "clinic_address", nullable = false, length = 250)
     private String clinicAddress;
 
+    @Column(name = "city", nullable = false, length = 60)
+    private String city = "اصفهان";
+
     @Column(name = "experience_years", nullable = false)
     private Short experienceYears;
 
@@ -54,6 +57,9 @@ public class Doctor {
 
     @Column(name = "rejection_reason", length = 250)
     private String rejectionReason;
+
+    @Column(name = "deactivation_reason", length = 250)
+    private String deactivationReason;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -107,6 +113,14 @@ public class Doctor {
         this.clinicAddress = clinicAddress;
     }
 
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
     public Short getExperienceYears() {
         return experienceYears;
     }
@@ -153,6 +167,14 @@ public class Doctor {
 
     public void setRejectionReason(String rejectionReason) {
         this.rejectionReason = rejectionReason;
+    }
+
+    public String getDeactivationReason() {
+        return deactivationReason;
+    }
+
+    public void setDeactivationReason(String deactivationReason) {
+        this.deactivationReason = deactivationReason;
     }
 
     public LocalDateTime getCreatedAt() {
