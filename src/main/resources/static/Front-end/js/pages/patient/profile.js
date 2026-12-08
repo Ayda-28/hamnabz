@@ -2,6 +2,11 @@
 // اطلاعات پزشکی دریافت‌شده از بک‌اند
 let medicalInfo = [];
 
+// پزشکان مرتبط با بیمار و وضعیت دسترسی هرکدام (از بک‌اند)
+let accessDoctors = [];
+// ویزیت‌های بیمار (از بک‌اند)
+let patientVisits = [];
+
 const medicalTypes = {
   alg: 'ALLERGY',
   dis: 'DISEASE',
@@ -36,7 +41,7 @@ function renderMedicalInfo() {
     const type = medicalTypes[category];
 
     const items = medicalInfo.filter(
-      item => item.type === type
+        item => item.type === type
     );
 
     const container = $('#med-' + category);
@@ -66,8 +71,8 @@ function renderMedicalInfo() {
 // فرم افزودن یا ویرایش اطلاعات پزشکی
 function openMedicalForm(category, id = null) {
   const existing = id
-    ? medicalInfo.find(item => Number(item.id) === Number(id))
-    : null;
+      ? medicalInfo.find(item => Number(item.id) === Number(id))
+      : null;
 
   if (id && !existing) {
     say('اطلاعات موردنظر پیدا نشد.', 'e');
@@ -95,47 +100,47 @@ function openMedicalForm(category, id = null) {
   `;
 
   M(
-    id ? 'ویرایش اطلاعات پزشکی' : 'افزودن ' + medicalLabels[category],
-    html,
-    async () => {
-      const value = $('#mi-title').value.trim();
-      const description = $('#mi-note').value.trim();
+      id ? 'ویرایش اطلاعات پزشکی' : 'افزودن ' + medicalLabels[category],
+      html,
+      async () => {
+        const value = $('#mi-title').value.trim();
+        const description = $('#mi-note').value.trim();
 
-      if (!value) {
-        say('عنوان را وارد کنید.', 'e');
-        return renderAlert();
+        if (!value) {
+          say('عنوان را وارد کنید.', 'e');
+          return renderAlert();
+        }
+
+        const body = {
+          type: medicalTypes[category],
+          title: value,
+          note: description || null,
+          drugAllergy: category === 'alg'
+        };
+
+        try {
+          await api(
+              id
+                  ? '/patients/me/medical-info/' + id
+                  : '/patients/me/medical-info',
+              {
+                method: id ? 'PUT' : 'POST',
+                body
+              }
+          );
+
+          S.m = null;
+
+          await loadMedicalInfo();
+
+          say('اطلاعات پزشکی با موفقیت ذخیره شد.');
+          R();
+
+        } catch (error) {
+          say(error.message || 'ذخیره اطلاعات پزشکی انجام نشد.', 'e');
+          renderAlert();
+        }
       }
-
-      const body = {
-        type: medicalTypes[category],
-        title: value,
-        note: description || null,
-        drugAllergy: category === 'alg'
-      };
-
-      try {
-        await api(
-          id
-            ? '/patients/me/medical-info/' + id
-            : '/patients/me/medical-info',
-          {
-            method: id ? 'PUT' : 'POST',
-            body
-          }
-        );
-
-        S.m = null;
-
-        await loadMedicalInfo();
-
-        say('اطلاعات پزشکی با موفقیت ذخیره شد.');
-        R();
-
-      } catch (error) {
-        say(error.message || 'ذخیره اطلاعات پزشکی انجام نشد.', 'e');
-        renderAlert();
-      }
-    }
   );
 }
 
@@ -157,13 +162,104 @@ async function deleteMedicalInfo(id) {
   }
 }
 
+// دریافت فهرست پزشکان مرتبط و وضعیت دسترسی آن‌ها
+async function loadAccessDoctors() {
+  try {
+    const list = await api('/patients/me/access-doctors');
+
+    if (!Array.isArray(list)) {
+      throw new Error('ساختار پاسخ فهرست پزشکان معتبر نیست.');
+    }
+
+    accessDoctors = list;
+    renderAccessDoctors();
+  } catch (error) {
+    say(error.message || 'دریافت فهرست پزشکان ناموفق بود.', 'e');
+    renderAlert();
+  }
+}
+
+// نمایش جدول دسترسی پزشکان
+function renderAccessDoctors() {
+  const container = $('#access');
+
+  if (!container) return;
+
+  container.innerHTML = accessDoctors.map(d => `
+    <tr>
+      <td>${esc(d.doctorName)}</td>
+      <td>${esc(d.specialty || '—')}</td>
+      <td>${d.revoked
+      ? '<span class="tg e">لغو شده</span>'
+      : '<span class="tg ok">فعال</span>'}</td>
+      <td>${d.revoked
+      ? `<button class="sm" data-grant="${d.doctorId}">فعال‌سازی دسترسی</button>`
+      : `<button class="od sm" data-revoke="${d.doctorId}">لغو دسترسی</button>`}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--m)">پزشکی برای نمایش وجود ندارد.</td></tr>';
+}
+
+// لغو یا فعال‌سازی دسترسی یک پزشک
+async function changeAccess(doctorId, action) {
+  S.m = null;
+
+  try {
+    await api('/patients/me/access-revocations/' + doctorId, {
+      method: action === 'revoke' ? 'POST' : 'DELETE'
+    });
+
+    await loadAccessDoctors();
+
+    say(action === 'revoke'
+        ? 'دسترسی پزشک لغو شد.'
+        : 'دسترسی پزشک فعال شد.');
+  } catch (error) {
+    say(error.message || 'تغییر دسترسی انجام نشد.', 'e');
+  }
+
+  R();
+}
+
+// دریافت سوابق ویزیت بیمار
+async function loadPatientVisits() {
+  try {
+    const list = await api('/patients/me/visits');
+
+    if (!Array.isArray(list)) {
+      throw new Error('ساختار پاسخ سوابق ویزیت معتبر نیست.');
+    }
+
+    patientVisits = list;
+    renderPatientVisits();
+  } catch (error) {
+    say(error.message || 'دریافت سوابق ویزیت ناموفق بود.', 'e');
+    renderAlert();
+  }
+}
+
+// نمایش سوابق ویزیت؛ ویزیتی که پزشک ویرایش کرده با برچسب مشخص می‌شود
+function renderPatientVisits() {
+  fill('visits', patientVisits.map(v => `
+    <tr>
+      <td>${faDate(v.visitAt)}${v.versionNo > 1
+      ? '<br><span class="tg w">ویرایش‌شده</span>'
+      : ''}</td>
+      <td>${esc(v.patientCondition)}${v.treatmentActions
+      ? `<br><span class="nt">اقدامات: ${esc(v.treatmentActions)}</span>`
+      : ''}</td>
+      <td>${esc(v.prescriptionText || '—')}</td>
+    </tr>
+  `).join(''));
+}
+
 function renderPage(){const t=S.tab;
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab==t));
   document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!=t);
   if(t=='a'){$('#n1').value=S.me.n;$('#n2').value=S.me.ph;$('#n3').value=S.me.nc}
   if(t=='m') renderMedicalInfo();
-  if(t=='v')fill('visits',S.me.vis.map(v=>`<tr><td>${v.day}${v.edited?'<br><span class="tg w">ویرایش‌شده</span>':''}</td><td>${esc(v.res)}</td><td>${esc(v.rx)}</td></tr>`+(v.fix?`<tr><td></td><td colspan="2"><span class="tg w">اصلاحیه</span> ${esc(v.fix)}</td></tr>`:'')).join(''));
-  if(t=='k')fill('access',accDocs().map(x=>`<tr><td>${dn(x[0]).n}</td><td>${x[1]}</td><td>${tg(x[2]?'a':'x')}</td><td>${x[2]?`<button class="od sm" data-revoke="${x[0]}">لغو دسترسی</button>`:`<button class="sm" data-grant="${x[0]}">فعال‌سازی دسترسی</button>`}</td></tr>`).join(''))}
+  if(t=='v') renderPatientVisits();
+  if(t=='k') renderAccessDoctors();
+}
 
 on('click', '[data-tab]', t => {
   S.tab = t.dataset.tab;
@@ -173,6 +269,14 @@ on('click', '[data-tab]', t => {
 
   if (S.tab === 'm') {
     loadMedicalInfo();
+  }
+
+  if (S.tab === 'k') {
+    loadAccessDoctors();
+  }
+
+  if (S.tab === 'v') {
+    loadPatientVisits();
   }
 });
 
@@ -184,8 +288,8 @@ on('click', '[data-med-add]', t => {
 // ویرایش اطلاعات پزشکی
 on('click', '[data-med-edit]', t => {
   openMedicalForm(
-    t.dataset.medEdit,
-    Number(t.dataset.id)
+      t.dataset.medEdit,
+      Number(t.dataset.id)
   );
 });
 
@@ -194,19 +298,41 @@ on('click', '[data-med-del]', t => {
   const id = Number(t.dataset.id);
 
   M(
-    'حذف اطلاعات پزشکی',
-    'آیا از حذف این مورد اطمینان دارید؟',
-    async () => {
-      S.m = null;
-      await deleteMedicalInfo(id);
-    },
-    'd'
+      'حذف اطلاعات پزشکی',
+      'آیا از حذف این مورد اطمینان دارید؟',
+      async () => {
+        S.m = null;
+        await deleteMedicalInfo(id);
+      },
+      'd'
   );
 });
 
 
-on('click','[data-revoke]',t=>{const id=Number(t.dataset.revoke);M('لغو دسترسی پزشک','پس از لغو، پزشک دیگر اطلاعات پزشکی شما را نمی‌بیند. هر زمان بخواهید می‌توانید دسترسی را دوباره فعال کنید.',()=>{S.me.rev=(S.me.rev||[]).filter(x=>x!=id).concat(id);S.m=null;say('دسترسی پزشک لغو شد.');R()},'d')});
-on('click','[data-grant]',t=>{const id=Number(t.dataset.grant);M('فعال‌سازی دسترسی پزشک','پزشک دوباره می‌تواند اطلاعات پزشکی و سوابق شما را ببیند. هر زمان بخواهید می‌توانید آن را لغو کنید.',()=>{S.me.rev=(S.me.rev||[]).filter(x=>x!=id);S.m=null;say('دسترسی پزشک فعال شد.');R()})});
+// لغو دسترسی پزشک
+on('click', '[data-revoke]', t => {
+  const id = Number(t.dataset.revoke);
+  const doc = accessDoctors.find(d => Number(d.doctorId) === id);
+  const name = doc ? doc.doctorName : 'این پزشک';
+
+  M(
+      'لغو دسترسی پزشک',
+      'پس از لغو، ' + esc(name) + ' دیگر اطلاعات پزشکی و سوابق شما را نمی‌بیند. هر زمان بخواهید می‌توانید دسترسی را دوباره فعال کنید.',
+      () => changeAccess(id, 'revoke'),
+      'd'
+  );
+});
+
+// فعال‌سازی دوباره‌ی دسترسی پزشک
+on('click', '[data-grant]', t => {
+  const id = Number(t.dataset.grant);
+
+  M(
+      'فعال‌سازی دسترسی پزشک',
+      'پزشک دوباره می‌تواند اطلاعات پزشکی و سوابق شما را ببیند. هر زمان بخواهید می‌توانید آن را لغو کنید.',
+      () => changeAccess(id, 'restore')
+  );
+});
 
 const err=m=>{say(m,'e');renderAlert()};
 $('#save-account').addEventListener('click',()=>{
@@ -215,7 +341,7 @@ $('#save-account').addEventListener('click',()=>{
   if(m)return err(m);
   {const dup=uq.nc(nc,{pt:S.me.id})||uq.ph(ph,{pt:S.me.id});if(dup)return err(dup)}
   Object.assign(S.me,{n,ph,nc});
-  
+
   D.appts.forEach(a=>{if(a.pid==S.me.id){a.pt=n;a.ph=ph;a.nc=nc}});
   say('تغییرات ذخیره شد.');R()});
 $('#save-pw').addEventListener('click',()=>{
@@ -228,4 +354,10 @@ $('#delete-account').addEventListener('click',()=>M('درخواست حذف حس�
 R();
 if (S.tab === 'm') {
   loadMedicalInfo();
+}
+if (S.tab === 'k') {
+  loadAccessDoctors();
+}
+if (S.tab === 'v') {
+  loadPatientVisits();
 }
