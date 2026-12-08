@@ -253,12 +253,12 @@ function renderPatientVisits() {
 }
 
 function renderPage(){const t=S.tab;
-  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab==t));
-  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!=t);
-  if(t=='a'){$('#n1').value=S.me.n;$('#n2').value=S.me.ph;$('#n3').value=S.me.nc}
-  if(t=='m') renderMedicalInfo();
-  if(t=='v') renderPatientVisits();
-  if(t=='k') renderAccessDoctors();
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t);
+  if(t==='a'){$('#n1').value=S.me.n;$('#n2').value=S.me.ph;$('#n3').value=S.me.nc}
+  if(t==='m') renderMedicalInfo();
+  if(t==='v') renderPatientVisits();
+  if(t==='k') renderAccessDoctors();
 }
 
 on('click', '[data-tab]', t => {
@@ -342,15 +342,15 @@ $('#save-account').addEventListener('click',()=>{
   {const dup=uq.nc(nc,{pt:S.me.id})||uq.ph(ph,{pt:S.me.id});if(dup)return err(dup)}
   Object.assign(S.me,{n,ph,nc});
 
-  D.appts.forEach(a=>{if(a.pid==S.me.id){a.pt=n;a.ph=ph;a.nc=nc}});
+  D.appts.forEach(a=>{if(a.pid===S.me.id){a.pt=n;a.ph=ph;a.nc=nc}});
   say('تغییرات ذخیره شد.');R()});
 $('#save-pw').addEventListener('click',()=>{
   if(!chk(['pw0','pw1','pw2']))return err('رمز فعلی، رمز جدید و تکرار آن را وارد کنید.');
-  if($('#pw0').value!=S.me.pw)return err('رمز عبور فعلی صحیح نیست.');
+  if($('#pw0').value!==S.me.pw)return err('رمز عبور فعلی صحیح نیست.');
   const m=vMsg.pw($('#pw1').value);if(m)return err(m);
-  if($('#pw1').value!=$('#pw2').value)return err('رمز جدید و تکرار آن یکسان نیست.');
+  if($('#pw1').value!==$('#pw2').value)return err('رمز جدید و تکرار آن یکسان نیست.');
   S.me.pw=$('#pw1').value;['pw0','pw1','pw2'].forEach(i=>{$('#'+i).value=''});say('رمز عبور تغییر کرد.');R()});
-$('#delete-account').addEventListener('click',()=>M('درخواست حذف حساب',tpl('tpl-delete'),()=>{if(!chk(['pp']))return;if($('#pp').value!=S.me.pw){S.m=null;say('رمز عبور صحیح نیست؛ حساب حذف نشد.','e');return R()}S.me.on=0;S.m=null;S.role=null;say('درخواست حذف ثبت شد و حساب غیرفعال شد.');redirect('login')},'d'));
+$('#delete-account').addEventListener('click',()=>M('درخواست حذف حساب',tpl('tpl-delete'),()=>{if(!chk(['pp']))return;if($('#pp').value!==S.me.pw){S.m=null;say('رمز عبور صحیح نیست؛ حساب حذف نشد.','e');return R()}S.me.on=0;S.m=null;S.role=null;say('درخواست حذف ثبت شد و حساب غیرفعال شد.');redirect('login')},'d'));
 R();
 if (S.tab === 'm') {
   loadMedicalInfo();

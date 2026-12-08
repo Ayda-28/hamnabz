@@ -13,7 +13,7 @@ async function loadPatientRecord() {
   try {
     await loadDoctorAppointments();
 
-    const a = D.appts.find(x => x.id == S.pt);
+    const a = D.appts.find(x => x.id === S.pt);
     if (!a) {
       say('نوبت موردنظر پیدا نشد.', 'e');
       return redirect('da');
