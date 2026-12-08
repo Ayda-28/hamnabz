@@ -1,6 +1,7 @@
 package com.example.demo.user.service;
 
 import com.example.demo.entity.Appointment;
+import com.example.demo.entity.Doctor;
 import com.example.demo.entity.Prescription;
 import com.example.demo.entity.PrescriptionVersion;
 import com.example.demo.entity.User;
@@ -20,7 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/** (اولویت پایین) ثبت ویزیت و نسخه‌ی ساده توسط پزشک. هر ویرایش یک نسخه‌ی جدید می‌سازد. */
+/** (اولویت پایین) ثبت ویزیت و نسخه‌ی ساده توسط پزشک. هر ویرایش یک نسخه‌ی جدید می‌سازد و بیمار مطلع می‌شود. */
 @Service
 public class VisitService {
 
@@ -31,6 +32,7 @@ public class VisitService {
     private final PrescriptionVersionRepository prescriptionVersionRepository;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final NotificationService notificationService;
 
     public VisitService(AppointmentRepository appointmentRepository,
                         VisitRepository visitRepository,
@@ -38,7 +40,8 @@ public class VisitService {
                         PrescriptionRepository prescriptionRepository,
                         PrescriptionVersionRepository prescriptionVersionRepository,
                         UserRepository userRepository,
-                        AuditLogService auditLogService) {
+                        AuditLogService auditLogService,
+                        NotificationService notificationService) {
         this.appointmentRepository = appointmentRepository;
         this.visitRepository = visitRepository;
         this.visitVersionRepository = visitVersionRepository;
@@ -46,6 +49,7 @@ public class VisitService {
         this.prescriptionVersionRepository = prescriptionVersionRepository;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -81,7 +85,23 @@ public class VisitService {
         }
 
         auditLogService.log(doctorUserId, appointment.getPatient().getId(), "RECORD_VISIT", "visit", visit.getId(), null);
+
+        // نسخه‌ی بعد از اولی یعنی ویزیت ویرایش شده؛ بیمار باید خبردار شود
+        if (visitVersionNo > 1) {
+            notifyPatientOfEdit(appointment);
+        }
+
         return new VisitResponse(visit.getId(), visitVersionNo, prescriptionVersionNo);
+    }
+
+    private void notifyPatientOfEdit(Appointment appointment) {
+        Doctor doctor = appointment.getSlot().getDoctor();
+        String doctorName = doctor.getUser().getFirstName() + " " + doctor.getUser().getLastName();
+        notificationService.createNotification(
+                appointment.getPatient().getUser(),
+                appointment,
+                "VISIT_EDITED",
+                "پزشک " + doctorName + " ویزیت شما را ویرایش کرده است.");
     }
 
     private Visit createVisit(Appointment appointment) {
