@@ -60,7 +60,10 @@ class AppointmentQueryServiceTest {
         patient = TestData.patient(PATIENT_ID, patientUser);
     }
 
-    /** نوبتی با زمان و وضعیت داده‌شده می‌سازد و پیدا شدنش با id=50 را شبیه‌سازی می‌کند. */
+    /**
+     * نوبتی با زمان و وضعیت داده‌شده می‌سازد و پیدا شدنش با id=50 را شبیه‌سازی
+     * می‌کند.
+     */
     private Appointment appointment(LocalDateTime start, AppointmentStatus status) {
         TimeSlot slot = TestData.slot(9L, doctor, start, SlotStatus.BOOKED);
         Appointment a = TestData.appointment(50L, slot, patient, status);
@@ -195,7 +198,6 @@ class AppointmentQueryServiceTest {
     }
 
     // ---------------- FR-47: ثبت لاگ حسابرسی
-
     @Test
     void patientCancelIsAuditLogged() {
         appointment(LocalDateTime.now().plusDays(2), AppointmentStatus.RESERVED);
@@ -234,5 +236,58 @@ class AppointmentQueryServiceTest {
                 () -> service.cancelByPatient(50L, PATIENT_ID, USER_ID, null));
 
         verifyNoInteractions(audit);
+    }
+
+    @Test
+    void secretaryCancelFreesSlotAndNotifiesPatient() {
+        Appointment a = appointment(LocalDateTime.now().plusHours(3), AppointmentStatus.RESERVED);
+
+        service.cancelBySecretary(50L, DOCTOR_ID, USER_ID, "تغییر برنامه پزشک");
+
+        assertEquals(AppointmentStatus.CANCELLED, a.getStatus());
+        assertEquals("تغییر برنامه پزشک", a.getCancelReason());
+        assertEquals(SlotStatus.AVAILABLE, a.getSlot().getStatus());
+        verify(timeSlotRepository).save(a.getSlot());
+        verify(notificationService).createNotification(eq(patientUser), eq(a), eq("APPOINTMENT_CANCELLED"), anyString());
+    }
+
+    @Test
+    void secretaryCannotCancelAnotherDoctorsAppointment() {
+        appointment(LocalDateTime.now().plusDays(1), AppointmentStatus.RESERVED);
+
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.cancelBySecretary(50L, 8L, USER_ID, null));
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+    }
+
+    @Test
+    void secretaryCannotCancelPastAppointment() {
+        Appointment a = appointment(LocalDateTime.now().minusHours(1), AppointmentStatus.RESERVED);
+
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.cancelBySecretary(50L, DOCTOR_ID, USER_ID, null));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals(AppointmentStatus.RESERVED, a.getStatus());
+    }
+
+    @Test
+    void secretaryCannotCancelAnAlreadyCancelledAppointment() {
+        appointment(LocalDateTime.now().plusDays(1), AppointmentStatus.CANCELLED);
+
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.cancelBySecretary(50L, DOCTOR_ID, USER_ID, null));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    void doctorCannotCancelPastAppointment() {
+        Appointment a = appointment(LocalDateTime.now().minusHours(1), AppointmentStatus.RESERVED);
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.changeStatusByDoctor(50L, DOCTOR_ID, USER_ID, "CANCELLED", null));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals(AppointmentStatus.RESERVED, a.getStatus());
     }
 }

@@ -19,11 +19,15 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** مشاهده و لغو نوبت‌ها توسط بیمار، و فهرست نوبت‌ها و تغییر وضعیت توسط پزشک. */
+/**
+ * مشاهده و لغو نوبت‌ها توسط بیمار، و فهرست نوبت‌ها و تغییر وضعیت توسط پزشک.
+ */
 @Service
 public class AppointmentQueryService {
 
-    /** FR-22: لغو توسط بیمار تا ۲۴ ساعت پیش از زمان نوبت. */
+    /**
+     * FR-22: لغو توسط بیمار تا ۲۴ ساعت پیش از زمان نوبت.
+     */
     public static final long PATIENT_CANCEL_MIN_HOURS = 24;
 
     private final AppointmentRepository appointmentRepository;
@@ -33,10 +37,10 @@ public class AppointmentQueryService {
     private final AuditLogService auditLogService;
 
     public AppointmentQueryService(AppointmentRepository appointmentRepository,
-                                   TimeSlotRepository timeSlotRepository,
-                                   UserRepository userRepository,
-                                   NotificationService notificationService,
-                                   AuditLogService auditLogService) {
+            TimeSlotRepository timeSlotRepository,
+            UserRepository userRepository,
+            NotificationService notificationService,
+            AuditLogService auditLogService) {
         this.appointmentRepository = appointmentRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.userRepository = userRepository;
@@ -45,7 +49,6 @@ public class AppointmentQueryService {
     }
 
     // ---------------- بیمار
-
     @Transactional(readOnly = true)
     public List<AppointmentView> myAppointments(Long patientId) {
         return appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(patientId).stream()
@@ -73,7 +76,6 @@ public class AppointmentQueryService {
     }
 
     // ---------------- پزشک / منشی
-
     @Transactional(readOnly = true)
     public List<AppointmentView> doctorAppointments(Long doctorId) {
         return appointmentRepository.findBySlotDoctorIdOrderBySlotStartAtDesc(doctorId).stream()
@@ -96,24 +98,46 @@ public class AppointmentQueryService {
                         AuditLogService.COMPLETE_APPOINTMENT, "appointment", appointment.getId(), null);
             }
             case "CANCELLED" -> {
+                if (appointment.getSlot().getStartAt().isBefore(LocalDateTime.now())) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "این نوبت گذشته است و قابل لغو نیست");
+                }
                 cancel(appointment, userId, reason, "DOCTOR_OR_SECRETARY");
-                // FR-24: اعلان درون‌سیستمی به بیمار
                 notificationService.createNotification(appointment.getPatient().getUser(), appointment,
                         "APPOINTMENT_CANCELLED", "نوبت شما توسط پزشک لغو شد");
             }
-            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "وضعیت نامعتبر است");
+            default ->
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "وضعیت نامعتبر است");
         }
     }
 
-    // ---------------- کمکی
+    /**
+     * FR-29: لغو نوبتِ پزشک توسط منشی؛ فقط نوبت رزروشده‌ی آینده.
+     */
+    @Transactional
+    public void cancelBySecretary(Long appointmentId, Long doctorId, Long userId, String reason) {
+        // نوبت پزشک دیگر «یافت نشد» می‌دهد تا وجودش فاش نشود.
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .filter(a -> a.getSlot().getDoctor().getId().equals(doctorId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "نوبت یافت نشد"));
+        requireReserved(appointment);
+        if (appointment.getSlot().getStartAt().isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "این نوبت گذشته است و قابل لغو نیست");
+        }
+        cancel(appointment, userId, reason, "SECRETARY"); // زمان دوباره آزاد می‌شود
+        notificationService.createNotification(appointment.getPatient().getUser(), appointment,
+                "APPOINTMENT_CANCELLED", "نوبت شما توسط مرکز لغو شد");
+    }
 
+    // ---------------- کمکی
     private void requireReserved(Appointment appointment) {
         if (appointment.getStatus() != AppointmentStatus.RESERVED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "وضعیت این نوبت دیگر قابل تغییر نیست");
         }
     }
 
-    /** نوبت را لغو می‌کند و زمانِ رزروشده را دوباره برای رزرو آزاد می‌کند. */
+    /**
+     * نوبت را لغو می‌کند و زمانِ رزروشده را دوباره برای رزرو آزاد می‌کند.
+     */
     private void cancel(Appointment appointment, Long userId, String reason, String cancelledByRole) {
         appointment.setStatus(AppointmentStatus.CANCELLED);
         appointment.setCancelledBy(userRepository.getReferenceById(userId));
