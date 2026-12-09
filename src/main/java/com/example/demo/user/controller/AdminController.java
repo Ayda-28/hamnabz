@@ -1,19 +1,12 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.user.controller;
 
-/**
- *
- * @author Parand
- */
+import com.example.demo.user.dto.AdminDoctorView;
 import com.example.demo.user.dto.AdminReviewRequest;
-import com.example.demo.entity.Doctor;
 import com.example.demo.user.service.AdminService;
+import com.example.demo.security.CurrentUserProvider;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.Map;
 
@@ -22,36 +15,33 @@ import java.util.Map;
 public class AdminController {
 
     private final AdminService adminService;
+    private final CurrentUserProvider currentUserProvider;
 
-    public AdminController(AdminService adminService) {
+    public AdminController(AdminService adminService, CurrentUserProvider currentUserProvider) {
         this.adminService = adminService;
+        this.currentUserProvider = currentUserProvider;
     }
 
     @GetMapping("/doctors/pending")
-    public ResponseEntity<List<Doctor>> getPendingDoctors() {
+    public ResponseEntity<List<AdminDoctorView>> getPendingDoctors() {
         return ResponseEntity.ok(adminService.getPendingDoctors());
     }
 
     @PostMapping("/doctors/{doctorId}/review")
-    public ResponseEntity<?> reviewDoctor(
-            @PathVariable Long doctorId,
-            @RequestBody AdminReviewRequest request,
-            Authentication authentication) {
-        
-        Long adminId = Long.parseLong(authentication.getName());
+    public ResponseEntity<?> reviewDoctor(@PathVariable Long doctorId, @RequestBody AdminReviewRequest request) {
+        Long adminId = currentUserProvider.currentUserId();
         String result = adminService.reviewDoctor(doctorId, request, adminId);
         return ResponseEntity.ok(Map.of("message", result));
     }
 
-    // --- APIهای جدید برای پنل ادمین ---
     @GetMapping("/doctors")
-    public ResponseEntity<List<Doctor>> getAllDoctors() {
+    public ResponseEntity<List<AdminDoctorView>> getAllDoctors() {
         return ResponseEntity.ok(adminService.getAllDoctors());
     }
 
     @PutMapping("/doctors/{doctorId}/toggle-status")
-    public ResponseEntity<?> toggleDoctorStatus(@PathVariable Long doctorId, Authentication authentication) {
-        Long adminId = Long.parseLong(authentication.getName());
+    public ResponseEntity<?> toggleDoctorStatus(@PathVariable Long doctorId) {
+        Long adminId = currentUserProvider.currentUserId();
         return ResponseEntity.ok(Map.of("message", adminService.toggleDoctorStatus(doctorId, adminId)));
     }
 }

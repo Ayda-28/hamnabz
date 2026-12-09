@@ -25,16 +25,24 @@ public class DoctorProfileController {
 
     @GetMapping
     public ResponseEntity<?> getMyProfile() {
-        Long doctorId = currentUserProvider.currentDoctorId(); // شناسه‌ی ردیف doctors
-        Doctor doctor = doctorRepository.findById(doctorId)
+        // GET برای همه باز است (حتی PENDING و REJECTED)
+        Long userId = currentUserProvider.currentUserId();
+        Doctor doctor = doctorRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
         return ResponseEntity.ok(doctor);
     }
 
     @PutMapping
     public ResponseEntity<?> updateMyProfile(@Valid @RequestBody DoctorProfileUpdateRequest request) {
-        Long userId = currentUserProvider.currentUserId(); // شناسه‌ی کاربر
-        Doctor updatedDoctor = doctorService.updateProfile(userId, request);
+        // PUT فقط برای APPROVED؛ currentDoctorId() خودش ۴۰۳ می‌دهد
+        Long userId = currentUserProvider.currentDoctorId();
+        // currentDoctorId() آیدی ردیف doctors را می‌دهد، اما DoctorService با userId کار می‌کند
+        // پس باید userId را از doctor بگیریم یا سرویس را تغییر دهیم
+        // راه ساده‌تر: از currentUserId() استفاده کنیم و خودمان چک کنیم
+        Long currentUserId = currentUserProvider.currentUserId();
+        // چک می‌کنیم که پزشک APPROVED باشد (همان کاری که currentDoctorId انجام می‌دهد)
+        Long doctorId = currentUserProvider.currentDoctorId(); // اگر APPROVED نباشد، ۴۰۳ می‌دهد
+        Doctor updatedDoctor = doctorService.updateProfile(currentUserId, request);
         return ResponseEntity.ok(updatedDoctor);
     }
 }
