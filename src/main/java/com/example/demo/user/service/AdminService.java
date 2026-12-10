@@ -6,6 +6,7 @@ import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.AdminReviewRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +34,7 @@ public class AdminService {
     @Transactional
     public String reviewDoctor(Long doctorId, AdminReviewRequest request, Long adminId) {
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new BusinessException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
         if (request.approve) {
             doctor.setApprovalStatus(ApprovalStatus.APPROVED);
@@ -62,7 +63,7 @@ public class AdminService {
     @Transactional
     public String toggleDoctorStatus(Long doctorId, Long adminId) {
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new BusinessException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
         boolean reactivated = doctor.getApprovalStatus() == ApprovalStatus.INACTIVE;
         doctor.setApprovalStatus(reactivated ? ApprovalStatus.APPROVED : ApprovalStatus.INACTIVE);

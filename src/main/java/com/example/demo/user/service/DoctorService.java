@@ -8,6 +8,7 @@ import com.example.demo.entity.enums.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.DoctorRegisterRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +22,16 @@ public class DoctorService {
     private final DoctorRepository doctorRepository;
     private final PasswordEncoder passwordEncoder;
 
+    public DoctorService(UserRepository userRepository, DoctorRepository doctorRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.doctorRepository = doctorRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
     @Transactional
     public Doctor updateProfile(Long userId, com.example.demo.user.dto.DoctorProfileUpdateRequest request) {
         Doctor doctor = doctorRepository.findByUserId(userId)
-                .orElseThrow(() -> new BusinessException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
         doctor.getUser().setFirstName(request.getFirstName());
         doctor.getUser().setLastName(request.getLastName());
@@ -38,12 +45,6 @@ public class DoctorService {
         return doctorRepository.save(doctor);
     }
 
-    public DoctorService(UserRepository userRepository, DoctorRepository doctorRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.doctorRepository = doctorRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
-
     @Transactional
     public String registerDoctor(DoctorRegisterRequest request) {
         if (blank(request.username) || blank(request.password) || blank(request.firstName)
@@ -51,25 +52,25 @@ public class DoctorService {
                 || blank(request.medicalLicenseNo) || blank(request.specialty)
                 || blank(request.clinicName) || blank(request.clinicAddress)
                 || blank(request.education) || request.experienceYears == null) {
-            throw new BusinessException("فیلدهای الزامی را کامل کنید");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "فیلدهای الزامی را کامل کنید");
         }
         if (request.experienceYears < 0 || request.experienceYears > 80) {
-            throw new BusinessException("سال‌های تجربه معتبر نیست");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "سال‌های تجربه معتبر نیست");
         }
         if (request.password.length() < 8) {
-            throw new BusinessException("رمز عبور باید حداقل ۸ کاراکتر باشد");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "رمز عبور باید حداقل ۸ کاراکتر باشد");
         }
         if (!request.phone.matches("^09\\d{9}$")) {
-            throw new BusinessException("فرمت شماره موبایل صحیح نیست");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "فرمت شماره موبایل صحیح نیست");
         }
         if (userRepository.existsByPhone(request.phone)) {
-            throw new BusinessException("شماره موبایل تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
         }
         if (userRepository.existsByUsername(request.username)) {
-            throw new BusinessException("نام کاربری تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "نام کاربری تکراری است");
         }
         if (doctorRepository.existsByMedicalLicenseNo(request.medicalLicenseNo)) {
-            throw new BusinessException("شماره نظام پزشکی تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "شماره نظام پزشکی تکراری است");
         }
 
         User user = new User();
