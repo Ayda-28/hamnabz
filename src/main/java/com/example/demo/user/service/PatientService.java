@@ -1,11 +1,13 @@
 package com.example.demo.user.service;
 
+import com.example.demo.config.BusinessException;
 import com.example.demo.entity.Patient;
 import com.example.demo.entity.User;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.PatientProfileRequest;
 import com.example.demo.user.dto.PatientProfileResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,14 +25,14 @@ public class PatientService {
     @Transactional
     public PatientProfileResponse updateProfile(Long userId, PatientProfileRequest request) {
         Patient patient = patientRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "بیمار یافت نشد"));
 
         User user = patient.getUser();
 
         // بررسی تکراری نبودن کد ملی
         if (!patient.getNationalCode().equals(request.getNationalCode())) {
             if (patientRepository.existsByNationalCode(request.getNationalCode())) {
-                throw new RuntimeException("کد ملی وارد شده متعلق به بیمار دیگری است");
+                throw new BusinessException(HttpStatus.CONFLICT, "کد ملی وارد شده متعلق به بیمار دیگری است");
             }
         }
 
@@ -53,7 +55,7 @@ public class PatientService {
 
     public PatientProfileResponse getProfile(Long userId) {
         Patient patient = patientRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "بیمار یافت نشد"));
         User user = patient.getUser();
         return new PatientProfileResponse(
                 patient.getId(),

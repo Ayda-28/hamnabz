@@ -109,7 +109,7 @@ class DoctorProfileControllerTest {
 
         mockMvc.perform(put("/api/doctors/me")
                         .with(user("doctor"))
-                        .with(csrf()) // این خط برای رد شدن از فیلتر امنیتی CSRF اضافه شد
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk())
@@ -119,7 +119,7 @@ class DoctorProfileControllerTest {
 
     @Test
     @WithMockUser
-    void testGetMyProfile_WhenDoctorNotFound_ShouldReturn400() throws Exception {
+    void testGetMyProfile_WhenDoctorNotFound_ShouldReturn404() throws Exception {
         User user = new User();
         user.setId(1L);
 
@@ -127,7 +127,7 @@ class DoctorProfileControllerTest {
         when(doctorRepository.findByUserId(1L)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/doctors/me").with(user("doctor")))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("پزشک یافت نشد"));
     }
 }

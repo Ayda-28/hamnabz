@@ -15,6 +15,7 @@ import static org.mockito.Mockito.*;
 import com.example.demo.TestData;
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.dto.StaffBookRequest;
+import com.example.demo.config.BusinessException;
 import com.example.demo.entity.Appointment;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.Patient;
@@ -33,7 +34,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 
 class AppointmentServiceTest {
 
@@ -125,39 +125,39 @@ class AppointmentServiceTest {
     @Test
     void cannotBookSlotOfAnotherDoctor() {
         slot(futureSlotTime(), SlotStatus.AVAILABLE);
-        var ex = assertThrows(ResponseStatusException.class,
+        var ex = assertThrows(BusinessException.class,
                 () -> service.bookByStaff(SECRETARY_USER_ID, 8L, request(NATIONAL_CODE, PHONE)));
-        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatus());
         verify(appointmentRepository, never()).save(any(Appointment.class));
     }
 
     @Test
     void unknownNationalCodeAndWrongPhoneGiveTheSameNotFoundMessage() {
         slot(futureSlotTime(), SlotStatus.AVAILABLE);
-        var unknown = assertThrows(ResponseStatusException.class,
+        var unknown = assertThrows(BusinessException.class,
                 () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request("0000000000", PHONE)));
-        var wrongPhone = assertThrows(ResponseStatusException.class,
+        var wrongPhone = assertThrows(BusinessException.class,
                 () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, "09129999999")));
-        assertEquals(HttpStatus.NOT_FOUND, unknown.getStatusCode());
-        assertEquals(HttpStatus.NOT_FOUND, wrongPhone.getStatusCode());
-        assertEquals(unknown.getReason(), wrongPhone.getReason());
+        assertEquals(HttpStatus.NOT_FOUND, unknown.getStatus());
+        assertEquals(HttpStatus.NOT_FOUND, wrongPhone.getStatus());
+        assertEquals(unknown.getMessage(), wrongPhone.getMessage());
     }
 
     @Test
     void alreadyBookedSlotIsRejected() {
         slot(futureSlotTime(), SlotStatus.BOOKED);
-        var ex = assertThrows(ResponseStatusException.class,
+        var ex = assertThrows(BusinessException.class,
                 () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
-        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
         verify(appointmentRepository, never()).save(any(Appointment.class));
     }
 
     @Test
     void pastSlotIsRejected() {
         slot(LocalDateTime.now().minusHours(3), SlotStatus.AVAILABLE);
-        var ex = assertThrows(ResponseStatusException.class,
+        var ex = assertThrows(BusinessException.class,
                 () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
-        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
     }
 
     @Test
@@ -167,9 +167,9 @@ class AppointmentServiceTest {
         TimeSlot earlier = TestData.slot(11L, doctor, start.minusMinutes(30), SlotStatus.BOOKED);
         when(appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(PATIENT_ID)).thenReturn(
                 List.of(TestData.appointment(60L, earlier, patient, AppointmentStatus.RESERVED)));
-        var ex = assertThrows(ResponseStatusException.class,
+        var ex = assertThrows(BusinessException.class,
                 () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
-        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
         verify(appointmentRepository, never()).save(any(Appointment.class));
     }
 
@@ -177,9 +177,9 @@ class AppointmentServiceTest {
     void inactivePatientIsRejected() {
         slot(futureSlotTime(), SlotStatus.AVAILABLE);
         patientUser.setActive(false);
-        var ex = assertThrows(ResponseStatusException.class,
+        var ex = assertThrows(BusinessException.class,
                 () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
-        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
     }
 
     @Test

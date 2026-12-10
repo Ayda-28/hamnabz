@@ -2,6 +2,7 @@ package com.example.demo.appointment.service;
 
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.dto.StaffBookRequest;
+import com.example.demo.config.BusinessException;
 import com.example.demo.entity.Appointment;
 import com.example.demo.entity.Patient;
 import com.example.demo.entity.TimeSlot;
@@ -16,10 +17,10 @@ import com.example.demo.repository.UserRepository;
 import com.example.demo.user.service.NotificationService;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AppointmentService {
@@ -30,6 +31,10 @@ public class AppointmentService {
     /** پیام یکسان برای «کد ملی ناشناخته» و «موبایل ناهماهنگ» تا وجود بیماران فاش نشود. */
     private static final String PATIENT_NOT_FOUND =
             "بیماری با این مشخصات یافت نشد. بیمار باید ابتدا در سامانه ثبت‌نام کند.";
+
+    /** پیام یکسان برای رزرو هم‌زمان (دفاع در برابر تداخل unique constraint). */
+    private static final String CONCURRENT_BOOKING =
+            "این زمان همین الان توسط فرد دیگری رزرو شد. زمان دیگری انتخاب کنید.";
 
     private final AppointmentRepository appointmentRepository;
     private final TimeSlotRepository timeSlotRepository;
@@ -57,10 +62,16 @@ public class AppointmentService {
         requireBookable(slot);
 
         Patient patient = patientRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
-        User bookedBy = userRepository.findById(userId).orElseThrow();
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "بیمار یافت نشد"));
+        User bookedBy = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "کاربر یافت نشد"));
 
-        reserve(patient, slot, bookedBy, "شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
+        try {
+            reserve(patient, slot, bookedBy,
+                    "شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(HttpStatus.CONFLICT, CONCURRENT_BOOKING);
+        }
 
         notificationService.createNotification(userId, "نوبت شما با موفقیت رزرو شد.");
         notificationService.createNotification(slot.getDoctor().getUser().getId(),
@@ -74,15 +85,21 @@ public class AppointmentService {
     public AppointmentView bookByStaff(Long staffUserId, Long staffDoctorId, StaffBookRequest request) {
         TimeSlot slot = lockSlot(request.slotId());
         if (!slot.getDoctor().getId().equals(staffDoctorId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "این زمان متعلق به پزشک شما نیست");
+            throw new BusinessException(HttpStatus.FORBIDDEN, "این زمان متعلق به پزشک شما نیست");
         }
         Patient patient = findRegisteredPatient(request.nationalCode(), request.phone());
         requireBookable(slot);
 
         User staff = userRepository.findById(staffUserId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "کاربر یافت نشد"));
-        Appointment appointment = reserve(patient, slot, staff,
-                "این بیمار در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارد");
+                .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "کاربر یافت نشد"));
+
+        Appointment appointment;
+        try {
+            appointment = reserve(patient, slot, staff,
+                    "این بیمار در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارد");
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(HttpStatus.CONFLICT, CONCURRENT_BOOKING);
+        }
 
         notificationService.createNotification(patient.getUser(), appointment,
                 "APPOINTMENT_CREATED", "نوبت شما توسط مرکز ثبت شد.");
@@ -99,7 +116,7 @@ public class AppointmentService {
     /** زمان را با قفل ردیف می‌گیرد تا دو رزرو هم‌زمان یک زمان را نگیرند. */
     private TimeSlot lockSlot(Long slotId) {
         return timeSlotRepository.findByIdForUpdate(slotId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "زمان یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "زمان یافت نشد"));
     }
 
     /**
@@ -109,10 +126,11 @@ public class AppointmentService {
     private void requireBookable(TimeSlot slot) {
         requireApprovedDoctor(slot);
         if (slot.getStatus() != SlotStatus.AVAILABLE) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "این زمان قبلاً رزرو شده یا مسدود است");
+            throw new BusinessException(HttpStatus.CONFLICT,
+                    "این زمان قبلاً رزرو شده یا مسدود است");
         }
         if (slot.getStartAt().isBefore(LocalDateTime.now())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "این زمان گذشته است");
+            throw new BusinessException(HttpStatus.CONFLICT, "این زمان گذشته است");
         }
     }
 
@@ -123,17 +141,17 @@ public class AppointmentService {
     private void requireApprovedDoctor(TimeSlot slot) {
         var doctor = slot.getDoctor();
         if (doctor == null || doctor.getApprovalStatus() != ApprovalStatus.APPROVED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "پزشک فعال نیست");
+            throw new BusinessException(HttpStatus.CONFLICT, "پزشک فعال نیست");
         }
     }
 
     private Patient findRegisteredPatient(String nationalCode, String phone) {
         Patient patient = patientRepository.findByNationalCode(nationalCode)
                 .filter(p -> phone.equals(p.getUser().getPhone()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, PATIENT_NOT_FOUND));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, PATIENT_NOT_FOUND));
         User user = patient.getUser();
         if (!user.isActive() || user.getDeletedAt() != null) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new BusinessException(HttpStatus.CONFLICT,
                     "حساب این بیمار غیرفعال است و نمی‌توان برایش نوبت ثبت کرد");
         }
         return patient;
@@ -148,7 +166,7 @@ public class AppointmentService {
             LocalDateTime other = existing.getSlot().getStartAt();
             boolean sameDay = other.toLocalDate().equals(slot.getStartAt().toLocalDate());
             if (sameDay && Math.abs(Duration.between(other, slot.getStartAt()).toMinutes()) < MIN_GAP_MINUTES) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, clashMessage);
+                throw new BusinessException(HttpStatus.CONFLICT, clashMessage);
             }
         }
         Appointment appointment = new Appointment();
