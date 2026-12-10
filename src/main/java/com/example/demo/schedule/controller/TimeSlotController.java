@@ -83,12 +83,8 @@ public class TimeSlotController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         Long doctorId = extractDoctorId();
         User actor = currentUserService.getCurrentUser();
-
-        // محاسبه تعداد نوبت‌های رزروشده در بازه (قبل از ثبت مرخصی)
         long bookedCount = timeSlotService.countBookedAppointmentsInRange(doctorId, startDate, endDate);
-
         timeSlotService.addLeave(doctorId, actor.getId(), startDate, endDate);
-
         return ResponseEntity.ok(Map.of(
                 "message", "مرخصی ثبت شد و زمان‌ها مسدود شدند",
                 "bookedAppointmentsInRange", bookedCount
@@ -105,12 +101,27 @@ public class TimeSlotController {
     @GetMapping("/doctor/{doctorId}/available")
     public ResponseEntity<?> getAvailableSlots(@PathVariable Long doctorId) {
         List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId);
-
         List<com.example.demo.schedule.dto.AvailableSlotResponse> response = slots.stream()
                 .map(slot -> new com.example.demo.schedule.dto.AvailableSlotResponse(
                         slot.getId(), slot.getStartAt(), slot.getEndAt()))
                 .toList();
-
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteSlot(@PathVariable Long id) {
+        Long doctorId = extractDoctorId();
+        User actor = currentUserService.getCurrentUser();
+        timeSlotService.deleteSlot(id, doctorId, actor.getId());
+        return ResponseEntity.ok(Map.of("message", "زمان با موفقیت حذف شد"));
+    }
+
+    @DeleteMapping
+    public ResponseEntity<?> deleteSlotsByDate(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        Long doctorId = extractDoctorId();
+        User actor = currentUserService.getCurrentUser();
+        timeSlotService.deleteSlotsByDate(doctorId, actor.getId(), date);
+        return ResponseEntity.ok(Map.of("message", "زمان‌های آزاد آن روز حذف شدند"));
     }
 }

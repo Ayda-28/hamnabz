@@ -13,8 +13,10 @@ import com.example.demo.repository.UserRepository;
 import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
 import com.example.demo.user.service.AuditLogService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -64,6 +66,15 @@ public class TimeSlotService {
 
             if (leaves > 0) {
                 continue;
+            }
+
+            // بررسی ظرفیت روزانه
+            if (request.maxDailyCapacity != null && request.maxDailyCapacity > 0) {
+                long currentCount = timeSlotRepository.countByDoctorIdAndStartAtBetween(
+                        doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());
+                if (currentCount >= request.maxDailyCapacity) {
+                    continue;
+                }
             }
 
             LocalTime current = request.startTime;
@@ -125,6 +136,7 @@ public class TimeSlotService {
             }
         }
     }
+
     @Transactional(readOnly = true)
     public List<LeaveResponse> getLeavesForDoctor(Long doctorId) {
         return doctorLeaveRepository.findByDoctorIdOrderByStartAtDesc(doctorId).stream()
@@ -145,5 +157,39 @@ public class TimeSlotService {
 
     public List<TimeSlot> getAvailableSlotsForDoctor(Long doctorId) {
         return timeSlotRepository.findByDoctorIdAndStatus(doctorId, SlotStatus.AVAILABLE);
+    }
+
+    @Transactional
+    public void deleteSlot(Long slotId, Long doctorId, Long actorUserId) {
+        TimeSlot slot = timeSlotRepository.findById(slotId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "زمان مورد نظر یافت نشد"));
+
+        if (!slot.getDoctor().getId().equals(doctorId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "شما مجاز به حذف این زمان نیستید");
+        }
+
+        if (slot.getStatus() != SlotStatus.AVAILABLE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "فقط زمان‌های آزاد قابل حذف هستند");
+        }
+
+        timeSlotRepository.delete(slot);
+        auditLogService.log(actorUserId, null, AuditLogService.DELETE_SLOT, "time_slot", slotId, null);
+    }
+
+    @Transactional
+    public void deleteSlotsByDate(Long doctorId, Long actorUserId, LocalDate date) {
+        LocalDateTime from = date.atStartOfDay();
+        LocalDateTime to = date.plusDays(1).atStartOfDay();
+
+        List<TimeSlot> slots = timeSlotRepository.findByDoctorIdAndStatusAndStartAtBetweenOrderByStartAt(
+                doctorId, SlotStatus.AVAILABLE, from, to);
+
+        if (slots.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "هیچ زمان آزادی در این تاریخ یافت نشد");
+        }
+
+        timeSlotRepository.deleteAll(slots);
+        auditLogService.log(actorUserId, null, AuditLogService.DELETE_SLOT, "doctor", doctorId,
+                "date=" + date + ",count=" + slots.size());
     }
 }
