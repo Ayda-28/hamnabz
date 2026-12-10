@@ -1,13 +1,16 @@
 package com.example.demo.appointment.controller;
 
 import com.example.demo.appointment.service.AppointmentService;
+import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
@@ -21,6 +24,7 @@ public class AppointmentController {
     }
 
     public static class BookRequest {
+
         public Long slotId;
     }
 
@@ -34,8 +38,10 @@ public class AppointmentController {
         } catch (DataIntegrityViolationException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("error", "این زمان همین الان توسط فرد دیگری رزرو شد. زمان دیگری انتخاب کنید."));
+        } catch (ResponseStatusException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getReason()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+            return ResponseEntity.badRequest().body(Map.of("error", String.valueOf(e.getMessage())));
         }
     }
 }
