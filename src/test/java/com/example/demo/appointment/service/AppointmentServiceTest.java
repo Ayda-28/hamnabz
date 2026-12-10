@@ -1,0 +1,206 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.example.demo.appointment.service;
+
+/**
+ *
+ * @author Parand
+ */
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.TestData;
+import com.example.demo.appointment.dto.AppointmentView;
+import com.example.demo.appointment.dto.StaffBookRequest;
+import com.example.demo.entity.Appointment;
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.Patient;
+import com.example.demo.entity.TimeSlot;
+import com.example.demo.entity.User;
+import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.repository.PatientRepository;
+import com.example.demo.repository.TimeSlotRepository;
+import com.example.demo.repository.UserRepository;
+import com.example.demo.user.service.NotificationService;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+class AppointmentServiceTest {
+
+    private static final Long DOCTOR_ID = 7L;
+    private static final Long PATIENT_ID = 1L;
+    private static final Long SLOT_ID = 9L;
+    private static final Long SECRETARY_USER_ID = 500L;
+    private static final String NATIONAL_CODE = "1234567890";
+    private static final String PHONE = "09120000001";
+
+    private AppointmentRepository appointmentRepository;
+    private TimeSlotRepository timeSlotRepository;
+    private PatientRepository patientRepository;
+    private UserRepository userRepository;
+    private NotificationService notificationService;
+    private AppointmentService service;
+
+    private User doctorUser;
+    private User patientUser;
+    private User secretaryUser;
+    private Doctor doctor;
+    private Patient patient;
+
+    @BeforeEach
+    void setUp() {
+        appointmentRepository = mock(AppointmentRepository.class);
+        timeSlotRepository = mock(TimeSlotRepository.class);
+        patientRepository = mock(PatientRepository.class);
+        userRepository = mock(UserRepository.class);
+        notificationService = mock(NotificationService.class);
+        service = new AppointmentService(appointmentRepository, timeSlotRepository,
+                patientRepository, userRepository, notificationService);
+
+        doctorUser = TestData.user(70L, "سارا", "رضایی", "09120000007");
+        patientUser = TestData.user(200L, "علی", "احمدی", PHONE);
+        patientUser.setActive(true);
+        secretaryUser = TestData.user(SECRETARY_USER_ID, "مریم", "کاظمی", null);
+        doctor = TestData.doctor(DOCTOR_ID, doctorUser, "قلب و عروق");
+        patient = TestData.patient(PATIENT_ID, patientUser);
+        patient.setNationalCode(NATIONAL_CODE);
+
+        when(patientRepository.findByNationalCode(NATIONAL_CODE)).thenReturn(Optional.of(patient));
+        when(patientRepository.findByUserId(200L)).thenReturn(Optional.of(patient));
+        when(userRepository.findById(SECRETARY_USER_ID)).thenReturn(Optional.of(secretaryUser));
+        when(userRepository.findById(70L)).thenReturn(Optional.of(doctorUser));
+        when(userRepository.findById(200L)).thenReturn(Optional.of(patientUser));
+    }
+
+    private TimeSlot slot(LocalDateTime start, SlotStatus status) {
+        TimeSlot s = TestData.slot(SLOT_ID, doctor, start, status);
+        when(timeSlotRepository.findByIdForUpdate(SLOT_ID)).thenReturn(Optional.of(s));
+        return s;
+    }
+
+    private LocalDateTime futureSlotTime() {
+        return LocalDateTime.now().plusDays(2).withHour(10).withMinute(0).withSecond(0).withNano(0);
+    }
+
+    private StaffBookRequest request(String nationalCode, String phone) {
+        return new StaffBookRequest(SLOT_ID, nationalCode, phone);
+    }
+
+    @Test
+    void secretaryBooksForRegisteredPatient() {
+        TimeSlot s = slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        AppointmentView view = service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID,
+                request(NATIONAL_CODE, PHONE));
+        assertEquals("RESERVED", view.status());
+        assertEquals(PATIENT_ID, view.patientId());
+        assertEquals(SlotStatus.BOOKED, s.getStatus());
+        verify(timeSlotRepository).save(s);
+        verify(appointmentRepository).save(any(Appointment.class));
+        verify(notificationService).createNotification(eq(patientUser), any(Appointment.class),
+                eq("APPOINTMENT_CREATED"), anyString());
+        verify(notificationService).createNotification(eq(doctorUser), any(Appointment.class),
+                eq("APPOINTMENT_CREATED"), anyString());
+    }
+
+    @Test
+    void doctorBookingDoesNotNotifyTheDoctorHimself() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        service.bookByStaff(70L, DOCTOR_ID, request(NATIONAL_CODE, PHONE));
+        verify(notificationService).createNotification(eq(patientUser), any(Appointment.class),
+                eq("APPOINTMENT_CREATED"), anyString());
+        verify(notificationService, never()).createNotification(eq(doctorUser), any(Appointment.class),
+                anyString(), anyString());
+    }
+
+    @Test
+    void cannotBookSlotOfAnotherDoctor() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, 8L, request(NATIONAL_CODE, PHONE)));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void unknownNationalCodeAndWrongPhoneGiveTheSameNotFoundMessage() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        var unknown = assertThrows(ResponseStatusException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request("0000000000", PHONE)));
+        var wrongPhone = assertThrows(ResponseStatusException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, "09129999999")));
+        assertEquals(HttpStatus.NOT_FOUND, unknown.getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, wrongPhone.getStatusCode());
+        assertEquals(unknown.getReason(), wrongPhone.getReason());
+    }
+
+    @Test
+    void alreadyBookedSlotIsRejected() {
+        slot(futureSlotTime(), SlotStatus.BOOKED);
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void pastSlotIsRejected() {
+        slot(LocalDateTime.now().minusHours(3), SlotStatus.AVAILABLE);
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    void patientWithAppointmentWithinOneHourIsRejected() {
+        LocalDateTime start = futureSlotTime();
+        slot(start, SlotStatus.AVAILABLE);
+        TimeSlot earlier = TestData.slot(11L, doctor, start.minusMinutes(30), SlotStatus.BOOKED);
+        when(appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(PATIENT_ID)).thenReturn(
+                List.of(TestData.appointment(60L, earlier, patient, AppointmentStatus.RESERVED)));
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void inactivePatientIsRejected() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        patientUser.setActive(false);
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    void cancelledAppointmentDoesNotBlockNewBookingNearIt() {
+        LocalDateTime start = futureSlotTime();
+        TimeSlot s = slot(start, SlotStatus.AVAILABLE);
+        TimeSlot earlier = TestData.slot(11L, doctor, start.minusMinutes(30), SlotStatus.AVAILABLE);
+        when(appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(PATIENT_ID)).thenReturn(
+                List.of(TestData.appointment(60L, earlier, patient, AppointmentStatus.CANCELLED)));
+        AppointmentView view = service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE));
+        assertEquals("RESERVED", view.status());
+        assertEquals(SlotStatus.BOOKED, s.getStatus());
+    }
+
+    @Test
+    void patientSelfBookingStillWorks() {
+        TimeSlot s = slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        String message = service.bookAppointment(200L, SLOT_ID);
+        assertEquals("نوبت با موفقیت رزرو شد", message);
+        assertEquals(SlotStatus.BOOKED, s.getStatus());
+        verify(notificationService).createNotification(eq(200L), anyString());
+        verify(notificationService).createNotification(eq(70L), anyString());
+    }
+}

@@ -1,6 +1,6 @@
 """Smoke/E2E test for Hamnabz API.  Run:  pip install requests pytest  &&  pytest -v test_e2e.py
 App must be running on BASE_URL with the V2+V5 demo data (password of demo users: Demo@12345).
-Admin credentials come from the running app's own application.properties (admin.username/admin.password);
+Admin credentials come from the running app's own application-local.properties (admin.username/admin.password);
 set ADMIN_USERNAME / ADMIN_PASSWORD env vars if they differ from the defaults below, otherwise
 admin-only tests are skipped rather than guessing wrong credentials."""
 import os, random, threading

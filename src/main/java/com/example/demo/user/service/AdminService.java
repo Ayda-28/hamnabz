@@ -1,5 +1,6 @@
 package com.example.demo.user.service;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
@@ -32,7 +33,7 @@ public class AdminService {
     @Transactional
     public String reviewDoctor(Long doctorId, AdminReviewRequest request, Long adminId) {
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException("پزشک یافت نشد"));
 
         if (request.approve) {
             doctor.setApprovalStatus(ApprovalStatus.APPROVED);
@@ -61,7 +62,7 @@ public class AdminService {
     @Transactional
     public String toggleDoctorStatus(Long doctorId, Long adminId) {
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException("پزشک یافت نشد"));
 
         boolean reactivated = doctor.getApprovalStatus() == ApprovalStatus.INACTIVE;
         doctor.setApprovalStatus(reactivated ? ApprovalStatus.APPROVED : ApprovalStatus.INACTIVE);
