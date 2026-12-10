@@ -1,4 +1,4 @@
-function renderPage(){fill('docs',[...D.docs.map(d=>[d.n,d.st,d.id]),...D.reqs.filter(q=>q.st!='a').map(q=>[q.n,q.st])].map(x=>`<tr><td>${x[0]}</td><td>${tg(x[1])}</td><td>${x[1]=='a'?`<button class="od sm" data-deact="${x[2]}">غیرفعال‌سازی</button>`:''}</td></tr>`).join(''))}
+function renderPage(){fill('docs',[...D.docs.map(d=>[d.n,d.st,d.id]),...D.reqs.filter(q=>q.st!='a').map(q=>[q.n,q.st])].map(x=>`<tr><td>${esc(x[0])}</td><td>${tg(x[1])}</td><td>${x[1]=='a'?`<button class="od sm" data-deact="${x[2]}">غیرفعال‌سازی</button>`:''}</td></tr>`).join(''))}
 
 function deact(id){M('غیرفعال‌سازی حساب پزشک','نوبت‌های آینده این پزشک لغو می‌شود و بیماران اعلان دریافت می‌کنند.'+tpl('tpl-deact-reason'),()=>{if(!chk(['why']))return;const d=D.docs.find(x=>x.id==id);d.st='x';d.why=$('#why').value;d.by='مدیر سامانه';d.at=now();let n=0;D.appts.forEach(a=>{if(a.doc==id&&a.st=='r'&&hoursLeft(a)>0){a.st='c';n++;D.notes.unshift(['نوبت شما با '+d.n+' به‌دلیل غیرفعال‌شدن حساب پزشک لغو شد.',a.day,a.pid])}});S.m=null;say('حساب غیرفعال شد؛ '+n+' نوبت آینده لغو و به بیماران اعلان داده شد.');R()},'d')}
 on('click','[data-deact]',t=>deact(Number(t.dataset.deact)));

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
 
 /** ویزیت‌های خود بیمار (پروفایل بیمار). */
 @RestController
@@ -22,6 +23,7 @@ public class PatientVisitController {
         this.currentUser = currentUser;
     }
 
+    @Operation(summary = "سوابق ویزیت‌های من", description = "ویزیت‌ها و نسخه‌های ساده‌ی ثبت‌شده‌ی بیمار جاری را فقط‌خواندنی برمی‌گرداند.")
     @GetMapping
     public List<VisitView> myVisits() {
         return service.forPatient(currentUser.currentPatientId());

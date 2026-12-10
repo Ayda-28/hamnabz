@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 import com.example.demo.TestData;
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.dto.StaffBookRequest;
-import com.example.demo.config.BusinessException;
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Appointment;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.Patient;

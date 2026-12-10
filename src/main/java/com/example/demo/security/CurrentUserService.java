@@ -1,6 +1,6 @@
 package com.example.demo.security;
 
-import com.example.demo.config.BusinessException;
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.User;
 import com.example.demo.repository.UserRepository;
 import org.springframework.http.HttpStatus;

@@ -1,6 +1,6 @@
 package com.example.demo.user.service;
 
-import com.example.demo.config.BusinessException;
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.Patient;
 import com.example.demo.entity.Secretary;

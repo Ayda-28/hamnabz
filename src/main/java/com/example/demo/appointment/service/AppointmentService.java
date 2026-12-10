@@ -2,7 +2,7 @@ package com.example.demo.appointment.service;
 
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.dto.StaffBookRequest;
-import com.example.demo.config.BusinessException;
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Appointment;
 import com.example.demo.entity.Patient;
 import com.example.demo.entity.TimeSlot;

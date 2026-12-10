@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
 
 /** بیمار فهرست پزشکان مرتبط را می‌بیند و دسترسی هر پزشک را لغو یا بازگردانی می‌کند. */
 @RestController
@@ -26,17 +27,20 @@ public class PatientAccessController {
         this.currentUser = currentUser;
     }
 
+    @Operation(summary = "فهرست پزشکان مرتبط", description = "پزشکان مرتبط با بیمار جاری و وضعیت دسترسی هر یک را برمی‌گرداند.")
     @GetMapping("/access-doctors")
     public List<AccessDoctorView> accessDoctors() {
         return accessDoctorService.list(currentUser.currentPatientId());
     }
 
+    @Operation(summary = "لغو دسترسی پزشک به پرونده", description = "دسترسی پزشک مشخص‌شده به اطلاعات پزشکی بیمار جاری را لغو می‌کند.")
     @PostMapping("/access-revocations/{doctorId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revoke(@PathVariable Long doctorId) {
         revocationService.revoke(currentUser.currentPatientId(), doctorId);
     }
 
+    @Operation(summary = "بازگردانی دسترسی پزشک", description = "لغو دسترسی قبلی پزشک را برمی‌دارد و دسترسی او را دوباره فعال می‌کند.")
     @DeleteMapping("/access-revocations/{doctorId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void restore(@PathVariable Long doctorId) {

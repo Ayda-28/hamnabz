@@ -1,5 +1,6 @@
 package com.example.demo.config;
 
+import com.example.demo.common.BusinessException;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;

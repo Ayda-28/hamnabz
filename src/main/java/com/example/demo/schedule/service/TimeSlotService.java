@@ -1,6 +1,6 @@
 package com.example.demo.schedule.service;
 
-import com.example.demo.config.BusinessException;
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.DoctorLeave;
 import com.example.demo.entity.TimeSlot;

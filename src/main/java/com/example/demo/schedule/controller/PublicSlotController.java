@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/public/doctors")
@@ -23,6 +24,7 @@ public class PublicSlotController {
         this.doctorRepository = doctorRepository;
     }
 
+    @Operation(summary = "زمان‌های آزاد پزشک", description = "زمان‌های آزاد آینده‌ی پزشک مشخص‌شده را برمی‌گرداند. نیازی به ورود ندارد.")
     @GetMapping("/{doctorId}/slots")
     public ResponseEntity<List<SlotResponse>> slots(@PathVariable Long doctorId) {
         // NFR-22: پزشک غیرتأییدشده (PENDING/REJECTED/INACTIVE) لیست خالی می‌گیرد
