@@ -68,7 +68,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON hamnabz.* TO 'hamnabz_app'@'localhost';
 در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `application-local.properties`. آدرس دیتابیس در همان فایل آمده و معمولاً نیازی به تغییر ندارد. فقط رمزها و مقدارهای زیر را پر کنید:
 
 <div dir="ltr">
-
 ```properties
 # کاربر برنامه (همان hamnabz_app که در گام ۲ ساختید)
 spring.datasource.username=hamnabz_app
@@ -85,7 +84,6 @@ admin.password=رمز-دلخواه-مدیر
 # حداقل ۳۲ کاراکتر انگلیسی
 jwt.secret=یک-متن-طولانی-و-دلخواه-حداقل-۳۲-کاراکتر
 ```
-
 </div>
 
 برای اجرای کالکشن Postman، مقدار `admin.username` و `admin.password` را با اطلاعات درخواست «Login - admin» در کالکشن یکی کنید (یا آن درخواست را مطابق مقدارهای خودتان تغییر دهید).
