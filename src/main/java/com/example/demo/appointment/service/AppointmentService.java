@@ -7,6 +7,7 @@ import com.example.demo.entity.Patient;
 import com.example.demo.entity.TimeSlot;
 import com.example.demo.entity.User;
 import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.entity.enums.SlotStatus;
 import com.example.demo.repository.AppointmentRepository;
 import com.example.demo.repository.PatientRepository;
@@ -69,10 +70,6 @@ public class AppointmentService {
 
     // ---------------- ثبت توسط پزشک یا منشی (FR-28)
 
-    /**
-     * پزشک یا منشی برای بیمارِ ثبت‌نام‌شده نوبت ثبت می‌کند.
-     * کد ملی و موبایل باید با هم بخوانند؛ زمان باید متعلق به پزشکِ خودِ او باشد.
-     */
     @Transactional
     public AppointmentView bookByStaff(Long staffUserId, Long staffDoctorId, StaffBookRequest request) {
         TimeSlot slot = lockSlot(request.slotId());
@@ -90,7 +87,7 @@ public class AppointmentService {
         notificationService.createNotification(patient.getUser(), appointment,
                 "APPOINTMENT_CREATED", "نوبت شما توسط مرکز ثبت شد.");
         User doctorUser = slot.getDoctor().getUser();
-        if (!doctorUser.getId().equals(staffUserId)) { // منشی ثبت کرده؛ پزشک باخبر شود
+        if (!doctorUser.getId().equals(staffUserId)) {
             notificationService.createNotification(doctorUser, appointment,
                     "APPOINTMENT_CREATED", "یک نوبت جدید توسط منشی برای شما ثبت شد.");
         }
@@ -105,12 +102,28 @@ public class AppointmentService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "زمان یافت نشد"));
     }
 
+    /**
+     * قابلیت رزرو را چک می‌کند: وضعیت زمان، گذشته نبودن، و تأیید شدن پزشک.
+     * (NFR-22: رزرو فقط با پزشک تأییدشده)
+     */
     private void requireBookable(TimeSlot slot) {
+        requireApprovedDoctor(slot);
         if (slot.getStatus() != SlotStatus.AVAILABLE) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "این زمان قبلاً رزرو شده یا مسدود است");
         }
         if (slot.getStartAt().isBefore(LocalDateTime.now())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "این زمان گذشته است");
+        }
+    }
+
+    /**
+     * NFR-22: رزرو فقط با پزشک تأییدشده (APPROVED).
+     * اگر پزشک PENDING، REJECTED یا INACTIVE باشد، ۴۰۹ با پیام «پزشک فعال نیست» برمی‌گردد.
+     */
+    private void requireApprovedDoctor(TimeSlot slot) {
+        var doctor = slot.getDoctor();
+        if (doctor == null || doctor.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "پزشک فعال نیست");
         }
     }
 

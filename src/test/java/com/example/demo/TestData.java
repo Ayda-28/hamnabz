@@ -6,6 +6,7 @@ import com.example.demo.entity.Patient;
 import com.example.demo.entity.TimeSlot;
 import com.example.demo.entity.User;
 import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.entity.enums.SlotStatus;
 import java.time.LocalDateTime;
 
@@ -28,6 +29,8 @@ public final class TestData {
         d.setId(id);
         d.setUser(user);
         d.setSpecialty(specialty);
+        // پیش‌فرض APPROVED تا تست‌های رزرو بدون نیاز به تنظیم دستی کار کنند.
+        d.setApprovalStatus(ApprovalStatus.APPROVED);
         return d;
     }
 
