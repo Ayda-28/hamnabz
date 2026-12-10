@@ -7,6 +7,8 @@ import com.example.demo.entity.enums.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.DoctorRegisterRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,12 @@ public class DoctorService {
     private final UserRepository userRepository;
     private final DoctorRepository doctorRepository;
     private final PasswordEncoder passwordEncoder;
+
+    public DoctorService(UserRepository userRepository, DoctorRepository doctorRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.doctorRepository = doctorRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
     @Transactional
     public Doctor updateProfile(Long userId, com.example.demo.user.dto.DoctorProfileUpdateRequest request) {
@@ -35,12 +43,6 @@ public class DoctorService {
 
         userRepository.save(doctor.getUser());
         return doctorRepository.save(doctor);
-    }
-
-    public DoctorService(UserRepository userRepository, DoctorRepository doctorRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.doctorRepository = doctorRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -101,5 +103,10 @@ public class DoctorService {
 
     public List<Doctor> getApprovedDoctors() {
         return doctorRepository.findByApprovalStatus(ApprovalStatus.APPROVED);
+    }
+
+    // متد جدید برای جست‌وجوی صفحه‌بندی شده
+    public Page<Doctor> searchApproved(String query, Pageable pageable) {
+        return doctorRepository.searchApproved(query, pageable);
     }
 }
