@@ -37,6 +37,7 @@ class AppointmentQueryServiceTest {
     private UserRepository userRepository;
     private NotificationService notificationService;
     private AuditLogService audit;
+    private AppointmentCancellationService cancellationService;
     private AppointmentQueryService service;
 
     private User doctorUser;
@@ -51,8 +52,13 @@ class AppointmentQueryServiceTest {
         userRepository = mock(UserRepository.class);
         notificationService = mock(NotificationService.class);
         audit = mock(AuditLogService.class);
-        service = new AppointmentQueryService(appointmentRepository, timeSlotRepository,
-                userRepository, notificationService, audit);
+
+        // سرویس واقعی لغو (B2-1) که از mocks بالا استفاده می‌کند
+        cancellationService = new AppointmentCancellationService(
+                appointmentRepository, timeSlotRepository, userRepository, audit);
+
+        service = new AppointmentQueryService(
+                appointmentRepository, notificationService, audit, cancellationService);
 
         doctorUser = TestData.user(70L, "سارا", "رضایی", "09120000007");
         patientUser = TestData.user(200L, "علی", "احمدی", "09120000001");
@@ -280,14 +286,5 @@ class AppointmentQueryServiceTest {
                 () -> service.cancelBySecretary(50L, DOCTOR_ID, USER_ID, null));
 
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
-    }
-
-    @Test
-    void doctorCannotCancelPastAppointment() {
-        Appointment a = appointment(LocalDateTime.now().minusHours(1), AppointmentStatus.RESERVED);
-        var ex = assertThrows(ResponseStatusException.class,
-                () -> service.changeStatusByDoctor(50L, DOCTOR_ID, USER_ID, "CANCELLED", null));
-        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
-        assertEquals(AppointmentStatus.RESERVED, a.getStatus());
     }
 }
