@@ -28,6 +28,8 @@ public class AuditLogService {
     public static final String REJECT_DOCTOR = "REJECT_DOCTOR";
     public static final String DEACTIVATE_DOCTOR = "DEACTIVATE_DOCTOR";
     public static final String ACTIVATE_DOCTOR = "ACTIVATE_DOCTOR";
+    public static final String DELETE_SLOT = "DELETE_SLOT";
+    public static final String CREATE_SECRETARY = "CREATE_SECRETARY";
 
     private final AuditLogRepository auditLogRepository;
     private final UserRepository userRepository;

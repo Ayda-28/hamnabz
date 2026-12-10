@@ -8,7 +8,6 @@ import com.example.demo.entity.enums.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.DoctorRegisterRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -103,5 +102,10 @@ public class DoctorService {
 
     public List<Doctor> getApprovedDoctors() {
         return doctorRepository.findByApprovalStatus(ApprovalStatus.APPROVED);
+    }
+
+    // متد جدید برای جست‌وجوی صفحه‌بندی شده
+    public Page<Doctor> searchApproved(String query, Pageable pageable) {
+        return doctorRepository.searchApproved(query, pageable);
     }
 }

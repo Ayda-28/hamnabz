@@ -26,4 +26,7 @@ public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from TimeSlot s where s.id = :id")
     Optional<TimeSlot> findByIdForUpdate(@Param("id") Long id);
+
+    // متدهای جدید برای شمارش و ظرفیت
+    long countByDoctorIdAndStartAtBetween(Long doctorId, LocalDateTime start, LocalDateTime end);
 }

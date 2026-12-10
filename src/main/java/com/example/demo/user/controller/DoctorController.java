@@ -1,25 +1,35 @@
 package com.example.demo.user.controller;
 
-/*
- *
- * @author Parand
- */
-import com.example.demo.user.service.DoctorService;
-import org.springframework.web.bind.annotation.*;
+import com.example.demo.security.CurrentUserProvider;
 import com.example.demo.user.dto.DoctorPublicView;
+import com.example.demo.user.dto.SecretaryCreateRequest;
+import com.example.demo.user.dto.SecretaryView;
+import com.example.demo.user.service.DoctorService;
+import com.example.demo.user.service.SecretaryService;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import io.swagger.v3.oas.annotations.Operation;
 @RestController
-@RequestMapping("/api/public/doctors")
+@RequestMapping("/api")
 public class DoctorController {
-    private final DoctorService doctorService;
 
-    public DoctorController(DoctorService doctorService) {
+    private final DoctorService doctorService;
+    private final SecretaryService secretaryService;
+    private final CurrentUserProvider currentUserProvider;
+
+    public DoctorController(DoctorService doctorService, SecretaryService secretaryService, CurrentUserProvider currentUserProvider) {
         this.doctorService = doctorService;
+        this.secretaryService = secretaryService;
+        this.currentUserProvider = currentUserProvider;
     }
 
-    @Operation(summary = "فهرست پزشکان تأییدشده", description = "فهرست عمومی پزشکان متخصص قلب و عروق با وضعیت تأییدشده را برمی‌گرداند. نیازی به ورود ندارد.")
     @GetMapping
     public List<DoctorPublicView> getApprovedDoctors() {
         return doctorService.getApprovedDoctors().stream().map(DoctorPublicView::from).toList();
