@@ -18,8 +18,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/slots")
@@ -31,9 +33,9 @@ public class TimeSlotController {
     private final CurrentUserService currentUserService;
 
     public TimeSlotController(TimeSlotService timeSlotService,
-                              DoctorRepository doctorRepository,
-                              SecretaryRepository secretaryRepository,
-                              CurrentUserService currentUserService) {
+            DoctorRepository doctorRepository,
+            SecretaryRepository secretaryRepository,
+            CurrentUserService currentUserService) {
         this.timeSlotService = timeSlotService;
         this.doctorRepository = doctorRepository;
         this.secretaryRepository = secretaryRepository;
@@ -66,6 +68,7 @@ public class TimeSlotController {
         }
     }
 
+    @Operation(summary = "ساخت زمان‌های آزاد", description = "زمان‌های آزاد را در بازه و مدت مشخص‌شده برای پزشک (یا منشی به نمایندگی از او) می‌سازد.")
     @PostMapping("/generate")
     public ResponseEntity<?> generateSlots(@RequestBody TimeSlotGenerateRequest request) {
         Long doctorId = extractDoctorId();
@@ -77,6 +80,7 @@ public class TimeSlotController {
         ));
     }
 
+    @Operation(summary = "ثبت مرخصی پزشک", description = "بازه‌ی مرخصی پزشک را ثبت می‌کند. زمان آزاد در این بازه نمایش داده نمی‌شود و نوبت‌های رزروشده حذف نمی‌شوند.")
     @PostMapping("/leave")
     public ResponseEntity<?> addLeave(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -98,13 +102,17 @@ public class TimeSlotController {
         return ResponseEntity.ok(leaves);
     }
 
+    @Operation(summary = "زمان‌های آزاد پزشک (احراز هویت‌شده)", description = "زمان‌های آزاد پزشک را برای کاربران واردشده برمی‌گرداند.")
     @GetMapping("/doctor/{doctorId}/available")
     public ResponseEntity<?> getAvailableSlots(@PathVariable Long doctorId) {
         List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId);
+
+        // تبدیل به DTO
         List<com.example.demo.schedule.dto.AvailableSlotResponse> response = slots.stream()
                 .map(slot -> new com.example.demo.schedule.dto.AvailableSlotResponse(
                         slot.getId(), slot.getStartAt(), slot.getEndAt()))
                 .toList();
+
         return ResponseEntity.ok(response);
     }
 

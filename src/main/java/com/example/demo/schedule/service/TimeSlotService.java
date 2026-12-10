@@ -1,5 +1,6 @@
 package com.example.demo.schedule.service;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.DoctorLeave;
 import com.example.demo.entity.TimeSlot;
@@ -52,11 +53,11 @@ public class TimeSlotService {
     @Transactional
     public List<TimeSlot> generateSlots(Long doctorId, Long actorUserId, TimeSlotGenerateRequest request) {
         if (request.durationMinutes <= 0) {
-            throw new RuntimeException("مدت زمان هر نوبت باید بزرگتر از صفر باشد");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "مدت زمان هر نوبت باید بزرگتر از صفر باشد");
         }
 
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
         List<TimeSlot> createdSlots = new ArrayList<>();
 
@@ -107,13 +108,14 @@ public class TimeSlotService {
             throw new RuntimeException("تاریخ شروع مرخصی نمی‌تواند در گذشته باشد");
         }
         if (endDate.isBefore(startDate)) {
-            throw new RuntimeException("تاریخ پایان مرخصی نمی‌تواند قبل از تاریخ شروع باشد");
+            throw new BusinessException(HttpStatus.BAD_REQUEST,
+                    "تاریخ پایان مرخصی نمی‌تواند قبل از تاریخ شروع باشد");
         }
 
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
         User actor = userRepository.findById(actorUserId)
-                .orElseThrow(() -> new RuntimeException("کاربر یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "کاربر یافت نشد"));
 
         LocalDateTime from = startDate.atStartOfDay();
         LocalDateTime to = endDate.plusDays(1).atStartOfDay();

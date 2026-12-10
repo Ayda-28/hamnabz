@@ -1,7 +1,9 @@
 package com.example.demo.security;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.User;
 import com.example.demo.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -23,13 +25,14 @@ public class CurrentUserService {
      */
     public Long getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated() || authentication.getName().equals("anonymousUser")) {
-            throw new RuntimeException("کاربر لاگین نشده است");
+        if (authentication == null || !authentication.isAuthenticated()
+                || authentication.getName().equals("anonymousUser")) {
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "کاربر لاگین نشده است");
         }
         try {
             return Long.parseLong(authentication.getName());
         } catch (NumberFormatException e) {
-            throw new RuntimeException("شناسه کاربر نامعتبر است");
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "شناسه کاربر نامعتبر است");
         }
     }
 
@@ -39,6 +42,6 @@ public class CurrentUserService {
     public User getCurrentUser() {
         Long userId = getCurrentUserId();
         return userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("کاربر با این شناسه یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "کاربر با این شناسه یافت نشد"));
     }
 }

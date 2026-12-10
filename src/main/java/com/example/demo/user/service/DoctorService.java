@@ -1,5 +1,6 @@
 package com.example.demo.user.service;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.User;
 import com.example.demo.entity.enums.ApprovalStatus;
@@ -7,8 +8,6 @@ import com.example.demo.entity.enums.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.DoctorRegisterRequest;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +30,7 @@ public class DoctorService {
     @Transactional
     public Doctor updateProfile(Long userId, com.example.demo.user.dto.DoctorProfileUpdateRequest request) {
         Doctor doctor = doctorRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
         doctor.getUser().setFirstName(request.getFirstName());
         doctor.getUser().setLastName(request.getLastName());
@@ -52,25 +51,25 @@ public class DoctorService {
                 || blank(request.medicalLicenseNo) || blank(request.specialty)
                 || blank(request.clinicName) || blank(request.clinicAddress)
                 || blank(request.education) || request.experienceYears == null) {
-            throw new RuntimeException("فیلدهای الزامی را کامل کنید");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "فیلدهای الزامی را کامل کنید");
         }
         if (request.experienceYears < 0 || request.experienceYears > 80) {
-            throw new RuntimeException("سال‌های تجربه معتبر نیست");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "سال‌های تجربه معتبر نیست");
         }
         if (request.password.length() < 8) {
-            throw new RuntimeException("رمز عبور باید حداقل ۸ کاراکتر باشد");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "رمز عبور باید حداقل ۸ کاراکتر باشد");
         }
         if (!request.phone.matches("^09\\d{9}$")) {
-            throw new RuntimeException("فرمت شماره موبایل صحیح نیست");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "فرمت شماره موبایل صحیح نیست");
         }
         if (userRepository.existsByPhone(request.phone)) {
-            throw new RuntimeException("شماره موبایل تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
         }
         if (userRepository.existsByUsername(request.username)) {
-            throw new RuntimeException("نام کاربری تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "نام کاربری تکراری است");
         }
         if (doctorRepository.existsByMedicalLicenseNo(request.medicalLicenseNo)) {
-            throw new RuntimeException("شماره نظام پزشکی تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "شماره نظام پزشکی تکراری است");
         }
 
         User user = new User();

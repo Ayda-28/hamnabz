@@ -1,11 +1,13 @@
 package com.example.demo.user.controller;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.security.CurrentUserProvider;
 import com.example.demo.user.dto.DoctorProfileUpdateRequest;
 import com.example.demo.user.service.DoctorService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +19,7 @@ public class DoctorProfileController {
     private final DoctorService doctorService;
     private final CurrentUserProvider currentUserProvider;
 
-    public DoctorProfileController(DoctorRepository doctorRepository, DoctorService doctorService, CurrentUserProvider currentUserProvider) {
+    public DoctorProfileController(DoctorRepository doctorRepository, DoctorService doctorService, CurrentUserService currentUserService) {
         this.doctorRepository = doctorRepository;
         this.doctorService = doctorService;
         this.currentUserProvider = currentUserProvider;
@@ -25,9 +27,8 @@ public class DoctorProfileController {
 
     @GetMapping
     public ResponseEntity<?> getMyProfile() {
-        // GET برای همه باز است (حتی PENDING و REJECTED)
-        Long userId = currentUserProvider.currentUserId();
-        Doctor doctor = doctorRepository.findByUserId(userId)
+        User user = currentUserService.getCurrentUser();
+        Doctor doctor = doctorRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
         return ResponseEntity.ok(doctor);
     }

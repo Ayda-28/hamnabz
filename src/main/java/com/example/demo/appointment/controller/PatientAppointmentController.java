@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
 
 /** مشاهده و لغو نوبت‌های خود بیمار (رزرو نوبت در AppointmentController است). */
 @RestController
@@ -23,11 +24,13 @@ public class PatientAppointmentController {
         this.currentUser = currentUser;
     }
 
+    @Operation(summary = "فهرست نوبت‌های من", description = "نوبت‌های بیمار جاری را همراه با وضعیت هر نوبت برمی‌گرداند.")
     @GetMapping
     public List<AppointmentView> list() {
         return service.myAppointments(currentUser.currentPatientId());
     }
 
+    @Operation(summary = "لغو نوبت توسط بیمار", description = "نوبت مشخص‌شده را لغو می‌کند. لغو تا ۲۴ ساعت قبل از زمان نوبت مجاز است.")
     @PostMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancel(@PathVariable Long id, @Valid @RequestBody(required = false) CancelRequest request) {

@@ -81,12 +81,12 @@ async function loadMyAppointments() {
             D.docs.push({ id: a.doctorId, n: a.doctorName, sp: '', cl: '', ad: '', ex: 0, ed: '', no: '', tel: '', bio: '', fl: [], sv: [], st: 'a' });
     });
 }
-function renderPage(){fill('appts',rows('d'))}
-if (S.role === 'd') {
-    loadDoctorAppointments().then(R).catch(e => { say(e.message, 'e'); R(); });
-}
-R();
+
 async function loadNotes() {
     const l = await api('/patients/me/notifications');
     D.notes = l.filter(n => !n.read).map(n => [n.message, faDate(n.createdAt) + ' ' + hhmm(n.createdAt), S.me.id]);
+}
+async function loadDoctorAppointments() {
+    const p = S.role === 's' ? '/secretaries/me/appointments' : '/doctors/me/appointments';
+    D.appts = (await api(p)).map(mapAppt);
 }

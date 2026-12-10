@@ -1,5 +1,6 @@
 package com.example.demo.user.service;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.Patient;
 import com.example.demo.entity.Secretary;
@@ -13,6 +14,7 @@ import com.example.demo.security.JwtService;
 import com.example.demo.user.dto.LoginRequest;
 import com.example.demo.user.dto.LoginResponse;
 import com.example.demo.user.dto.RegisterRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,10 +49,10 @@ public class UserService {
     @Transactional
     public String registerPatient(RegisterRequest request) {
         if (request.getPhone() != null && userRepository.existsByPhone(request.getPhone())) {
-            throw new RuntimeException("شماره موبایل تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
         }
         if (request.getNationalCode() != null && patientRepository.existsByNationalCode(request.getNationalCode())) {
-            throw new RuntimeException("کد ملی تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "کد ملی تکراری است");
         }
 
         User user = new User();
@@ -75,14 +77,14 @@ public class UserService {
         User user = userRepository.findByUsername(request.getUsername())
                 .or(() -> userRepository.findByPhone(request.getUsername()))
                 .or(() -> patientRepository.findByNationalCode(request.getUsername()).map(Patient::getUser))
-                .orElseThrow(() -> new RuntimeException("نام کاربری یا رمز عبور اشتباه است"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "نام کاربری یا رمز عبور اشتباه است"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new RuntimeException("نام کاربری یا رمز عبور اشتباه است");
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "نام کاربری یا رمز عبور اشتباه است");
         }
 
         if (!user.isActive() || user.getDeletedAt() != null) {
-            throw new RuntimeException("حساب کاربری شما غیرفعال یا حذف شده است");
+            throw new BusinessException(HttpStatus.FORBIDDEN, "حساب کاربری شما غیرفعال یا حذف شده است");
         }
 
         org.springframework.security.core.userdetails.User userDetails =
@@ -107,7 +109,7 @@ public class UserService {
                 rejectionReason = doctor.getRejectionReason();
 
                 if ("INACTIVE".equals(approvalStatus)) {
-                    throw new RuntimeException("حساب پزشکی شما توسط مدیر غیرفعال شده است");
+                    throw new BusinessException(HttpStatus.FORBIDDEN, "حساب پزشکی شما توسط مدیر غیرفعال شده است");
                 }
             }
         } else if (user.getRole() == RoleName.SECRETARY) {

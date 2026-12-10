@@ -16,8 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api")
 public class DoctorController {
@@ -32,44 +30,8 @@ public class DoctorController {
         this.currentUserProvider = currentUserProvider;
     }
 
-    // --- جست‌وجوی عمومی پزشکان (B3-6) ---
-    @GetMapping("/public/doctors")
-    public ResponseEntity<List<DoctorPublicView>> getApprovedDoctors(
-            @RequestParam(required = false, defaultValue = "") String query,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-
-        Pageable pageable = PageRequest.of(page, size, Sort.by("user.lastName").ascending());
-        Page<DoctorPublicView> result = doctorService.searchApproved(query, pageable)
-                .map(DoctorPublicView::from);
-
-        return ResponseEntity.ok()
-                .header("X-Total-Count", String.valueOf(result.getTotalElements()))
-                .body(result.getContent());
-    }
-
-    // --- مدیریت منشی‌ها توسط پزشک (B3-1) ---
-
-    @PostMapping("/doctors/me/secretaries")
-    public ResponseEntity<?> createSecretary(@Valid @RequestBody SecretaryCreateRequest request) {
-        Long doctorUserId = currentUserProvider.currentUserId(); // چون service با userId کار می‌کند
-        Long actorUserId = currentUserProvider.currentUserId();
-        SecretaryView view = secretaryService.createSecretary(doctorUserId, actorUserId, request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(view);
-    }
-
-    @GetMapping("/doctors/me/secretaries")
-    public ResponseEntity<?> getMySecretaries() {
-        Long doctorId = currentUserProvider.currentDoctorId();
-        List<SecretaryView> list = secretaryService.getSecretariesForDoctor(doctorId);
-        return ResponseEntity.ok(list);
-    }
-
-    @DeleteMapping("/doctors/me/secretaries/{id}")
-    public ResponseEntity<?> unlinkSecretary(@PathVariable Long id) {
-        Long doctorId = currentUserProvider.currentDoctorId();
-        Long actorUserId = currentUserProvider.currentUserId();
-        secretaryService.unlinkSecretary(id, doctorId, actorUserId);
-        return ResponseEntity.ok(Map.of("message", "منشی با موفقیت حذف شد"));
+    @GetMapping
+    public List<DoctorPublicView> getApprovedDoctors() {
+        return doctorService.getApprovedDoctors().stream().map(DoctorPublicView::from).toList();
     }
 }

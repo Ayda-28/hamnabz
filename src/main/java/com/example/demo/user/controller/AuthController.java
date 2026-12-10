@@ -35,30 +35,19 @@ public class AuthController {
 
     @PostMapping("/register/patient")
     public ResponseEntity<?> registerPatient(@Valid @RequestBody RegisterRequest request) {
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(Map.of("message", userService.registerPatient(request)));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(Map.of("message", userService.registerPatient(request)));
     }
 
-    // ثبت‌نام پزشک به اینجا منتقل شد
     @PostMapping("/register/doctor")
     public ResponseEntity<?> registerDoctor(@RequestBody DoctorRegisterRequest request) {
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", doctorService.registerDoctor(request)));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(Map.of("message", doctorService.registerDoctor(request)));
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
-        try {
-            return ResponseEntity.ok(userService.login(request));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
-        }
+        LoginResponse response = userService.login(request);
+        return ResponseEntity.ok(response);
     }
 }

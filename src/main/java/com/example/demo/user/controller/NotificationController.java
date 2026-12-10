@@ -15,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/patients/me/notifications")
@@ -26,6 +27,7 @@ public class NotificationController {
         this.notificationService = notificationService;
     }
 
+    @Operation(summary = "اعلان‌های من", description = "فهرست اعلان‌های درون‌سیستمی بیمار جاری را برمی‌گرداند.")
     @GetMapping
     public ResponseEntity<List<Notification>> getMyNotifications(Authentication authentication) {
         Long userId = Long.parseLong(authentication.getName());

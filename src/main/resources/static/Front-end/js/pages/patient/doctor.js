@@ -1,16 +1,16 @@
-const tags = l => l.map(x => `<span class="tg">${x}</span>`).join(' ');
+const tags = l => l.map(x => `<span class="tg">${esc(x)}</span>`).join(' ');
 function renderPage() {
   const d = dn(S.doc);
   $('#doc-name').textContent = d.n; $('#doc-sp').textContent = d.sp; $('#doc-bio').textContent = d.bio;
-  $('#doc-info').innerHTML = `تحصیلات: ${d.ed}<br>سابقه: ${d.ex} سال · شماره نظام پزشکی: ${d.no}`;
+  $('#doc-info').innerHTML = `تحصیلات: ${esc(d.ed)}<br>سابقه: ${esc(d.ex)} سال · شماره نظام پزشکی: ${esc(d.no)}`;
   $('#doc-fl').innerHTML = tags(d.fl); $('#doc-sv').innerHTML = tags(d.sv);
-  $('#doc-clinic').innerHTML = `${d.cl}<br>${d.ad}<br>تلفن: ${d.tel}<br>برنامه حضور: مطابق تاریخ‌ها و ساعت‌های اعلام‌شده توسط پزشک`;
+  $('#doc-clinic').innerHTML = `${esc(d.cl)}<br>${esc(d.ad)}<br>تلفن: ${esc(d.tel)}<br>برنامه حضور: مطابق تاریخ‌ها و ساعت‌های اعلام‌شده توسط پزشک`;
   renderSlots(S.doc);
 }
 function book() {
   const d = dn(S.doc), day = (dates(S.doc)[S.day] || {}).day;
   M('تأیید رزرو نوبت',
-      `${d.n}، ${day}، ساعت ${S.slot}<p class="nt">لغو نوبت تا ۲۴ ساعت قبل از زمان نوبت امکان‌پذیر است.</p>`,
+      `${esc(d.n)}، ${esc(day)}، ساعت ${esc(S.slot)}<p class="nt">لغو نوبت تا ۲۴ ساعت قبل از زمان نوبت امکان‌پذیر است.</p>`,
       async () => {
         const slotId = (S.slotIds || {})[S.doc + '|' + day + '|' + S.slot];
         if (!slotId) { S.m = null; say('زمان انتخاب‌شده معتبر نیست.', 'e'); return R(); }
