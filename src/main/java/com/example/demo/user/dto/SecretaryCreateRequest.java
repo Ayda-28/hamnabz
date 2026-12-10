@@ -1,0 +1,19 @@
+package com.example.demo.user.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public class SecretaryCreateRequest {
+    @NotBlank(message = "نام نمی‌تواند خالی باشد")
+    public String firstName;
+
+    @NotBlank(message = "نام خانوادگی نمی‌تواند خالی باشد")
+    public String lastName;
+
+    @NotBlank(message = "نام کاربری نمی‌تواند خالی باشد")
+    public String username;
+
+    @NotBlank(message = "رمز عبور نمی‌تواند خالی باشد")
+    @Size(min = 8, message = "رمز عبور باید حداقل ۸ کاراکتر باشد")
+    public String password;
+}
