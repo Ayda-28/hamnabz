@@ -13,6 +13,7 @@ import com.example.demo.schedule.service.TimeSlotService;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/public/doctors")
@@ -24,6 +25,7 @@ public class PublicSlotController {
         this.timeSlotService = timeSlotService;
     }
 
+    @Operation(summary = "زمان‌های آزاد پزشک", description = "زمان‌های آزاد آینده‌ی پزشک مشخص‌شده را برمی‌گرداند. نیازی به ورود ندارد.")
     @GetMapping("/{doctorId}/slots")
     public List<SlotResponse> slots(@PathVariable Long doctorId) {
         LocalDateTime now = LocalDateTime.now();

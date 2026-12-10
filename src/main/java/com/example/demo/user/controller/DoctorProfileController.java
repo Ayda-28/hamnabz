@@ -10,6 +10,7 @@ import com.example.demo.user.service.DoctorService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/doctors/me")
@@ -25,6 +26,7 @@ public class DoctorProfileController {
         this.currentUserService = currentUserService;
     }
 
+    @Operation(summary = "مشاهده‌ی پروفایل پزشک", description = "اطلاعات حرفه‌ای حساب پزشک جاری را برمی‌گرداند.")
     @GetMapping
     public ResponseEntity<?> getMyProfile() {
         User user = currentUserService.getCurrentUser();
@@ -33,6 +35,7 @@ public class DoctorProfileController {
         return ResponseEntity.ok(doctor);
     }
 
+    @Operation(summary = "ویرایش پروفایل پزشک", description = "اطلاعات حرفه‌ای قابل تغییر پزشک جاری را به‌روز می‌کند.")
     @PutMapping
     public ResponseEntity<?> updateMyProfile(@Valid @RequestBody DoctorProfileUpdateRequest request) {
         User user = currentUserService.getCurrentUser();

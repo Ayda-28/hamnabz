@@ -8,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/patients/me/appointments")
@@ -23,6 +24,7 @@ public class AppointmentController {
         public Long slotId;
     }
 
+    @Operation(summary = "رزرو نوبت", description = "یکی از زمان‌های آزاد پزشک را برای بیمار جاری رزرو می‌کند. رزرو هم‌زمان یک زمان فقط یک‌بار موفق است.")
     @PostMapping
     public ResponseEntity<?> bookAppointment(@RequestBody BookRequest request, Authentication authentication) {
         try {

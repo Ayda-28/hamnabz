@@ -4,7 +4,7 @@
  */
 package com.example.demo.user.controller;
 
-/**
+/*
  *
  * @author Parand
  */
@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -33,6 +34,7 @@ public class AuthController {
         this.doctorService = doctorService;
     }
 
+    @Operation(summary = "ثبت‌نام بیمار", description = "حساب بیمار جدید را با اطلاعات هویتی، تماس و رمز عبور ایجاد می‌کند.")
     @PostMapping("/register/patient")
     public ResponseEntity<?> registerPatient(@Valid @RequestBody RegisterRequest request) {
         try {
@@ -44,6 +46,7 @@ public class AuthController {
     }
 
     // ثبت‌نام پزشک به اینجا منتقل شد
+    @Operation(summary = "درخواست عضویت پزشک", description = "درخواست عضویت پزشک را با شماره نظام پزشکی و تخصص ثبت می‌کند. تا تأیید مدیر، امکانات تخصصی فعال نمی‌شود.")
     @PostMapping("/register/doctor")
     public ResponseEntity<?> registerDoctor(@RequestBody DoctorRegisterRequest request) {
         try {
@@ -53,6 +56,7 @@ public class AuthController {
         }
     }
 
+    @Operation(summary = "ورود به سامانه", description = "با نام کاربری و رمز عبور وارد می‌شود و توکن JWT برمی‌گرداند. برای همه‌ی نقش‌ها استفاده می‌شود.")
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         try {

@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
 
 /** لیست نوبت‌های پزشک و تغییر وضعیت نوبت (انجام‌شده / لغوشده). */
 @RestController
@@ -23,11 +24,13 @@ public class DoctorAppointmentController {
         this.currentUser = currentUser;
     }
 
+    @Operation(summary = "فهرست نوبت‌های من (پزشک)", description = "نوبت‌های پزشک جاری را برمی‌گرداند.")
     @GetMapping
     public List<AppointmentView> list() {
         return service.doctorAppointments(currentUser.currentDoctorId());
     }
 
+    @Operation(summary = "تغییر وضعیت نوبت", description = "وضعیت یک نوبت را به‌روز می‌کند (مثلاً لغو یا انجام‌شده).")
     @PatchMapping("/{id}/status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changeStatus(@PathVariable Long id, @Valid @RequestBody StatusChangeRequest request) {
