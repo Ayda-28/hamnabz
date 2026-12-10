@@ -1,31 +1,48 @@
 package com.example.demo.appointment.controller;
 
 import com.example.demo.appointment.dto.AppointmentView;
+import com.example.demo.appointment.dto.StaffBookRequest;
 import com.example.demo.appointment.dto.StatusChangeRequest;
 import com.example.demo.appointment.service.AppointmentQueryService;
+import com.example.demo.appointment.service.AppointmentService;
 import com.example.demo.security.CurrentUserProvider;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
-/** لیست نوبت‌های پزشک و تغییر وضعیت نوبت (انجام‌شده / لغوشده). */
+/**
+ * لیست نوبت‌های پزشک، ثبت نوبت برای بیمار، و تغییر وضعیت (انجام‌شده / لغوشده).
+ */
 @RestController
 @RequestMapping("/api/doctors/me/appointments")
 public class DoctorAppointmentController {
 
     private final AppointmentQueryService service;
+    private final AppointmentService appointmentService;
     private final CurrentUserProvider currentUser;
 
-    public DoctorAppointmentController(AppointmentQueryService service, CurrentUserProvider currentUser) {
+    public DoctorAppointmentController(AppointmentQueryService service,
+            AppointmentService appointmentService,
+            CurrentUserProvider currentUser) {
         this.service = service;
+        this.appointmentService = appointmentService;
         this.currentUser = currentUser;
     }
 
     @GetMapping
     public List<AppointmentView> list() {
         return service.doctorAppointments(currentUser.currentDoctorId());
+    }
+
+    /**
+     * FR-28: ثبت نوبت برای بیمارِ ثبت‌نام‌شده.
+     */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public AppointmentView book(@Valid @RequestBody StaffBookRequest request) {
+        return appointmentService.bookByStaff(currentUser.currentUserId(),
+                currentUser.currentDoctorId(), request);
     }
 
     @PatchMapping("/{id}/status")
