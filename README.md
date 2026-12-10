@@ -38,29 +38,57 @@ git checkout develop
 
 </div>
 
-**۲. روشن بودن MySQL**
+**۲. آماده‌کردن MySQL**
 
-سرویس MySQL باید روشن باشد (در ویندوز: Services، `MySQL80`، وضعیت Running). نیازی نیست دیتابیس را دستی بسازید؛ برنامه دیتابیس `hamnabz` را خودش می‌سازد.
+سرویس MySQL باید روشن باشد (در ویندوز: Services، `MySQL80`، وضعیت Running). برنامه دیگر خودش دیتابیس یا کاربر نمی‌سازد؛ یک‌بار با کاربر `root` (در MySQL Workbench یا با `mysql -u root -p`) این دستورها را اجرا کنید و به‌جای `...` رمزهای دلخواه خودتان را بگذارید:
+
+<div dir="ltr">
+
+```sql
+CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
+CREATE USER 'hamnabz_migrator'@'localhost' IDENTIFIED BY '...';
+CREATE USER 'hamnabz_app'@'localhost' IDENTIFIED BY '...';
+GRANT ALL ON hamnabz.* TO 'hamnabz_migrator'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON hamnabz.* TO 'hamnabz_app'@'localhost';
+```
+
+</div>
+
+دو کاربر جدا برای این است که دسترسی‌ها کمینه بمانند:
+
+- `hamnabz_migrator`: فقط Flyway با آن کار می‌کند (ساخت و تغییر جدول‌ها و تریگرها).
+- `hamnabz_app`: برنامه هنگام اجرا با آن به دیتابیس وصل می‌شود و فقط به داده دسترسی دارد، نه به تغییر ساختار.
+
+جدول `audit_logs` با migration `V7` در سطح دیتابیس غیرقابل‌ویرایش می‌شود (تریگر روی `UPDATE` و `DELETE`). بنابراین `GRANT` بالا برای `hamnabz_app` همان دسترسی‌های معمول است و نیازی به استثنا برای این جدول ندارد؛ هر `UPDATE` یا `DELETE` روی آن با خطا رد می‌شود.
+
+> اگر هنگام اجرای `V7` خطایی شبیه `You do not have the SUPER privilege and binary logging is enabled` (خطای ۱۴۱۹) دیدید، یک‌بار با `root` این دستور را اجرا کنید (فقط برای سیستم توسعهٔ محلی) و برنامه را دوباره اجرا کنید: `SET GLOBAL log_bin_trust_function_creators = 1;`
 
 **۳. ساخت فایل تنظیمات شخصی**
 
-در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `application-local.properties`. سپس مقدارها را پر کنید:
+در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `application-local.properties`. آدرس دیتابیس در همان فایل آمده و معمولاً نیازی به تغییر ندارد. فقط رمزها و مقدارهای زیر را پر کنید:
 
 <div dir="ltr">
 
 ```properties
-spring.datasource.username=root
-spring.datasource.password=رمز-MySQL-شما
+# کاربر برنامه (همان hamnabz_app که در گام ۲ ساختید)
+spring.datasource.username=hamnabz_app
+spring.datasource.password=رمز-hamnabz_app
 
-# حساب مدیر سامانه (برای هماهنگی با Postman این مقدارها را بگذارید)
-admin.username=ayda
-admin.password=Ayda@12345
+# کاربر migration برای Flyway (همان hamnabz_migrator)
+spring.flyway.user=hamnabz_migrator
+spring.flyway.password=رمز-hamnabz_migrator
+
+# حساب مدیر سامانه
+admin.username=admin
+admin.password=رمز-دلخواه-مدیر
 
 # حداقل ۳۲ کاراکتر انگلیسی
 jwt.secret=یک-متن-طولانی-و-دلخواه-حداقل-۳۲-کاراکتر
 ```
 
 </div>
+
+برای اجرای کالکشن Postman، مقدار `admin.username` و `admin.password` را با اطلاعات درخواست «Login - admin» در کالکشن یکی کنید (یا آن درخواست را مطابق مقدارهای خودتان تغییر دهید).
 
 **ساخت `jwt.secret` با ترمینال:** مقدار به‌صورت متن خام استفاده می‌شود، پس هر رشتهٔ تصادفی انگلیسی با حداقل ۳۲ کاراکتر کافی است.
 
@@ -80,9 +108,9 @@ openssl rand -base64 48
 
 خروجی را بدون فاصله و کوتیشن جلوی `jwt.secret=` بگذارید. با تغییر آن، برنامه را Restart کنید (توکن‌های قبلی نامعتبر می‌شوند و باید دوباره وارد شوید).
 
-> این فایل در `.gitignore` است و **هرگز** نباید commit شود (رمز شما در آن است). رمز ادمین و `jwt.secret` را هم در `application.properties` یا هر فایل دیگری که commit می‌شود نگذارید.
+> فایل `application-local.properties` در `.gitignore` است و **هرگز** نباید commit شود (رمزهای شما در آن است). رمزهای دیتابیس، رمز ادمین و `jwt.secret` را در `application.properties`، `application-example.properties` یا هر فایل دیگری که commit می‌شود نگذارید. فایل example فقط باید مقدار خالی یا placeholder داشته باشد.
 
-> هر سه مقدار `admin.username`، `admin.password` و `jwt.secret` الزامی‌اند؛ بدون آن‌ها برنامه بالا نمی‌آید. اگر `jwt.secret` خالی یا کوتاه‌تر از ۳۲ کاراکتر باشد، ساخت توکن خطا می‌دهد و ورود همهٔ کاربران ناموفق می‌شود.
+> مقدارهای `admin.username`، `admin.password` و `jwt.secret` و همچنین رمز هر دو کاربر دیتابیس الزامی‌اند؛ بدون آن‌ها برنامه بالا نمی‌آید. اگر خطای `Access denied` برای `hamnabz_app` یا `hamnabz_migrator` دیدید، رمزها و `GRANT`های گام ۲ را بررسی کنید. اگر `jwt.secret` خالی یا کوتاه‌تر از ۳۲ کاراکتر باشد، ساخت توکن خطا می‌دهد و ورود همهٔ کاربران ناموفق می‌شود.
 
 **۴. اجرا**
 
@@ -125,15 +153,18 @@ http://localhost:8080/Front-end/index.html
 
 > **منشی‌ها:** حساب‌های منشی از داده‌های نمونه‌اند و هر کدام فقط به پزشک خودشان متصل‌اند. برای ورود، نقش «منشی» را انتخاب کنید و با نام کاربری بالا و رمز دمو وارد شوید.
 
-زمان نوبت‌های دمو از لحظهٔ اجرای اولین migration محاسبه می‌شود (از فردا به بعد). اگر چند روز گذشت و زمان‌ها قدیمی شد، دیتابیس را پاک کنید و برنامه را دوباره اجرا کنید. برنامه دیتابیس `hamnabz` را دوباره می‌سازد و Flyway همهٔ migrationها را از `V1` اجرا می‌کند:
+زمان نوبت‌های دمو از لحظهٔ اجرای اولین migration محاسبه می‌شود (از فردا به بعد). اگر چند روز گذشت و زمان‌ها قدیمی شد، دیتابیس را پاک و دوباره بسازید. چون برنامه دیگر خودش دیتابیس نمی‌سازد، این کار را باید با `root` انجام دهید. بعد برنامه را اجرا کنید تا Flyway همهٔ migrationها را از `V1` اجرا کند:
 
 <div dir="ltr">
 
 ```sql
 DROP DATABASE hamnabz;
+CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
 ```
 
 </div>
+
+دسترسی‌های `hamnabz_app` و `hamnabz_migrator` روی `hamnabz.*` با پاک‌شدن دیتابیس از بین نمی‌روند؛ پس لازم نیست `GRANT`ها را دوباره بزنید.
 
 ## فرانت‌اند
 
