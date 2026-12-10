@@ -1,5 +1,6 @@
 package com.example.demo.security;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.User;
 import com.example.demo.repository.UserRepository;
 import org.springframework.security.core.Authentication;
@@ -24,12 +25,12 @@ public class CurrentUserService {
     public Long getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || authentication.getName().equals("anonymousUser")) {
-            throw new RuntimeException("کاربر لاگین نشده است");
+            throw new BusinessException("کاربر لاگین نشده است");
         }
         try {
             return Long.parseLong(authentication.getName());
         } catch (NumberFormatException e) {
-            throw new RuntimeException("شناسه کاربر نامعتبر است");
+            throw new BusinessException("شناسه کاربر نامعتبر است");
         }
     }
 
@@ -39,6 +40,6 @@ public class CurrentUserService {
     public User getCurrentUser() {
         Long userId = getCurrentUserId();
         return userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("کاربر با این شناسه یافت نشد"));
+                .orElseThrow(() -> new BusinessException("کاربر با این شناسه یافت نشد"));
     }
 }

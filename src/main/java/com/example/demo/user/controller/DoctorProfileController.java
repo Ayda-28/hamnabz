@@ -1,5 +1,6 @@
 package com.example.demo.user.controller;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.User;
 import com.example.demo.repository.DoctorRepository;
@@ -28,7 +29,7 @@ public class DoctorProfileController {
     public ResponseEntity<?> getMyProfile() {
         User user = currentUserService.getCurrentUser();
         Doctor doctor = doctorRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException("پزشک یافت نشد"));
         return ResponseEntity.ok(doctor);
     }
 

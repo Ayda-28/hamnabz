@@ -1,5 +1,6 @@
 package com.example.demo.user.service;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Consent;
 import com.example.demo.entity.Patient;
 import com.example.demo.repository.ConsentRepository;
@@ -18,7 +19,7 @@ public class ConsentService {
 
     public void accept(Long patientId) {
         Patient patient = patientRepository.findById(patientId)
-                .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
+                .orElseThrow(() -> new BusinessException("بیمار یافت نشد"));
 
         Consent consent = new Consent();
         consent.setPatient(patient);

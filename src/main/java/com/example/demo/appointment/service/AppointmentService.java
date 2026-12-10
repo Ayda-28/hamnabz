@@ -1,5 +1,6 @@
 package com.example.demo.appointment.service;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Appointment;
 import com.example.demo.entity.Patient;
 import com.example.demo.entity.TimeSlot;
@@ -43,18 +44,18 @@ public class AppointmentService {
     public String bookAppointment(Long userId, Long slotId) {
         // قفل ردیف: دو بیمار نمی‌توانند هم‌زمان یک زمان را بگیرند
         TimeSlot slot = timeSlotRepository.findByIdForUpdate(slotId)
-                .orElseThrow(() -> new RuntimeException("زمان یافت نشد"));
+                .orElseThrow(() -> new BusinessException("زمان یافت نشد"));
 
         if (slot.getStatus() != SlotStatus.AVAILABLE) {
-            throw new RuntimeException("این زمان قبلاً رزرو شده یا مسدود است");
+            throw new BusinessException("این زمان قبلاً رزرو شده یا مسدود است");
         }
 
         if (slot.getStartAt().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("این زمان گذشته است");
+            throw new BusinessException("این زمان گذشته است");
         }
 
         Patient patient = patientRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
+                .orElseThrow(() -> new BusinessException("بیمار یافت نشد"));
 
         // قانون تداخل: بیمار دو نوبت با فاصله کمتر از 1 ساعت در یک روز نداشته باشد
         List<Appointment> patientAppointments =
@@ -65,7 +66,7 @@ public class AppointmentService {
                     long diffInMinutes = Math.abs(
                             Duration.between(appt.getSlot().getStartAt(), slot.getStartAt()).toMinutes());
                     if (diffInMinutes < 60) {
-                        throw new RuntimeException("شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
+                        throw new BusinessException("شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
                     }
                 }
             }
