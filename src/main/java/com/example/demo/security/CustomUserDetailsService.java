@@ -25,10 +25,13 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UsernameNotFoundException("کاربر یافت نشد"));
 
+        // B1-4: اعمال deletedAt به همراه active در فیلد enabled
+        boolean isEnabled = user.isActive() && user.getDeletedAt() == null;
+
         return new org.springframework.security.core.userdetails.User(
                 user.getId().toString(),
                 user.getPasswordHash(),
-                user.isActive(),
+                isEnabled,
                 true, true, true,
                 Collections.singletonList(() -> "ROLE_" + user.getRole().name())
         );
