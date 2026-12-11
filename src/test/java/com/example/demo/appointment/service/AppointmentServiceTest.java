@@ -18,6 +18,7 @@ import com.example.demo.entity.Patient;
 import com.example.demo.entity.TimeSlot;
 import com.example.demo.entity.User;
 import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.entity.enums.SlotStatus;
 import com.example.demo.repository.AppointmentRepository;
 import com.example.demo.repository.PatientRepository;
@@ -198,5 +199,22 @@ class AppointmentServiceTest {
         assertEquals(SlotStatus.BOOKED, s.getStatus());
         verify(notificationService).createNotification(eq(200L), anyString());
         verify(notificationService).createNotification(eq(70L), anyString());
+    }
+
+    @Test
+    void bookingWithUnapprovedDoctorShouldThrowConflict() {
+        // 1. آماده‌سازی: یک اسلات آزاد می‌سازیم اما پزشک را INACTIVE می‌کنیم
+        TimeSlot slot = TestData.slot(SLOT_ID, doctor, futureSlotTime(), SlotStatus.AVAILABLE);
+        doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
+
+        when(timeSlotRepository.findByIdForUpdate(SLOT_ID)).thenReturn(Optional.of(slot));
+
+        // 2. اجرا و بررسی: باید خطای 409 (CONFLICT) با پیام "پزشک فعال نیست" بگیریم
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals("پزشک فعال نیست", ex.getMessage());
+
+        verify(appointmentRepository, never()).save(any(Appointment.class));
     }
 }
