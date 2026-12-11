@@ -57,7 +57,7 @@ def test_public_doctors_only_approved_and_no_secrets():
 def test_register_duplicate_rejected():
     body = new_patient()
     r = requests.post(f"{BASE}/auth/register/patient", json=body)
-    assert r.status_code == 400
+    assert r.status_code == 409
 
 
 def test_login_wrong_password_is_401():

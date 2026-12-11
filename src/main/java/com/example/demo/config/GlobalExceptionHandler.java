@@ -45,7 +45,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("error", msg));
     }
 
-    /** BusinessException: همان status و پیام */
+    /**
+     * BusinessException: همان status و پیام
+     */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<?> handleBusinessException(BusinessException e) {
         return ResponseEntity.status(e.getStatus())
@@ -58,7 +60,9 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", e.getReason() != null ? e.getReason() : e.getMessage()));
     }
 
-    /** تداخل داده (unique constraint، foreign key، ...) → 409 */
+    /**
+     * تداخل داده (unique constraint، foreign key، ...) → 409
+     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<?> handleDataIntegrityViolation(DataIntegrityViolationException e) {
         Throwable root = e.getMostSpecificCause();
@@ -68,7 +72,9 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", "این عملیات با داده‌های موجود تداخل دارد. لطفاً دوباره تلاش کنید."));
     }
 
-    /** خطای دیتابیس دیگر (از جمله تریگرهای audit_logs): پیام خام نمی‌رود. */
+    /**
+     * خطای دیتابیس دیگر (از جمله تریگرهای audit_logs): پیام خام نمی‌رود.
+     */
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<?> handleDataAccess(DataAccessException e) {
         log.error("Database error", e);
@@ -76,49 +82,68 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", GENERIC_MESSAGE));
     }
 
-    /** دسترسی غیرمجاز نقش → 403 */
+    /**
+     * دسترسی غیرمجاز نقش → 403
+     */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<?> handleAccessDenied(AccessDeniedException e) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(Map.of("error", "شما دسترسی به این بخش ندارید"));
     }
 
-    /** بدنهٔ JSON خراب یا مقدار نامعتبر (مثلاً enum ناشناخته) → 400 */
+    /**
+     * بدنهٔ JSON خراب یا مقدار نامعتبر (مثلاً enum ناشناخته) → 400
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<?> handleUnreadableBody(HttpMessageNotReadableException e) {
         return ResponseEntity.badRequest()
                 .body(Map.of("error", "بدنهٔ درخواست نامعتبر است یا مقدار یکی از فیلدها مجاز نیست"));
     }
 
-    /** پارامتر مسیر یا کوئری با نوع نادرست (مثلاً حرف به‌جای عدد) → 400 */
+    /**
+     * پارامتر مسیر یا کوئری با نوع نادرست (مثلاً حرف به‌جای عدد) → 400
+     */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         return ResponseEntity.badRequest()
                 .body(Map.of("error", "مقدار یکی از پارامترهای درخواست معتبر نیست"));
     }
 
-    /** پارامتر الزامی کوئری ارسال نشده → 400 */
+    /**
+     * پارامتر الزامی کوئری ارسال نشده → 400
+     */
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<?> handleMissingParameter(MissingServletRequestParameterException e) {
         return ResponseEntity.badRequest()
                 .body(Map.of("error", "یکی از پارامترهای الزامی درخواست ارسال نشده است"));
     }
 
-    /** متد HTTP نادرست برای این آدرس → 405 */
+    /**
+     * متد HTTP نادرست برای این آدرس → 405
+     */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<?> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(Map.of("error", "این متد برای این آدرس مجاز نیست"));
     }
 
-    /** آدرس ناموجود → 404 */
+    /**
+     * آدرس ناموجود → 404
+     */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<?> handleNotFound(NoResourceFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", "آدرس درخواستی یافت نشد"));
     }
 
-    /** هر خطای دیگر → 500 با پیام عمومی و log.error */
+    /**
+     * درخواست با بدنه‌ی نامعتبر (JSON خراب) → 400
+     */
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<?> handleBadRequest(org.springframework.http.converter.HttpMessageNotReadableException e) {
+        return ResponseEntity.badRequest().body(Map.of("error", "بدنه درخواست نامعتبر است"));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleGenericException(Exception e) {
         log.error("Unexpected error", e);

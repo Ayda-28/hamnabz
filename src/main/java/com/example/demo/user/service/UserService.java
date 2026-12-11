@@ -109,7 +109,7 @@ public class UserService {
                 rejectionReason = doctor.getRejectionReason();
 
                 if ("INACTIVE".equals(approvalStatus)) {
-                    throw new BusinessException(HttpStatus.FORBIDDEN, "حساب پزشکی شما توسط مدیر غیرفعال شده است");
+                    throw new BusinessException(HttpStatus.UNAUTHORIZED, "حساب پزشکی شما توسط مدیر غیرفعال شده است");
                 }
             }
         } else if (user.getRole() == RoleName.SECRETARY) {
