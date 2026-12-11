@@ -119,7 +119,15 @@ public class UserService {
             }
         }
 
+        // B1-3: ساخت نام کامل برای نمایش در پنل‌ها
+        String fullName = (user.getFirstName() != null ? user.getFirstName() : "") + " " + 
+                          (user.getLastName() != null ? user.getLastName() : "");
+        fullName = fullName.trim();
+        if (fullName.isEmpty()) {
+            fullName = user.getUsername() != null ? user.getUsername() : "کاربر";
+        }
+
         return new LoginResponse(token, user.getRole().name(), user.getId(), profileId, doctorId,
-                approvalStatus, rejectionReason);
+                approvalStatus, rejectionReason, fullName);
     }
 }
