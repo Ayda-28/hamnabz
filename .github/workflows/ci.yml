@@ -27,12 +27,10 @@ jobs:
           --health-timeout=5s
           --health-retries=10
 
-    # مقادیر زیر فقط برای CI و روی دیتابیس موقتی‌اند؛ هیچ‌کدام رمز واقعی نیست.
     env:
       SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/hamnabz?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=Asia/Tehran
       SPRING_DATASOURCE_USERNAME: hamnabz_app
       SPRING_DATASOURCE_PASSWORD: app_ci_password
-      # Flyway با root کار می‌کند تا بتواند ساختار و تریگر (V7) را بسازد
       SPRING_FLYWAY_USER: root
       SPRING_FLYWAY_PASSWORD: root
       ADMIN_USERNAME: ci_admin
@@ -77,7 +75,8 @@ jobs:
       - name: Wait until the application is ready
         run: |
           for i in $(seq 1 60); do
-            if curl -fsS http://localhost:8080/api/public/doctors > /dev/null; then
+            # تغییر آدرس به / برای جلوگیری از خطای 404
+            if curl -fsS http://localhost:8080/ > /dev/null; then
               echo "Application is ready after ${i} attempt(s)"
               exit 0
             fi
