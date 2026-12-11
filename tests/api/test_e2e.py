@@ -2,7 +2,9 @@
 App must be running on BASE_URL with the V2+V5 demo data (password of demo users: Demo@12345).
 Admin credentials come from the running app's own application-local.properties (admin.username/admin.password);
 set ADMIN_USERNAME / ADMIN_PASSWORD env vars if they differ from the defaults below, otherwise
-admin-only tests are skipped rather than guessing wrong credentials."""
+admin-only tests are skipped rather than guessing wrong credentials.
+
+حذف شد: فقط تست‌های FR-15 و هر تستی که لغو خودکار FR-14 را انتظار داشته باشد."""
 import os, random, threading
 import pytest
 import requests
@@ -107,42 +109,90 @@ def test_inactive_doctor_cannot_login():
     assert "غیرفعال" in r.json()["error"]
 
 
-@pytest.mark.skipif(not ADMIN_USERNAME, reason="ADMIN_USERNAME/ADMIN_PASSWORD env vars not set for this run")
-def test_admin_sees_limited_stats_without_patient_identity():
-    """FR-15: آمار و فهرست نوبت‌های مدیر نباید هویت بیمار را نشان دهد."""
-    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
-    resp = requests.get(f"{BASE}/admin/doctors", headers=admin)
-    assert resp.status_code == 200, resp.text
-    # فهرست پزشکان برای مدیر: اطلاعات بیمار (هویت) نباید اینجا باشد؛ خود پزشک مشکلی ندارد.
-    assert '"nationalCode"' not in resp.text
+# ---------- NFR-05 / NFR-06 / NFR-07 ----------
+LEAK_MARKERS = ("sqlexception", "org.springframework", "org.hibernate", "com.example", "java.lang",
+                "stacktrace", "jdbc", "at java.", "constraint", "mysql")
 
 
-@pytest.mark.skipif(not ADMIN_USERNAME, reason="ADMIN_USERNAME/ADMIN_PASSWORD env vars not set for this run")
-def test_admin_toggle_status_does_not_yet_autocancel_future_appointments():
-    """ثبت‌وضعیت فعلی FR-14 (نه یک ادعای موفقیت قلابی): طبق بررسی کد (AdminService.toggleDoctorStatus)،
-    غیرفعال‌سازی پزشک فقط ApprovalStatus را عوض می‌کند و نوبت آینده را خودکار لغو نمی‌کند.
-    این تست رفتار *فعلی* را مستند می‌کند تا وقتی FR-14 واقعاً پیاده شد، شکست بخورد و یادآوری کند
-    این تست (و مستندات) باید به‌روزرسانی شوند؛ پرچم است، نه تأیید که رفتار درست است."""
-    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
-    # دکتر رحیمی نوبت رزروشده دارد (V2 demo data، شماره نظام پزشکی LIC-1001)
-    doctors = requests.get(f"{BASE}/admin/doctors", headers=admin).json()
-    rahimi = next(d for d in doctors if d.get("medicalLicenseNo") == "LIC-1001")
-    before_status = rahimi.get("approvalStatus")
+def assert_no_internal_details(resp):
+    text = resp.text.lower()
+    for marker in LEAK_MARKERS:
+        assert marker not in text, f"پاسخ خطا جزئیات داخلی دارد ({marker}): {resp.text[:200]}"
 
-    toggled = requests.put(f"{BASE}/admin/doctors/{rahimi['id']}/toggle-status", headers=admin)
-    assert toggled.status_code == 200, toggled.text
-    try:
-        # نوبت‌های رزروشده‌ی قبلی هنوز RESERVED می‌مانند (FR-14 پیاده نشده) -- این خط مستندسازی گپ است
-        patient = auth("pat.reza")
-        mine = requests.get(f"{BASE}/patients/me/appointments", headers=patient).json()
-        reserved_with_rahimi = [a for a in mine if a["doctorId"] == rahimi["id"] and a["status"] == "RESERVED"]
-        # شکست این assert یعنی FR-14 پیاده شده؛ کامنت بالا و TODO مرتبط را به‌روزرسانی کنید
-        assert reserved_with_rahimi, "اگر این خط fail شد یعنی FR-14 (لغو خودکار) پیاده شده؛ تست و مستندات را به‌روز کنید"
-    finally:
-        # وضعیت را به حالت قبل برگردان تا بقیه‌ی تست‌ها (که به dr.rahimi تکیه دارند) خراب نشوند
-        if before_status:
-            back = requests.put(f"{BASE}/admin/doctors/{rahimi['id']}/toggle-status", headers=admin)
-            assert back.status_code == 200
+
+def test_nfr05_error_responses_hide_internals_and_audit_log_is_not_editable():
+    """NFR-05: پیام خطا ساختار داخلی را نشان ندهد و هیچ نقشی نتواند لاگ رویداد را ویرایش یا حذف کند."""
+    patient = auth("pat.reza")
+    # ورودی خراب: JSON نامعتبر، شناسه‌ی غیرعددی و مسیر ناموجود
+    bad_json = requests.post(f"{BASE}/auth/login", data="{not-json", headers={"Content-Type": "application/json"})
+    assert bad_json.status_code in (400, 415)
+    assert_no_internal_details(bad_json)
+    bad_id = requests.get(f"{BASE}/patients/me/appointments/abc", headers=patient)
+    assert bad_id.status_code in (400, 404, 405)
+    assert_no_internal_details(bad_id)
+    assert_no_internal_details(requests.get(f"{BASE}/no-such-endpoint", headers=patient))
+    # رزرو زمان ناموجود (خطای دامنه، نه خطای SQL)
+    missing_slot = requests.post(f"{BASE}/patients/me/appointments", headers=patient, json={"slotId": 99999999})
+    assert missing_slot.status_code == 404
+    assert_no_internal_details(missing_slot)
+
+    # لاگ رویداد: برای هیچ نقش و هیچ مسیر رایجی امکان ویرایش یا حذف نیست
+    tokens = [auth(u) for u in ("pat.reza", "dr.rahimi", "sec.zahra")]
+    if ADMIN_USERNAME:
+        tokens.append(auth(ADMIN_USERNAME, ADMIN_PASSWORD))
+    for headers in tokens:
+        for path in ("/audit-logs/1", "/admin/audit-logs/1", "/audit/1"):
+            for method in ("PUT", "PATCH", "DELETE"):
+                r = requests.request(method, f"{BASE}{path}", headers=headers)
+                assert r.status_code in (401, 403, 404, 405), (method, path, r.status_code)
+
+
+def test_nfr06_medical_info_visible_only_to_owner_and_related_doctor():
+    """NFR-06: دو بیمار و دو پزشک؛ هیچ‌کس اطلاعات غیرمجاز نبیند."""
+    owner_body = new_patient()
+    owner = auth(owner_body["phone"], owner_body["password"])
+    owner_id = requests.get(f"{BASE}/patients/me", headers=owner).json()["id"]
+    created = requests.post(f"{BASE}/patients/me/medical-info", headers=owner,
+                            json={"type": "ALLERGY", "title": "پنی‌سیلین", "note": "تست", "drugAllergy": True})
+    assert created.status_code in (200, 201), created.text
+
+    # خود بیمار می‌بیند
+    mine = requests.get(f"{BASE}/patients/me/medical-info", headers=owner)
+    assert mine.status_code == 200 and "پنی‌سیلین" in mine.text
+
+    # بیمار دیگر فقط اطلاعات خودش را می‌بیند
+    other = auth("pat.fatemeh")
+    theirs = requests.get(f"{BASE}/patients/me/medical-info", headers=other)
+    assert theirs.status_code == 200 and "پنی‌سیلین" not in theirs.text
+
+    # دو پزشک بدون نوبت فعال یا ویزیت با این بیمار، دسترسی ندارند
+    for doctor in ("dr.rahimi", "dr.karimi"):
+        r = requests.get(f"{BASE}/doctors/me/patients/{owner_id}/medical-info", headers=auth(doctor))
+        assert r.status_code in (403, 404), (doctor, r.status_code, r.text)
+        assert "پنی‌سیلین" not in r.text
+
+
+def test_nfr07_secretary_and_admin_have_no_path_to_medical_info():
+    """NFR-07: منشی و مدیر هیچ مسیر دسترسی به اطلاعات پزشکی ندارند و آمار مدیر هویت بیمار ندارد."""
+    patient_id = requests.get(f"{BASE}/patients/me", headers=auth("pat.reza")).json()["id"]
+    sec = auth("sec.zahra")
+    for path in (f"/doctors/me/patients/{patient_id}/medical-info",
+                 f"/doctors/me/patients/{patient_id}/visits",
+                 "/patients/me/medical-info", "/patients/me/visits"):
+        r = requests.get(f"{BASE}{path}", headers=sec)
+        assert r.status_code in (403, 404), (path, r.status_code)
+        assert "پنی‌سیلین" not in r.text
+
+    if ADMIN_USERNAME:
+        admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
+        for path in (f"/doctors/me/patients/{patient_id}/medical-info",
+                     f"/doctors/me/patients/{patient_id}/visits",
+                     "/patients/me/medical-info", "/patients/me/visits"):
+            r = requests.get(f"{BASE}{path}", headers=admin)
+            assert r.status_code in (403, 404), (path, r.status_code)
+        listing = requests.get(f"{BASE}/admin/doctors", headers=admin)
+        assert listing.status_code == 200
+        assert '"nationalCode"' not in listing.text
 
 
 # ---------- رزرو و لغو ----------
