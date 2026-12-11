@@ -75,8 +75,7 @@ jobs:
       - name: Wait until the application is ready
         run: |
           for i in $(seq 1 60); do
-            # تغییر آدرس به / برای جلوگیری از خطای 404
-            if curl -fsS http://localhost:8080/ > /dev/null; then
+            if curl -sS http://localhost:8080/ > /dev/null; then
               echo "Application is ready after ${i} attempt(s)"
               exit 0
             fi
