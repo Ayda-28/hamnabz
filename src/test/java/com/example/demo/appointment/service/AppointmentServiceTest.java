@@ -4,10 +4,6 @@
  */
 package com.example.demo.appointment.service;
 
-/**
- *
- * @author Parand
- */
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
