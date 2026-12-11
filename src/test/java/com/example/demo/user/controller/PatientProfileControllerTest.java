@@ -1,5 +1,6 @@
 package com.example.demo.user.controller;
 
+import com.example.demo.security.CurrentUserProvider;
 import com.example.demo.security.CurrentUserService;
 import com.example.demo.security.CustomUserDetailsService;
 import com.example.demo.security.JwtService;
@@ -27,6 +28,10 @@ class PatientProfileControllerTest {
     private PatientService patientService;
 
     @MockitoBean
+    private CurrentUserProvider currentUserProvider;
+
+    // Required only because the security configuration loads these beans.
+    @MockitoBean
     private CurrentUserService currentUserService;
 
     @MockitoBean
@@ -36,13 +41,13 @@ class PatientProfileControllerTest {
     private CustomUserDetailsService customUserDetailsService;
 
     @Test
-    @WithMockUser
+    @WithMockUser(roles = "PATIENT")
     void testGetMyProfile_ShouldReturnProfile() throws Exception {
-        when(currentUserService.getCurrentUserId()).thenReturn(1L);
+        when(currentUserProvider.currentUserId()).thenReturn(1L);
         when(patientService.getProfile(1L)).thenReturn(
                 new PatientProfileResponse(10L, "مبینا", "محمدی", "1234567890", "09123456789"));
 
-        mockMvc.perform(get("/api/patients/me"))
+        mockMvc.perform(get("/api/patient/profile"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("مبینا"))
                 .andExpect(jsonPath("$.lastName").value("محمدی"))
