@@ -1,0 +1,63 @@
+---
+config:
+  theme: dark
+  layout: elk
+---
+flowchart TD
+    users["Patients · Doctors · Secretaries · Administrators"]
+
+    subgraph frontend ["Web frontend — HTML, CSS, JavaScript"]
+        pages["Public pages and role-based dashboards"]
+        client["Shared API client and browser storage"]
+        pages --> client
+    end
+
+    subgraph backend ["Spring Boot application"]
+        security["Spring Security and JWT authentication"]
+
+        subgraph controllers ["REST controllers"]
+            appointmentAPI["Appointment controllers"]
+            scheduleAPI["Schedule controllers"]
+            userAPI["User, authentication and medical-record controllers"]
+        end
+
+        subgraph services ["Business services"]
+            appointments["Appointment booking, queries and cancellation"]
+            schedules["Time-slot management"]
+            accounts["Users, profiles and administration"]
+            records["Medical records, visits and access consent"]
+            shared["Audit logging and notifications"]
+        end
+
+        repositories["Repository interfaces"]
+        entities["Domain entities"]
+        errors["Global exception handler"]
+    end
+
+    database[("Relational database")]
+    migrations["SQL migrations — V1 through V7"]
+
+    users --> pages
+    client -->|HTTP API requests| security
+    security --> appointmentAPI
+    security --> scheduleAPI
+    security --> userAPI
+
+    appointmentAPI --> appointments
+    scheduleAPI --> schedules
+    userAPI --> accounts
+    userAPI --> records
+    userAPI --> shared
+
+    appointments --> repositories
+    schedules --> repositories
+    accounts --> repositories
+    records --> repositories
+    shared --> repositories
+    repositories -.->|Persist and query| entities
+    repositories --> database
+    migrations -.->|Schema and seed data| database
+
+    controllers -.->|Exceptions| errors
+    services -.->|Exceptions| errors
+    errors -.->|Error responses| client
