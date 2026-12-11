@@ -92,11 +92,14 @@ public class TimeSlotController {
 
     @Operation(summary = "زمان‌های آزاد پزشک (احراز هویت‌شده)", description = "زمان‌های آزاد پزشک را برای کاربران واردشده برمی‌گرداند.")
     @GetMapping("/doctor/{doctorId}/available")
-    public ResponseEntity<List<TimeSlot>> getAvailableSlots(@PathVariable Long doctorId) {
-        LocalDateTime now = LocalDateTime.now();
-        List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId).stream()
-                .filter(s -> s.getStartAt().isAfter(now))
+    public ResponseEntity<?> getAvailableSlots(@PathVariable Long doctorId) {
+        List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId);
+
+        List<com.example.demo.schedule.dto.AvailableSlotResponse> response = slots.stream()
+                .map(slot -> new com.example.demo.schedule.dto.AvailableSlotResponse(
+                        slot.getId(), slot.getStartAt(), slot.getEndAt()))
                 .toList();
-        return ResponseEntity.ok(slots);
+
+        return ResponseEntity.ok(response);
     }
 }
