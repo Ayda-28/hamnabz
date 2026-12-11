@@ -2,6 +2,12 @@
 
 # هم‌نبض | hamnabz
 
+<div dir="ltr">
+
+[![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
+
+</div>
+
 سامانه نوبت‌دهی آنلاین متخصصان قلب و عروق (پایلوت شهر اصفهان)  
 پروژه درس مهندسی نرم‌افزار
 
@@ -68,7 +74,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON hamnabz.* TO 'hamnabz_app'@'localhost';
 در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `application-local.properties`. آدرس دیتابیس در همان فایل آمده و معمولاً نیازی به تغییر ندارد. فقط رمزها و مقدارهای زیر را پر کنید:
 
 <div dir="ltr">
-  
+
 ```properties
 # کاربر برنامه (همان hamnabz_app که در گام ۲ ساختید)
 spring.datasource.username=hamnabz_app
@@ -153,7 +159,13 @@ http://localhost:8080/Front-end/index.html
 
 > **منشی‌ها:** حساب‌های منشی از داده‌های نمونه‌اند و هر کدام فقط به پزشک خودشان متصل‌اند. برای ورود، نقش «منشی» را انتخاب کنید و با نام کاربری بالا و رمز دمو وارد شوید.
 
-زمان نوبت‌های دمو از لحظهٔ اجرای اولین migration محاسبه می‌شود (از فردا به بعد). اگر چند روز گذشت و زمان‌ها قدیمی شد، دیتابیس را پاک و دوباره بسازید. چون برنامه دیگر خودش دیتابیس نمی‌سازد، این کار را باید با `root` انجام دهید. بعد برنامه را اجرا کنید تا Flyway همهٔ migrationها را از `V1` اجرا کند:
+زمان نوبت‌های دمو از لحظهٔ اجرای اولین migration محاسبه می‌شود (از فردا به بعد). اگر چند روز گذشت و زمان‌ها قدیمی شد، دیتابیس را پاک و دوباره بسازید.
+
+### حذف دیتابیس و اجرای مجدد
+
+چون برنامه دیگر خودش دیتابیس نمی‌سازد، این کار را باید با `root` انجام دهید:
+
+1. دیتابیس را پاک و دوباره بسازید:
 
 <div dir="ltr">
 
@@ -164,7 +176,51 @@ CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
 
 </div>
 
+2. برنامه را دوباره اجرا کنید تا Flyway همهٔ migrationها را از `V1` اجرا کند.
+
 دسترسی‌های `hamnabz_app` و `hamnabz_migrator` روی `hamnabz.*` با پاک‌شدن دیتابیس از بین نمی‌روند؛ پس لازم نیست `GRANT`ها را دوباره بزنید.
+
+## تست‌ها و گزارش پوشش کد
+
+<div dir="ltr">
+
+```bash
+./mvnw test      # تست‌های واحد (JUnit 5 / Mockito)؛ تست‌های SpringBootTest به MySQL و تنظیمات local نیاز دارند
+./mvnw verify    # تست‌ها + گزارش پوشش JaCoCo
+```
+
+</div>
+
+- گزارش پوشش کد بعد از `./mvnw verify` در `target/site/jacoco/index.html` ساخته می‌شود (NFR-35).
+- تست‌های خودکار API (Python): برنامه را اجرا کنید و سپس:
+
+<div dir="ltr">
+
+```bash
+pip install requests pytest
+# اختیاری: برای تست‌های مخصوص مدیر
+#   ADMIN_USERNAME و ADMIN_PASSWORD را برابر admin.username و admin.password بگذارید
+pytest tests/api -v
+```
+
+</div>
+
+## یکپارچه‌سازی مداوم (CI)
+
+فایل `.github/workflows/ci.yml` روی هر push و pull request به شاخه‌های `develop` و `main` اجرا می‌شود: سرویس `mysql:8` و JDK 17 را بالا می‌آورد، `./mvnw verify` را اجرا می‌کند، برنامه را می‌سازد و بالا می‌آورد، تا آماده‌شدن آن صبر می‌کند (حلقهٔ `curl` روی `/api/public/doctors`) و در آخر `pytest tests/api` را اجرا می‌کند. گزارش JaCoCo به‌صورت artifact ذخیره می‌شود.
+
+برنامه تنظیمات را از متغیرهای محیطی هم می‌خواند (Spring آن‌ها را خودکار به property متناظر وصل می‌کند):
+
+<div dir="ltr">
+
+| متغیر محیطی | property |
+| --- | --- |
+| `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` | `spring.datasource.*` |
+| `SPRING_FLYWAY_USER` / `SPRING_FLYWAY_PASSWORD` | `spring.flyway.user` / `.password` |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin.username` / `admin.password` |
+| `JWT_SECRET` (حداقل ۳۲ کاراکتر) | `jwt.secret` |
+
+</div>
 
 ## فرانت‌اند
 
