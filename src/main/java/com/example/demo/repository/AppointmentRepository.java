@@ -34,4 +34,15 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     long countRelatedAppointments(@Param("doctorId") Long doctorId,
                                   @Param("patientId") Long patientId,
                                   @Param("now") LocalDateTime now);
+
+    @Query("""
+            select count(a) from Appointment a
+            where a.slot.doctor.id = :doctorId
+              and a.status = com.example.demo.entity.enums.AppointmentStatus.RESERVED
+              and a.slot.startAt >= :from
+              and a.slot.startAt < :to
+            """)
+    long countBookedAppointmentsInRange(@Param("doctorId") Long doctorId,
+                                        @Param("from") LocalDateTime from,
+                                        @Param("to") LocalDateTime to);
 }

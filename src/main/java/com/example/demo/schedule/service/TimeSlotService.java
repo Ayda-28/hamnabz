@@ -6,20 +6,25 @@ import com.example.demo.entity.DoctorLeave;
 import com.example.demo.entity.TimeSlot;
 import com.example.demo.entity.User;
 import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.repository.AppointmentRepository;
 import com.example.demo.repository.DoctorLeaveRepository;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
 import com.example.demo.user.service.AuditLogService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class TimeSlotService {
@@ -29,27 +34,30 @@ public class TimeSlotService {
     private final DoctorLeaveRepository doctorLeaveRepository;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final AppointmentRepository appointmentRepository;
 
     public TimeSlotService(TimeSlotRepository timeSlotRepository,
                            DoctorRepository doctorRepository,
                            DoctorLeaveRepository doctorLeaveRepository,
                            UserRepository userRepository,
-                           AuditLogService auditLogService) {
+                           AuditLogService auditLogService,
+                           AppointmentRepository appointmentRepository) {
         this.timeSlotRepository = timeSlotRepository;
         this.doctorRepository = doctorRepository;
         this.doctorLeaveRepository = doctorLeaveRepository;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
+        this.appointmentRepository = appointmentRepository;
     }
 
     @Transactional
     public List<TimeSlot> generateSlots(Long doctorId, Long actorUserId, TimeSlotGenerateRequest request) {
         if (request.durationMinutes <= 0) {
-            throw new BusinessException("مدت زمان هر نوبت باید بزرگتر از صفر باشد");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "مدت زمان هر نوبت باید بزرگتر از صفر باشد");
         }
 
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new BusinessException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
         List<TimeSlot> createdSlots = new ArrayList<>();
 
@@ -58,7 +66,16 @@ public class TimeSlotService {
                     doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());
 
             if (leaves > 0) {
-                continue; // اگر مرخصی بود، از این تاریخ رد شو
+                continue;
+            }
+
+            // بررسی ظرفیت روزانه
+            if (request.maxDailyCapacity != null && request.maxDailyCapacity > 0) {
+                long currentCount = timeSlotRepository.countByDoctorIdAndStartAtBetween(
+                        doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());
+                if (currentCount >= request.maxDailyCapacity) {
+                    continue;
+                }
             }
 
             LocalTime current = request.startTime;
@@ -78,7 +95,6 @@ public class TimeSlotService {
             }
         }
 
-        // FR-47: تغییر برنامه‌ی حضور (فقط وقتی زمان تازه‌ای ساخته شد)
         if (!createdSlots.isEmpty()) {
             auditLogService.log(actorUserId, null, AuditLogService.GENERATE_SLOTS, "doctor", doctorId,
                     "slots=" + createdSlots.size());
@@ -88,17 +104,21 @@ public class TimeSlotService {
 
     @Transactional
     public void addLeave(Long doctorId, Long actorUserId, LocalDate startDate, LocalDate endDate) {
+        if (startDate.isBefore(LocalDate.now())) {
+            throw new RuntimeException("تاریخ شروع مرخصی نمی‌تواند در گذشته باشد");
+        }
         if (endDate.isBefore(startDate)) {
-            throw new BusinessException("تاریخ پایان مرخصی نمی‌تواند قبل از تاریخ شروع باشد");
+            throw new BusinessException(HttpStatus.BAD_REQUEST,
+                    "تاریخ پایان مرخصی نمی‌تواند قبل از تاریخ شروع باشد");
         }
 
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new BusinessException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
         User actor = userRepository.findById(actorUserId)
-                .orElseThrow(() -> new BusinessException("کاربر یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "کاربر یافت نشد"));
 
         LocalDateTime from = startDate.atStartOfDay();
-        LocalDateTime to = endDate.plusDays(1).atStartOfDay(); // پایان بازه (غیرشامل)
+        LocalDateTime to = endDate.plusDays(1).atStartOfDay();
 
         DoctorLeave leave = new DoctorLeave();
         leave.setDoctor(doctor);
@@ -107,11 +127,9 @@ public class TimeSlotService {
         leave.setCreatedBy(actor);
         doctorLeaveRepository.save(leave);
 
-        // FR-47: ثبت مرخصی = تغییر برنامه‌ی حضور
         auditLogService.log(actorUserId, null, AuditLogService.ADD_LEAVE, "doctor_leave", leave.getId(),
                 "from=" + startDate + ",to=" + endDate);
 
-        // فقط زمان‌های آزاد مسدود می‌شوند؛ نوبت‌های رزروشده حذف نمی‌شوند
         List<TimeSlot> slots = timeSlotRepository.findByDoctorIdAndStartAtBetweenOrderByStartAt(doctorId, from, to);
         for (TimeSlot slot : slots) {
             if (slot.getStatus() == SlotStatus.AVAILABLE && slot.getStartAt().isBefore(to)) {
@@ -121,7 +139,59 @@ public class TimeSlotService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public List<LeaveResponse> getLeavesForDoctor(Long doctorId) {
+        return doctorLeaveRepository.findByDoctorIdOrderByStartAtDesc(doctorId).stream()
+                .map(leave -> new LeaveResponse(
+                        leave.getId(),
+                        leave.getStartAt().toLocalDate(),
+                        leave.getEndAt().toLocalDate(),
+                        leave.getCreatedBy().getFirstName() + " " + leave.getCreatedBy().getLastName()
+                ))
+                .collect(Collectors.toList());
+    }
+
+    public long countBookedAppointmentsInRange(Long doctorId, LocalDate startDate, LocalDate endDate) {
+        LocalDateTime from = startDate.atStartOfDay();
+        LocalDateTime to = endDate.plusDays(1).atStartOfDay();
+        return appointmentRepository.countBookedAppointmentsInRange(doctorId, from, to);
+    }
+
     public List<TimeSlot> getAvailableSlotsForDoctor(Long doctorId) {
         return timeSlotRepository.findByDoctorIdAndStatus(doctorId, SlotStatus.AVAILABLE);
+    }
+
+    @Transactional
+    public void deleteSlot(Long slotId, Long doctorId, Long actorUserId) {
+        TimeSlot slot = timeSlotRepository.findById(slotId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "زمان مورد نظر یافت نشد"));
+
+        if (!slot.getDoctor().getId().equals(doctorId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "شما مجاز به حذف این زمان نیستید");
+        }
+
+        if (slot.getStatus() != SlotStatus.AVAILABLE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "فقط زمان‌های آزاد قابل حذف هستند");
+        }
+
+        timeSlotRepository.delete(slot);
+        auditLogService.log(actorUserId, null, AuditLogService.DELETE_SLOT, "time_slot", slotId, null);
+    }
+
+    @Transactional
+    public void deleteSlotsByDate(Long doctorId, Long actorUserId, LocalDate date) {
+        LocalDateTime from = date.atStartOfDay();
+        LocalDateTime to = date.plusDays(1).atStartOfDay();
+
+        List<TimeSlot> slots = timeSlotRepository.findByDoctorIdAndStatusAndStartAtBetweenOrderByStartAt(
+                doctorId, SlotStatus.AVAILABLE, from, to);
+
+        if (slots.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "هیچ زمان آزادی در این تاریخ یافت نشد");
+        }
+
+        timeSlotRepository.deleteAll(slots);
+        auditLogService.log(actorUserId, null, AuditLogService.DELETE_SLOT, "doctor", doctorId,
+                "date=" + date + ",count=" + slots.size());
     }
 }
