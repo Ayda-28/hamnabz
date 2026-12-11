@@ -136,14 +136,6 @@ public class GlobalExceptionHandler {
                 .body(Map.of("error", "آدرس درخواستی یافت نشد"));
     }
 
-    /**
-     * درخواست با بدنه‌ی نامعتبر (JSON خراب) → 400
-     */
-    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
-    public ResponseEntity<?> handleBadRequest(org.springframework.http.converter.HttpMessageNotReadableException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", "بدنه درخواست نامعتبر است"));
-    }
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleGenericException(Exception e) {
         log.error("Unexpected error", e);
