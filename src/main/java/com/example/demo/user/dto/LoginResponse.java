@@ -16,9 +16,10 @@ public class LoginResponse {
     private Long doctorId;
     private String approvalStatus;   // برای پزشکان (PENDING/APPROVED/REJECTED/INACTIVE)
     private String rejectionReason;  // اگر رد شده باشد
+    private String fullName;         // نام و نام خانوادگی (B1-3)
 
     public LoginResponse(String token, String role, Long userId, Long profileId, Long doctorId,
-                         String approvalStatus, String rejectionReason) {
+                         String approvalStatus, String rejectionReason, String fullName) {
         this.token = token;
         this.role = role;
         this.userId = userId;
@@ -26,6 +27,7 @@ public class LoginResponse {
         this.doctorId = doctorId;
         this.approvalStatus = approvalStatus;
         this.rejectionReason = rejectionReason;
+        this.fullName = fullName;
     }
 
     public String getToken() { return token; }
@@ -35,4 +37,5 @@ public class LoginResponse {
     public Long getDoctorId() { return doctorId; }
     public String getApprovalStatus() { return approvalStatus; }
     public String getRejectionReason() { return rejectionReason; }
+    public String getFullName() { return fullName; }
 }
