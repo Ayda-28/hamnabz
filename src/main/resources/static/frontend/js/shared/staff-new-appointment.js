@@ -1,23 +1,40 @@
 function renderPage(){renderSlots(S.did)}
-function newAppt(){
+
+async function loadStaffSlots(){
+  const rows=await api('/slots/doctor/'+S.did+'/available');
+  const by={};S.slotIds={};
+  rows.forEach(s=>{
+    const day=faDate(s.startAt),tm=hhmm(s.startAt);
+    (by[day]=by[day]||[]).push(tm);
+    S.slotIds[S.did+'|'+day+'|'+tm]=s.id;
+  });
+  D.avail=D.avail.filter(x=>Number(x.doc)!==Number(S.did))
+    .concat(Object.keys(by).map(day=>({doc:S.did,day,slots:by[day].sort()})));
+}
+
+async function newAppt(){
   const day=(dates(S.did)[S.day]||{}).day;if(!day||!S.slot)return;
-  if(!chk(['pn1','pn2','pn3'])){say('نام، کد ملی و شماره تماس بیمار الزامی است.','e');return R()}
-  const nm=$('#pn1').value.trim().replace(/\s+/g,' '),nc=en($('#pn2').value.trim()),ph=en($('#pn3').value.trim());
+  if(!chk(['pn2','pn3'])){say('کد ملی و شماره تماس بیمار الزامی است.','e');return R()}
+  const nc=en($('#pn2').value.trim()),ph=en($('#pn3').value.trim());
   const bad=vMsg.nc(nc)||vMsg.ph(ph);if(bad){say(bad,'e');return R()}
-  if(!free(S.did,day,S.slot)){say('این زمان قبلاً رزرو شده یا پزشک در این روز مرخصی است.','e');return R()}
-  let p=D.pts.find(x=>en(x.nc)==nc),created=false;
-  if(p&&p.on===0){say('حساب این بیمار غیرفعال (حذف) شده است و نمی‌توان برایش نوبت ثبت کرد.','e');return R()}
-  {const dup=p&&clash(p.id,day,S.slot);if(dup){say(dup,'e');return R()}}
-  if(!p){
-    const dup=uq.ph(ph);if(dup){say(dup+' اگر بیمار قبلاً ثبت‌نام کرده، کد ملی او را درست وارد کنید.','e');return R()}
-    p={id:Date.now(),n:nm,nc,ph,pw:'',on:1,guest:1,med:{dis:[],drg:[],alg:[]},vis:[],rev:[]};
-    D.pts.push(p);created=true;
+  const slotId=(S.slotIds||{})[S.did+'|'+day+'|'+S.slot];
+  if(!slotId){say('زمان انتخاب‌شده معتبر نیست.','e');return R()}
+  try{
+    await api(S.role==='s'?'/secretaries/me/appointments':'/doctors/me/appointments',
+      {method:'POST',body:{slotId,nationalCode:nc,phone:ph}});
+  }catch(e){
+    say(e.message,'e');S.slot=null;
+    try{await loadStaffSlots()}catch(x){}
+    return R();
   }
-  D.appts.unshift({id:Date.now()+1,doc:S.did,pid:p.id,pt:p.n,ph:p.ph,nc:p.nc,day,tm:S.slot,st:'r',acc:1,by:S.role});
-  D.notes.unshift(['نوبت شما توسط مرکز ثبت شد.',day,p.id]);
   S.slot=null;
-  say(created?'نوبت ثبت شد و چون بیمار در سامانه نبود، برایش پرونده مهمان ساخته شد.':'نوبت برای بیمار ثبت شد.');
+  say('نوبت برای بیمار ثبت شد.');
   redirect(STAFF[S.role].list);
 }
 $('#slot-submit').addEventListener('click',newAppt);
-R();
+
+(async function init(){
+  D.appts=[];S.day=0;S.slot=null;
+  try{await loadStaffSlots()}catch(e){say(e.message,'e')}
+  R();
+})();
