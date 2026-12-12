@@ -204,8 +204,8 @@ curl.exe -s http://localhost:8080/v3/api-docs -o docs/openapi.json
 <div dir="ltr">
 
 ```bash
-./mvnw test      # تست‌های واحد (JUnit 5 / Mockito)؛ تست‌های SpringBootTest به MySQL و تنظیمات local نیاز دارند
-./mvnw verify    # تست‌ها + گزارش پوشش JaCoCo
+.\mvnw.cmd test      # تست‌های واحد (JUnit 5 / Mockito)؛ تست‌های SpringBootTest به MySQL و تنظیمات local نیاز دارند
+.\mvnw.cmd verify    # تست‌ها + گزارش پوشش JaCoCo
 ```
 
 </div>
@@ -215,8 +215,8 @@ curl.exe -s http://localhost:8080/v3/api-docs -o docs/openapi.json
 
 <div dir="ltr">
 
-```bash
-pip install requests pytest
+```bashpip 
+install -r tests/api/requirements.txt
 # اختیاری: برای تست‌های مخصوص مدیر
 #   ADMIN_USERNAME و ADMIN_PASSWORD را برابر admin.username و admin.password بگذارید
 pytest tests/api -v
