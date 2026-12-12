@@ -89,7 +89,7 @@ jobs:
       - name: Run API tests (pytest)
         run: |
           python -m pip install --upgrade pip
-          pip install requests pytest
+          pip install -r tests/api/requirements.txt
           pytest tests/api -v
 
       - name: Show application log on failure
