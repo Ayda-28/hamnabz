@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.appointment.service;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,6 +14,7 @@ import com.example.demo.entity.Patient;
 import com.example.demo.entity.TimeSlot;
 import com.example.demo.entity.User;
 import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.entity.enums.SlotStatus;
 import com.example.demo.repository.AppointmentRepository;
 import com.example.demo.repository.PatientRepository;
@@ -29,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 
 class AppointmentServiceTest {
@@ -68,6 +66,7 @@ class AppointmentServiceTest {
         patientUser.setActive(true);
         secretaryUser = TestData.user(SECRETARY_USER_ID, "مریم", "کاظمی", null);
         doctor = TestData.doctor(DOCTOR_ID, doctorUser, "قلب و عروق");
+        doctor.setApprovalStatus(ApprovalStatus.APPROVED);
         patient = TestData.patient(PATIENT_ID, patientUser);
         patient.setNationalCode(NATIONAL_CODE);
 
@@ -91,6 +90,8 @@ class AppointmentServiceTest {
     private StaffBookRequest request(String nationalCode, String phone) {
         return new StaffBookRequest(SLOT_ID, nationalCode, phone);
     }
+
+    // ---------------- رزرو توسط منشی/پزشک
 
     @Test
     void secretaryBooksForRegisteredPatient() {
@@ -179,6 +180,17 @@ class AppointmentServiceTest {
     }
 
     @Test
+    void softDeletedPatientIsRejected() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        patientUser.setActive(true);
+        patientUser.setDeletedAt(LocalDateTime.now().minusDays(1));
+        var ex = assertThrows(BusinessException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
     void cancelledAppointmentDoesNotBlockNewBookingNearIt() {
         LocalDateTime start = futureSlotTime();
         TimeSlot s = slot(start, SlotStatus.AVAILABLE);
@@ -191,6 +203,28 @@ class AppointmentServiceTest {
     }
 
     @Test
+    void staffBookingWithUnknownStaffUserIsUnauthorized() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        var ex = assertThrows(BusinessException.class,
+                () -> service.bookByStaff(999L, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void staffBookingConcurrentConflictIsMappedTo409() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        when(appointmentRepository.save(any(Appointment.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate active_slot_id"));
+        var ex = assertThrows(BusinessException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        verifyNoInteractions(notificationService);
+    }
+
+    // ---------------- رزرو توسط بیمار
+
+    @Test
     void patientSelfBookingStillWorks() {
         TimeSlot s = slot(futureSlotTime(), SlotStatus.AVAILABLE);
         String message = service.bookAppointment(200L, SLOT_ID);
@@ -198,5 +232,83 @@ class AppointmentServiceTest {
         assertEquals(SlotStatus.BOOKED, s.getStatus());
         verify(notificationService).createNotification(eq(200L), anyString());
         verify(notificationService).createNotification(eq(70L), anyString());
+    }
+
+    @Test
+    void selfBookingWithUnknownSlotIsNotFound() {
+        when(timeSlotRepository.findByIdForUpdate(99L)).thenReturn(Optional.empty());
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, 99L));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void selfBookingWithUnknownPatientIsNotFound() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        when(patientRepository.findByUserId(300L)).thenReturn(Optional.empty());
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(300L, SLOT_ID));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());
+    }
+
+    @Test
+    void selfBookingWithUnknownUserIsUnauthorized() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        when(patientRepository.findByUserId(300L)).thenReturn(Optional.of(patient));
+        when(userRepository.findById(300L)).thenReturn(Optional.empty());
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(300L, SLOT_ID));
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatus());
+    }
+
+    @Test
+    void selfBookingConcurrentConflictIsMappedTo409() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        when(appointmentRepository.save(any(Appointment.class)))
+                .thenThrow(new DataIntegrityViolationException("duplicate active_slot_id"));
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void selfBookingWithinOneHourOfAnotherAppointmentIsRejected() {
+        LocalDateTime start = futureSlotTime();
+        slot(start, SlotStatus.AVAILABLE);
+        TimeSlot earlier = TestData.slot(11L, doctor, start.plusMinutes(20), SlotStatus.BOOKED);
+        when(appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(PATIENT_ID)).thenReturn(
+                List.of(TestData.appointment(60L, earlier, patient, AppointmentStatus.RESERVED)));
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+    }
+
+    // ---------------- NFR-22: پزشک تأییدنشده
+
+    @Test
+    void pendingDoctorCannotBeBookedByPatient() {
+        doctor.setApprovalStatus(ApprovalStatus.PENDING);
+        TimeSlot s = slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals("پزشک فعال نیست", ex.getMessage());
+        assertEquals(SlotStatus.AVAILABLE, s.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void inactiveDoctorCannotBeBookedByStaff() {
+        doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        var ex = assertThrows(BusinessException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals("پزشک فعال نیست", ex.getMessage());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void rejectedDoctorCannotBeBooked() {
+        doctor.setApprovalStatus(ApprovalStatus.REJECTED);
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
     }
 }
