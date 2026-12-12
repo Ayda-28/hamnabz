@@ -13,6 +13,10 @@ public class NationalCodeValidator implements ConstraintValidator<NationalCode, 
         if (!value.matches("\\d{10}")) {
             return false;
         }
+        // کدهایی که همه ارقامشان یکسان است (مثل 0000000000) معتبر نیستند
+        if (value.chars().distinct().count() == 1) {
+            return false;
+        }
         // الگوریتم چک‌دیجیت کد ملی
         int[] check = {10, 9, 8, 7, 6, 5, 4, 3, 2};
         int sum = 0;
