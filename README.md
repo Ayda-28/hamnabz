@@ -129,7 +129,7 @@ openssl rand -base64 48
 | ویندوز | <div dir="ltr"> `.\mvnw.cmd spring-boot:run` </div> |
 | لینوکس و مک | <div dir="ltr"> `./mvnw spring-boot:run` </div> |
 
-در لاگ باید خبر اجرای موفق همهٔ migrationها (`V1` تا `V7` در پوشهٔ `db/migration`) و در آخر `Started DemoApplication` را ببینید.
+در لاگ باید خبر اجرای موفق همهٔ migrationهای پوشهٔ `db/migration` و در آخر `Started DemoApplication` را ببینید.
 
 **۵. باز کردن سایت**
 
@@ -159,7 +159,7 @@ http://localhost:8080/frontend/index.html
 
 > **منشی‌ها:** حساب‌های منشی از داده‌های نمونه‌اند و هر کدام فقط به پزشک خودشان متصل‌اند. برای ورود، نقش «منشی» را انتخاب کنید و با نام کاربری بالا و رمز دمو وارد شوید.
 
-زمان نوبت‌های دمو از لحظهٔ اجرای اولین migration محاسبه می‌شود (از فردا به بعد). اگر چند روز گذشت و زمان‌ها قدیمی شد، دیتابیس را پاک و دوباره بسازید.
+نوبت‌های دمو با migration `V9` دو سال به آینده منتقل می‌شوند تا همیشه قابل رزرو باشند. اگر به هر دلیل زمان‌ها قدیمی شد، دیتابیس را پاک و دوباره بسازید.
 
 ### حذف دیتابیس و اجرای مجدد
 
@@ -179,6 +179,25 @@ CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
 2. برنامه را دوباره اجرا کنید تا Flyway همهٔ migrationها را از `V1` اجرا کند.
 
 دسترسی‌های `hamnabz_app` و `hamnabz_migrator` روی `hamnabz.*` با پاک‌شدن دیتابیس از بین نمی‌روند؛ پس لازم نیست `GRANT`ها را دوباره بزنید.
+
+## مستندات API (Swagger)
+
+با اجرای برنامه:
+
+- رابط کاربری: `http://localhost:8080/swagger-ui/index.html`
+- فایل OpenAPI (JSON): `http://localhost:8080/v3/api-docs`
+
+برای ذخیرهٔ JSON در `docs/openapi.json` (در PowerShell از `curl.exe` استفاده کنید، چون `curl` نام مستعار Invoke-WebRequest است):
+
+<div dir="ltr">
+
+```powershell
+curl.exe -s http://localhost:8080/v3/api-docs -o docs/openapi.json
+```
+
+</div>
+
+برای تست endpointهای محافظت‌شده، ابتدا با `/api/auth/login` توکن بگیرید، سپس روی Authorize بزنید و توکن را **بدون** کلمهٔ `Bearer` وارد کنید.
 
 ## تست‌ها و گزارش پوشش کد
 
@@ -207,7 +226,7 @@ pytest tests/api -v
 
 ## یکپارچه‌سازی مداوم (CI)
 
-فایل `.github/workflows/ci.yml` روی هر push و pull request به شاخه‌های `develop` و `main` اجرا می‌شود: سرویس `mysql:8` و JDK 17 را بالا می‌آورد، `./mvnw verify` را اجرا می‌کند، برنامه را می‌سازد و بالا می‌آورد، تا آماده‌شدن آن صبر می‌کند (حلقهٔ `curl` روی `/api/public/doctors`) و در آخر `pytest tests/api` را اجرا می‌کند. گزارش JaCoCo به‌صورت artifact ذخیره می‌شود.
+فایل `.github/workflows/ci.yml` روی هر push و pull request به شاخه‌های `develop` و `main` اجرا می‌شود: سرویس `mysql:8` و JDK 17 را بالا می‌آورد، `./mvnw verify` را اجرا می‌کند، برنامه را می‌سازد و بالا می‌آورد، تا آماده‌شدن آن صبر می‌کند (حلقهٔ `curl` روی `/`) و در آخر `pytest tests/api` را اجرا می‌کند. گزارش JaCoCo به‌صورت artifact ذخیره می‌شود.
 
 برنامه تنظیمات را از متغیرهای محیطی هم می‌خواند (Spring آن‌ها را خودکار به property متناظر وصل می‌کند):
 
