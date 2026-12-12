@@ -3,7 +3,8 @@ target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
-
+__pycache__/
+*.pyc
 src/main/resources/application-local.properties
 
 ### STS ###
