@@ -276,7 +276,7 @@ class UserServiceTest {
 
         var ex = assertThrows(BusinessException.class, () -> service.login(loginRequest("ali", "secret")));
 
-        assertEquals(HttpStatus.FORBIDDEN, ex.getStatus());
+        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatus());
         assertEquals("حساب پزشکی شما توسط مدیر غیرفعال شده است", ex.getMessage());
     }
 
