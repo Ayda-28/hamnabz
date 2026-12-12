@@ -74,17 +74,22 @@ jobs:
 
       - name: Wait until the application is ready
         run: |
+          URL=http://localhost:8080/api/public/doctors
           for i in $(seq 1 60); do
-            if curl -sS http://localhost:8080/ > /dev/null; then
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" "$URL" || true)
+            if [ "$CODE" = "200" ]; then
               echo "Application is ready after ${i} attempt(s)"
               exit 0
             fi
             if ! kill -0 "$(cat app.pid)" 2>/dev/null; then
-              echo "Application process exited early"; tail -n 100 app.log; exit 1
+              echo "Application process exited early"; tail -n 150 app.log; exit 1
+            fi
+            if [ $((i % 10)) -eq 0 ]; then
+              echo "--- attempt ${i}: HTTP ${CODE:-none}"; tail -n 3 app.log
             fi
             sleep 3
           done
-          echo "Application did not become ready in time"; tail -n 100 app.log; exit 1
+          echo "Application did not become ready in time"; tail -n 150 app.log; exit 1
 
       - name: Run API tests (pytest)
         run: |
