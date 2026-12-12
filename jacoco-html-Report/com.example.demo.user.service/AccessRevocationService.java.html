@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AccessRevocationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.service</a> &gt; <span class="el_source">AccessRevocationService.java</span></div><h1>AccessRevocationService.java</h1><pre class="source lang-java linenums">package com.example.demo.user.service;
+
+import com.example.demo.entity.AccessRevocation;
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.Patient;
+import com.example.demo.repository.AccessRevocationRepository;
+import com.example.demo.repository.DoctorRepository;
+import com.example.demo.repository.PatientRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
+
+/** لغو و بازگردانی دسترسی یک پزشک به پرونده‌ی بیمار. */
+@Service
+public class AccessRevocationService {
+
+    private final AccessRevocationRepository accessRevocationRepository;
+    private final PatientRepository patientRepository;
+    private final DoctorRepository doctorRepository;
+
+    public AccessRevocationService(AccessRevocationRepository accessRevocationRepository,
+                                   PatientRepository patientRepository,
+<span class="fc" id="L26">                                   DoctorRepository doctorRepository) {</span>
+<span class="fc" id="L27">        this.accessRevocationRepository = accessRevocationRepository;</span>
+<span class="fc" id="L28">        this.patientRepository = patientRepository;</span>
+<span class="fc" id="L29">        this.doctorRepository = doctorRepository;</span>
+<span class="fc" id="L30">    }</span>
+
+    /** بیمار دسترسی یک پزشک به پرونده‌اش را لغو می‌کند. */
+    @Transactional
+    public void revoke(Long patientId, Long doctorId) {
+<span class="fc" id="L35">        Patient patient = patientRepository.findById(patientId)</span>
+<span class="pc" id="L36">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;بیمار یافت نشد&quot;));</span>
+<span class="fc" id="L37">        Doctor doctor = doctorRepository.findById(doctorId)</span>
+<span class="fc" id="L38">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;پزشک یافت نشد&quot;));</span>
+
+<span class="fc" id="L40">        AccessRevocation revocation = accessRevocationRepository.findByPatientIdAndDoctorId(patientId, doctorId)</span>
+<span class="fc" id="L41">                .orElseGet(() -&gt; {</span>
+<span class="fc" id="L42">                    AccessRevocation r = new AccessRevocation();</span>
+<span class="fc" id="L43">                    r.setPatient(patient);</span>
+<span class="fc" id="L44">                    r.setDoctor(doctor);</span>
+<span class="fc" id="L45">                    return r;</span>
+                });
+<span class="fc bfc" id="L47" title="All 4 branches covered.">        if (revocation.getId() != null &amp;&amp; revocation.getRestoredAt() == null) {</span>
+<span class="fc" id="L48">            return; // از قبل لغو شده است</span>
+        }
+<span class="fc" id="L50">        revocation.setRevokedAt(LocalDateTime.now());</span>
+<span class="fc" id="L51">        revocation.setRestoredAt(null);</span>
+<span class="fc" id="L52">        accessRevocationRepository.save(revocation);</span>
+<span class="fc" id="L53">    }</span>
+
+    /** بیمار دسترسی لغوشده را دوباره برمی‌گرداند. */
+    @Transactional
+    public void restore(Long patientId, Long doctorId) {
+<span class="fc" id="L58">        AccessRevocation revocation = accessRevocationRepository.findByPatientIdAndDoctorId(patientId, doctorId)</span>
+<span class="fc" id="L59">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;لغو دسترسی ثبت نشده است&quot;));</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (revocation.getRestoredAt() == null) {</span>
+<span class="fc" id="L61">            revocation.setRestoredAt(LocalDateTime.now());</span>
+<span class="fc" id="L62">            accessRevocationRepository.save(revocation);</span>
+        }
+<span class="fc" id="L64">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

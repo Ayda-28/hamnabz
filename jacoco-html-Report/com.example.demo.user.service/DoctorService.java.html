@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoctorService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.service</a> &gt; <span class="el_source">DoctorService.java</span></div><h1>DoctorService.java</h1><pre class="source lang-java linenums">package com.example.demo.user.service;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import com.example.demo.common.BusinessException;
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.User;
+import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.entity.enums.RoleName;
+import com.example.demo.repository.DoctorRepository;
+import com.example.demo.repository.UserRepository;
+import com.example.demo.user.dto.DoctorRegisterRequest;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class DoctorService {
+
+    private final UserRepository userRepository;
+    private final DoctorRepository doctorRepository;
+    private final PasswordEncoder passwordEncoder;
+
+<span class="fc" id="L27">    public DoctorService(UserRepository userRepository, DoctorRepository doctorRepository, PasswordEncoder passwordEncoder) {</span>
+<span class="fc" id="L28">        this.userRepository = userRepository;</span>
+<span class="fc" id="L29">        this.doctorRepository = doctorRepository;</span>
+<span class="fc" id="L30">        this.passwordEncoder = passwordEncoder;</span>
+<span class="fc" id="L31">    }</span>
+
+    @Transactional
+    public Doctor updateProfile(Long userId, com.example.demo.user.dto.DoctorProfileUpdateRequest request) {
+<span class="nc" id="L35">        Doctor doctor = doctorRepository.findByUserId(userId)</span>
+<span class="nc" id="L36">                .orElseThrow(() -&gt; new BusinessException(HttpStatus.NOT_FOUND, &quot;پزشک یافت نشد&quot;));</span>
+
+<span class="nc" id="L38">        doctor.getUser().setFirstName(request.getFirstName());</span>
+<span class="nc" id="L39">        doctor.getUser().setLastName(request.getLastName());</span>
+<span class="nc" id="L40">        doctor.setSpecialty(request.getSpecialty());</span>
+<span class="nc" id="L41">        doctor.setClinicName(request.getClinicName());</span>
+<span class="nc" id="L42">        doctor.setClinicAddress(request.getClinicAddress());</span>
+<span class="nc" id="L43">        doctor.setExperienceYears(request.getExperienceYears());</span>
+<span class="nc" id="L44">        doctor.setEducation(request.getEducation());</span>
+
+<span class="nc" id="L46">        userRepository.save(doctor.getUser());</span>
+<span class="nc" id="L47">        return doctorRepository.save(doctor);</span>
+    }
+
+    @Transactional
+    public String registerDoctor(DoctorRegisterRequest request) {
+<span class="nc bnc" id="L52" title="All 6 branches missed.">        if (blank(request.username) || blank(request.password) || blank(request.firstName)</span>
+<span class="nc bnc" id="L53" title="All 4 branches missed.">                || blank(request.lastName) || blank(request.phone)</span>
+<span class="nc bnc" id="L54" title="All 4 branches missed.">                || blank(request.medicalLicenseNo) || blank(request.specialty)</span>
+<span class="nc bnc" id="L55" title="All 4 branches missed.">                || blank(request.clinicName) || blank(request.clinicAddress)</span>
+<span class="nc bnc" id="L56" title="All 4 branches missed.">                || blank(request.education) || request.experienceYears == null) {</span>
+<span class="nc" id="L57">            throw new BusinessException(HttpStatus.BAD_REQUEST, &quot;فیلدهای الزامی را کامل کنید&quot;);</span>
+        }
+<span class="nc bnc" id="L59" title="All 4 branches missed.">        if (request.experienceYears &lt; 0 || request.experienceYears &gt; 80) {</span>
+<span class="nc" id="L60">            throw new BusinessException(HttpStatus.BAD_REQUEST, &quot;سال‌های تجربه معتبر نیست&quot;);</span>
+        }
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        if (request.password.length() &lt; 8) {</span>
+<span class="nc" id="L63">            throw new BusinessException(HttpStatus.BAD_REQUEST, &quot;رمز عبور باید حداقل ۸ کاراکتر باشد&quot;);</span>
+        }
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (!request.phone.matches(&quot;^09\\d{9}$&quot;)) {</span>
+<span class="nc" id="L66">            throw new BusinessException(HttpStatus.BAD_REQUEST, &quot;فرمت شماره موبایل صحیح نیست&quot;);</span>
+        }
+<span class="nc bnc" id="L68" title="All 2 branches missed.">        if (userRepository.existsByPhone(request.phone)) {</span>
+<span class="nc" id="L69">            throw new BusinessException(HttpStatus.CONFLICT, &quot;شماره موبایل تکراری است&quot;);</span>
+        }
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (userRepository.existsByUsername(request.username)) {</span>
+<span class="nc" id="L72">            throw new BusinessException(HttpStatus.CONFLICT, &quot;نام کاربری تکراری است&quot;);</span>
+        }
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (doctorRepository.existsByMedicalLicenseNo(request.medicalLicenseNo)) {</span>
+<span class="nc" id="L75">            throw new BusinessException(HttpStatus.CONFLICT, &quot;شماره نظام پزشکی تکراری است&quot;);</span>
+        }
+
+<span class="nc" id="L78">        User user = new User();</span>
+<span class="nc" id="L79">        user.setUsername(request.username);</span>
+<span class="nc" id="L80">        user.setFirstName(request.firstName);</span>
+<span class="nc" id="L81">        user.setLastName(request.lastName);</span>
+<span class="nc" id="L82">        user.setPhone(request.phone);</span>
+<span class="nc" id="L83">        user.setPasswordHash(passwordEncoder.encode(request.password));</span>
+<span class="nc" id="L84">        user.setRole(RoleName.DOCTOR);</span>
+<span class="nc" id="L85">        user.setActive(true);</span>
+<span class="nc" id="L86">        user = userRepository.save(user);</span>
+
+<span class="nc" id="L88">        Doctor doctor = new Doctor();</span>
+<span class="nc" id="L89">        doctor.setUser(user);</span>
+<span class="nc" id="L90">        doctor.setMedicalLicenseNo(request.medicalLicenseNo);</span>
+<span class="nc" id="L91">        doctor.setSpecialty(request.specialty);</span>
+<span class="nc" id="L92">        doctor.setClinicName(request.clinicName);</span>
+<span class="nc" id="L93">        doctor.setClinicAddress(request.clinicAddress);</span>
+<span class="nc" id="L94">        doctor.setExperienceYears(request.experienceYears.shortValue());</span>
+<span class="nc" id="L95">        doctor.setEducation(request.education);</span>
+<span class="nc" id="L96">        doctor.setApprovalStatus(ApprovalStatus.PENDING);</span>
+<span class="nc" id="L97">        doctorRepository.save(doctor);</span>
+
+<span class="nc" id="L99">        return &quot;درخواست عضویت پزشک ثبت شد و در انتظار تأیید مدیر است.&quot;;</span>
+    }
+
+    private boolean blank(String s) {
+<span class="nc bnc" id="L103" title="All 4 branches missed.">        return s == null || s.trim().isEmpty();</span>
+    }
+
+    public List&lt;Doctor&gt; getApprovedDoctors() {
+<span class="nc" id="L107">        return doctorRepository.findByApprovalStatus(ApprovalStatus.APPROVED);</span>
+    }
+
+    // متد جدید برای جست‌وجوی صفحه‌بندی شده
+    public Page&lt;Doctor&gt; searchApproved(String query, Pageable pageable) {
+<span class="nc" id="L112">        return doctorRepository.searchApproved(query, pageable);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

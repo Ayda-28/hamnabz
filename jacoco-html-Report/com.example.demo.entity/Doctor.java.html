@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Doctor.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.entity</a> &gt; <span class="el_source">Doctor.java</span></div><h1>Doctor.java</h1><pre class="source lang-java linenums">package com.example.demo.entity;
+
+import com.example.demo.entity.enums.ApprovalStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+@Entity
+@Table(name = &quot;doctors&quot;)
+<span class="fc" id="L13">public class Doctor {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;id&quot;)
+    private Long id;
+
+    @OneToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = &quot;user_id&quot;, nullable = false, unique = true)
+    private User user;
+
+    @Column(name = &quot;medical_license_no&quot;, nullable = false, length = 20)
+    private String medicalLicenseNo;
+
+    @Column(name = &quot;specialty&quot;, nullable = false, length = 80)
+    private String specialty;
+
+    @Column(name = &quot;clinic_name&quot;, nullable = false, length = 120)
+    private String clinicName;
+
+    @Column(name = &quot;clinic_address&quot;, nullable = false, length = 250)
+    private String clinicAddress;
+
+<span class="fc" id="L36">    @Column(name = &quot;city&quot;, nullable = false, length = 60)</span>
+    private String city = &quot;اصفهان&quot;;
+
+    @Column(name = &quot;experience_years&quot;, nullable = false)
+    private Short experienceYears;
+
+    @Column(name = &quot;education&quot;, nullable = false, length = 150)
+    private String education;
+
+<span class="fc" id="L45">    @Enumerated(EnumType.STRING)</span>
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = &quot;approval_status&quot;, nullable = false, length = 20)
+    private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = &quot;reviewed_by&quot;)
+    private User reviewedBy;
+
+    @Column(name = &quot;reviewed_at&quot;)
+    private LocalDateTime reviewedAt;
+
+    @Column(name = &quot;rejection_reason&quot;, length = 250)
+    private String rejectionReason;
+
+    @Column(name = &quot;deactivation_reason&quot;, length = 250)
+    private String deactivationReason;
+
+    @CreationTimestamp
+    @Column(name = &quot;created_at&quot;, nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    public Long getId() {
+<span class="fc" id="L69">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L73">        this.id = id;</span>
+<span class="fc" id="L74">    }</span>
+
+    public User getUser() {
+<span class="fc" id="L77">        return user;</span>
+    }
+
+    public void setUser(User user) {
+<span class="fc" id="L81">        this.user = user;</span>
+<span class="fc" id="L82">    }</span>
+
+    public String getMedicalLicenseNo() {
+<span class="fc" id="L85">        return medicalLicenseNo;</span>
+    }
+
+    public void setMedicalLicenseNo(String medicalLicenseNo) {
+<span class="nc" id="L89">        this.medicalLicenseNo = medicalLicenseNo;</span>
+<span class="nc" id="L90">    }</span>
+
+    public String getSpecialty() {
+<span class="fc" id="L93">        return specialty;</span>
+    }
+
+    public void setSpecialty(String specialty) {
+<span class="fc" id="L97">        this.specialty = specialty;</span>
+<span class="fc" id="L98">    }</span>
+
+    public String getClinicName() {
+<span class="fc" id="L101">        return clinicName;</span>
+    }
+
+    public void setClinicName(String clinicName) {
+<span class="fc" id="L105">        this.clinicName = clinicName;</span>
+<span class="fc" id="L106">    }</span>
+
+    public String getClinicAddress() {
+<span class="fc" id="L109">        return clinicAddress;</span>
+    }
+
+    public void setClinicAddress(String clinicAddress) {
+<span class="fc" id="L113">        this.clinicAddress = clinicAddress;</span>
+<span class="fc" id="L114">    }</span>
+
+    public String getCity() {
+<span class="fc" id="L117">        return city;</span>
+    }
+
+    public void setCity(String city) {
+<span class="nc" id="L121">        this.city = city;</span>
+<span class="nc" id="L122">    }</span>
+
+    public Short getExperienceYears() {
+<span class="fc" id="L125">        return experienceYears;</span>
+    }
+
+    public void setExperienceYears(Short experienceYears) {
+<span class="fc" id="L129">        this.experienceYears = experienceYears;</span>
+<span class="fc" id="L130">    }</span>
+
+    public String getEducation() {
+<span class="fc" id="L133">        return education;</span>
+    }
+
+    public void setEducation(String education) {
+<span class="fc" id="L137">        this.education = education;</span>
+<span class="fc" id="L138">    }</span>
+
+    public ApprovalStatus getApprovalStatus() {
+<span class="fc" id="L141">        return approvalStatus;</span>
+    }
+
+    public void setApprovalStatus(ApprovalStatus approvalStatus) {
+<span class="fc" id="L145">        this.approvalStatus = approvalStatus;</span>
+<span class="fc" id="L146">    }</span>
+
+    public User getReviewedBy() {
+<span class="nc" id="L149">        return reviewedBy;</span>
+    }
+
+    public void setReviewedBy(User reviewedBy) {
+<span class="fc" id="L153">        this.reviewedBy = reviewedBy;</span>
+<span class="fc" id="L154">    }</span>
+
+    public LocalDateTime getReviewedAt() {
+<span class="fc" id="L157">        return reviewedAt;</span>
+    }
+
+    public void setReviewedAt(LocalDateTime reviewedAt) {
+<span class="fc" id="L161">        this.reviewedAt = reviewedAt;</span>
+<span class="fc" id="L162">    }</span>
+
+    public String getRejectionReason() {
+<span class="fc" id="L165">        return rejectionReason;</span>
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+<span class="fc" id="L169">        this.rejectionReason = rejectionReason;</span>
+<span class="fc" id="L170">    }</span>
+
+    public String getDeactivationReason() {
+<span class="fc" id="L173">        return deactivationReason;</span>
+    }
+
+    public void setDeactivationReason(String deactivationReason) {
+<span class="nc" id="L177">        this.deactivationReason = deactivationReason;</span>
+<span class="nc" id="L178">    }</span>
+
+    public LocalDateTime getCreatedAt() {
+<span class="fc" id="L181">        return createdAt;</span>
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+<span class="nc" id="L185">        this.createdAt = createdAt;</span>
+<span class="nc" id="L186">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VisitQueryServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.service</a> &gt; <span class="el_source">VisitQueryServiceTest.java</span></div><h1>VisitQueryServiceTest.java</h1><pre class="source lang-java linenums">package com.example.demo.user.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.TestData;
+import com.example.demo.entity.Appointment;
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.Patient;
+import com.example.demo.entity.Prescription;
+import com.example.demo.entity.PrescriptionVersion;
+import com.example.demo.entity.TimeSlot;
+import com.example.demo.entity.Visit;
+import com.example.demo.entity.VisitVersion;
+import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.repository.PrescriptionRepository;
+import com.example.demo.repository.PrescriptionVersionRepository;
+import com.example.demo.repository.VisitRepository;
+import com.example.demo.repository.VisitVersionRepository;
+import com.example.demo.user.dto.VisitView;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+<span class="fc" id="L31">class VisitQueryServiceTest {</span>
+
+    private VisitRepository visits;
+    private VisitVersionRepository visitVersions;
+    private PrescriptionRepository prescriptions;
+    private PrescriptionVersionRepository prescriptionVersions;
+    private RelatedPatientChecker checker;
+    private AuditLogService audit;
+    private VisitQueryService service;
+
+    private Visit visit;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L45">        visits = mock(VisitRepository.class);</span>
+<span class="fc" id="L46">        visitVersions = mock(VisitVersionRepository.class);</span>
+<span class="fc" id="L47">        prescriptions = mock(PrescriptionRepository.class);</span>
+<span class="fc" id="L48">        prescriptionVersions = mock(PrescriptionVersionRepository.class);</span>
+<span class="fc" id="L49">        checker = mock(RelatedPatientChecker.class);</span>
+<span class="fc" id="L50">        audit = mock(AuditLogService.class);</span>
+<span class="fc" id="L51">        service = new VisitQueryService(visits, visitVersions, prescriptions, prescriptionVersions, checker, audit);</span>
+
+<span class="fc" id="L53">        Doctor doctor = TestData.doctor(7L, TestData.user(70L, &quot;سارا&quot;, &quot;رضایی&quot;, &quot;09120000007&quot;), &quot;قلب&quot;);</span>
+<span class="fc" id="L54">        Patient patient = TestData.patient(1L, TestData.user(200L, &quot;علی&quot;, &quot;احمدی&quot;, &quot;09120000001&quot;));</span>
+<span class="fc" id="L55">        TimeSlot slot = TestData.slot(9L, doctor, LocalDateTime.now().minusDays(1), SlotStatus.BOOKED);</span>
+<span class="fc" id="L56">        Appointment appointment = TestData.appointment(50L, slot, patient, AppointmentStatus.COMPLETED);</span>
+
+<span class="fc" id="L58">        visit = new Visit();</span>
+<span class="fc" id="L59">        visit.setId(11L);</span>
+<span class="fc" id="L60">        visit.setAppointment(appointment);</span>
+<span class="fc" id="L61">        visit.setDoctor(doctor);</span>
+<span class="fc" id="L62">        visit.setPatient(patient);</span>
+
+<span class="fc" id="L64">        VisitVersion version = new VisitVersion();</span>
+<span class="fc" id="L65">        version.setVersionNo((short) 2);</span>
+<span class="fc" id="L66">        version.setPatientCondition(&quot;حال عمومی خوب&quot;);</span>
+<span class="fc" id="L67">        version.setTreatmentActions(&quot;استراحت&quot;);</span>
+<span class="fc" id="L68">        when(visitVersions.findFirstByVisitIdOrderByVersionNoDesc(11L)).thenReturn(Optional.of(version));</span>
+
+<span class="fc" id="L70">        Prescription prescription = new Prescription();</span>
+<span class="fc" id="L71">        prescription.setId(21L);</span>
+<span class="fc" id="L72">        PrescriptionVersion pv = new PrescriptionVersion();</span>
+<span class="fc" id="L73">        pv.setVersionNo((short) 1);</span>
+<span class="fc" id="L74">        pv.setPrescriptionText(&quot;آتنولول&quot;);</span>
+<span class="fc" id="L75">        when(prescriptions.findByVisitId(11L)).thenReturn(List.of(prescription));</span>
+<span class="fc" id="L76">        when(prescriptionVersions.findFirstByPrescriptionIdOrderByVersionNoDesc(21L)).thenReturn(Optional.of(pv));</span>
+<span class="fc" id="L77">    }</span>
+
+    @Test
+    void unrelatedDoctorCannotSeeVisits() {
+<span class="fc" id="L81">        when(checker.isRelatedPatient(7L, 1L)).thenReturn(false);</span>
+
+<span class="pc" id="L83">        var ex = assertThrows(ResponseStatusException.class, () -&gt; service.forDoctor(100L, 7L, 1L));</span>
+
+<span class="fc" id="L85">        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());</span>
+<span class="fc" id="L86">        verifyNoInteractions(visits);</span>
+<span class="fc" id="L87">        verifyNoInteractions(audit);</span>
+<span class="fc" id="L88">    }</span>
+
+    @Test
+    void relatedDoctorSeesOwnVisitsAndAccessIsLogged() {
+<span class="fc" id="L92">        when(checker.isRelatedPatient(7L, 1L)).thenReturn(true);</span>
+<span class="fc" id="L93">        when(visits.findByDoctorIdAndPatientIdOrderByCreatedAtDesc(7L, 1L)).thenReturn(List.of(visit));</span>
+
+<span class="fc" id="L95">        List&lt;VisitView&gt; result = service.forDoctor(100L, 7L, 1L);</span>
+
+<span class="fc" id="L97">        assertEquals(1, result.size());</span>
+<span class="fc" id="L98">        VisitView view = result.get(0);</span>
+<span class="fc" id="L99">        assertEquals(11L, view.visitId());</span>
+<span class="fc" id="L100">        assertEquals(50L, view.appointmentId());</span>
+<span class="fc" id="L101">        assertEquals(&quot;سارا رضایی&quot;, view.doctorName());</span>
+<span class="fc" id="L102">        assertEquals(2, view.versionNo());</span>
+<span class="fc" id="L103">        assertEquals(&quot;حال عمومی خوب&quot;, view.patientCondition());</span>
+<span class="fc" id="L104">        assertEquals(&quot;استراحت&quot;, view.treatmentActions());</span>
+<span class="fc" id="L105">        assertEquals(&quot;آتنولول&quot;, view.prescriptionText());</span>
+<span class="fc" id="L106">        verify(audit).log(eq(100L), eq(1L), eq(&quot;VIEW_VISITS&quot;), eq(&quot;patient&quot;), eq(1L), isNull());</span>
+<span class="fc" id="L107">    }</span>
+
+    @Test
+    void patientSeesOwnVisits() {
+<span class="fc" id="L111">        when(visits.findByPatientIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(visit));</span>
+
+<span class="fc" id="L113">        List&lt;VisitView&gt; result = service.forPatient(1L);</span>
+
+<span class="fc" id="L115">        assertEquals(1, result.size());</span>
+<span class="fc" id="L116">        verifyNoInteractions(checker);</span>
+<span class="fc" id="L117">        verifyNoInteractions(audit);</span>
+<span class="fc" id="L118">    }</span>
+
+    @Test
+    void visitWithoutAnyVersionIsSkipped() {
+<span class="fc" id="L122">        when(visitVersions.findFirstByVisitIdOrderByVersionNoDesc(11L)).thenReturn(Optional.empty());</span>
+<span class="fc" id="L123">        when(visits.findByPatientIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(visit));</span>
+
+<span class="fc" id="L125">        assertTrue(service.forPatient(1L).isEmpty());</span>
+<span class="fc" id="L126">    }</span>
+
+    @Test
+    void visitWithoutPrescriptionHasNullPrescriptionText() {
+<span class="fc" id="L130">        when(prescriptions.findByVisitId(11L)).thenReturn(List.of());</span>
+<span class="fc" id="L131">        when(visits.findByPatientIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(visit));</span>
+
+<span class="fc" id="L133">        List&lt;VisitView&gt; result = service.forPatient(1L);</span>
+
+<span class="fc" id="L135">        assertNull(result.get(0).prescriptionText());</span>
+<span class="fc" id="L136">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

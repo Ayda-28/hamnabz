@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RelatedPatientCheckerTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.service</a> &gt; <span class="el_source">RelatedPatientCheckerTest.java</span></div><h1>RelatedPatientCheckerTest.java</h1><pre class="source lang-java linenums">package com.example.demo.user.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.repository.AccessRevocationRepository;
+import com.example.demo.repository.AppointmentRepository;
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+<span class="fc" id="L13">class RelatedPatientCheckerTest {</span>
+
+    private AppointmentRepository appointments;
+    private AccessRevocationRepository revocations;
+    private RelatedPatientChecker checker;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L21">        appointments = mock(AppointmentRepository.class);</span>
+<span class="fc" id="L22">        revocations = mock(AccessRevocationRepository.class);</span>
+<span class="fc" id="L23">        checker = new RelatedPatientChecker(appointments, revocations);</span>
+<span class="fc" id="L24">    }</span>
+
+    @Test
+    void patientWithRelatedAppointmentIsRelated() {
+<span class="fc" id="L28">        when(revocations.existsByPatientIdAndDoctorIdAndRestoredAtIsNull(1L, 7L)).thenReturn(false);</span>
+<span class="fc" id="L29">        when(appointments.countRelatedAppointments(eq(7L), eq(1L), any(LocalDateTime.class))).thenReturn(2L);</span>
+
+<span class="fc" id="L31">        assertTrue(checker.isRelatedPatient(7L, 1L));</span>
+<span class="fc" id="L32">    }</span>
+
+    @Test
+    void patientWithoutAppointmentIsNotRelated() {
+<span class="fc" id="L36">        when(revocations.existsByPatientIdAndDoctorIdAndRestoredAtIsNull(1L, 7L)).thenReturn(false);</span>
+<span class="fc" id="L37">        when(appointments.countRelatedAppointments(eq(7L), eq(1L), any(LocalDateTime.class))).thenReturn(0L);</span>
+
+<span class="fc" id="L39">        assertFalse(checker.isRelatedPatient(7L, 1L));</span>
+<span class="fc" id="L40">    }</span>
+
+    @Test
+    void revokedAccessWinsOverAppointment() {
+<span class="fc" id="L44">        when(revocations.existsByPatientIdAndDoctorIdAndRestoredAtIsNull(1L, 7L)).thenReturn(true);</span>
+
+<span class="fc" id="L46">        assertFalse(checker.isRelatedPatient(7L, 1L));</span>
+<span class="fc" id="L47">        verifyNoInteractions(appointments);</span>
+<span class="fc" id="L48">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

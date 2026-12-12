@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PatientAppointmentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.appointment.controller</a> &gt; <span class="el_source">PatientAppointmentController.java</span></div><h1>PatientAppointmentController.java</h1><pre class="source lang-java linenums">package com.example.demo.appointment.controller;
+
+import com.example.demo.appointment.dto.AppointmentView;
+import com.example.demo.appointment.dto.CancelRequest;
+import com.example.demo.appointment.service.AppointmentQueryService;
+import com.example.demo.security.CurrentUserProvider;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
+
+/** مشاهده و لغو نوبت‌های خود بیمار (رزرو نوبت در AppointmentController است). */
+@RestController
+@RequestMapping(&quot;/api/patients/me/appointments&quot;)
+public class PatientAppointmentController {
+
+    private final AppointmentQueryService service;
+    private final CurrentUserProvider currentUser;
+
+<span class="fc" id="L22">    public PatientAppointmentController(AppointmentQueryService service, CurrentUserProvider currentUser) {</span>
+<span class="fc" id="L23">        this.service = service;</span>
+<span class="fc" id="L24">        this.currentUser = currentUser;</span>
+<span class="fc" id="L25">    }</span>
+
+    @Operation(summary = &quot;فهرست نوبت‌های من&quot;, description = &quot;نوبت‌های بیمار جاری را همراه با وضعیت هر نوبت برمی‌گرداند.&quot;)
+    @GetMapping
+    public List&lt;AppointmentView&gt; list() {
+<span class="nc" id="L30">        return service.myAppointments(currentUser.currentPatientId());</span>
+    }
+
+    @Operation(summary = &quot;لغو نوبت توسط بیمار&quot;, description = &quot;نوبت مشخص‌شده را لغو می‌کند. لغو تا ۲۴ ساعت قبل از زمان نوبت مجاز است.&quot;)
+    @PostMapping(&quot;/{id}/cancel&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancel(@PathVariable Long id, @Valid @RequestBody(required = false) CancelRequest request) {
+<span class="nc" id="L37">        service.cancelByPatient(id, currentUser.currentPatientId(), currentUser.currentUserId(),</span>
+<span class="nc bnc" id="L38" title="All 2 branches missed.">                request == null ? null : request.reason());</span>
+<span class="nc" id="L39">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

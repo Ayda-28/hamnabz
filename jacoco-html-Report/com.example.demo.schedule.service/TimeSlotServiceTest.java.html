@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TimeSlotServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.schedule.service</a> &gt; <span class="el_source">TimeSlotServiceTest.java</span></div><h1>TimeSlotServiceTest.java</h1><pre class="source lang-java linenums">package com.example.demo.schedule.service;
+
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.DoctorLeave;
+import com.example.demo.entity.TimeSlot;
+import com.example.demo.entity.User;
+import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.repository.DoctorLeaveRepository;
+import com.example.demo.repository.DoctorRepository;
+import com.example.demo.repository.TimeSlotRepository;
+import com.example.demo.repository.UserRepository;
+import com.example.demo.schedule.dto.LeaveResponse;
+import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
+import com.example.demo.user.service.AuditLogService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+<span class="fc" id="L33">class TimeSlotServiceTest {</span>
+
+    @Mock
+    private TimeSlotRepository slots;
+    @Mock
+    private DoctorRepository doctors;
+    @Mock
+    private DoctorLeaveRepository leaves;
+    @Mock
+    private UserRepository users;
+    @Mock
+    private AuditLogService audit;
+    @Mock
+    private AppointmentRepository appointmentRepository;
+
+    private TimeSlotService service;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L52">        MockitoAnnotations.openMocks(this);</span>
+<span class="fc" id="L53">        service = new TimeSlotService(slots, doctors, leaves, users, audit, appointmentRepository);</span>
+<span class="fc" id="L54">    }</span>
+
+    @Test
+    void generateSlots_ShouldCreateSlots() {
+<span class="fc" id="L58">        Long doctorId = 1L;</span>
+<span class="fc" id="L59">        Long actorId = 2L;</span>
+<span class="fc" id="L60">        Doctor doctor = new Doctor();</span>
+<span class="fc" id="L61">        doctor.setId(doctorId);</span>
+<span class="fc" id="L62">        doctor.setApprovalStatus(ApprovalStatus.APPROVED);</span>
+
+<span class="fc" id="L64">        TimeSlotGenerateRequest request = new TimeSlotGenerateRequest();</span>
+<span class="fc" id="L65">        request.dates = List.of(LocalDate.of(2026, 12, 1));</span>
+<span class="fc" id="L66">        request.startTime = LocalTime.of(9, 0);</span>
+<span class="fc" id="L67">        request.endTime = LocalTime.of(10, 0);</span>
+<span class="fc" id="L68">        request.durationMinutes = 30;</span>
+
+<span class="fc" id="L70">        when(doctors.findById(doctorId)).thenReturn(Optional.of(doctor));</span>
+<span class="fc" id="L71">        when(leaves.countOverlapping(eq(doctorId), any(), any())).thenReturn(0L);</span>
+<span class="fc" id="L72">        when(slots.existsByDoctorIdAndStartAt(eq(doctorId), any())).thenReturn(false);</span>
+<span class="fc" id="L73">        when(slots.save(any(TimeSlot.class))).thenAnswer(i -&gt; i.getArgument(0));</span>
+
+<span class="fc" id="L75">        List&lt;TimeSlot&gt; result = service.generateSlots(doctorId, actorId, request);</span>
+
+<span class="fc" id="L77">        assertEquals(2, result.size());</span>
+<span class="fc" id="L78">        verify(slots, times(2)).save(any(TimeSlot.class));</span>
+<span class="fc" id="L79">    }</span>
+
+    @Test
+    void addLeave_ShouldBlockSlots() {
+<span class="fc" id="L83">        Long doctorId = 1L;</span>
+<span class="fc" id="L84">        Long actorId = 2L;</span>
+<span class="fc" id="L85">        LocalDate startDate = LocalDate.now().plusDays(1);</span>
+<span class="fc" id="L86">        LocalDate endDate = LocalDate.now().plusDays(2);</span>
+
+<span class="fc" id="L88">        Doctor doctor = new Doctor();</span>
+<span class="fc" id="L89">        doctor.setId(doctorId);</span>
+<span class="fc" id="L90">        User actor = new User();</span>
+<span class="fc" id="L91">        actor.setId(actorId);</span>
+
+<span class="fc" id="L93">        TimeSlot slot = new TimeSlot();</span>
+<span class="fc" id="L94">        slot.setId(10L);</span>
+<span class="fc" id="L95">        slot.setStatus(SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L96">        slot.setStartAt(LocalDateTime.now().plusDays(1)); // مقدار startAt تنظیم شد</span>
+
+<span class="fc" id="L98">        when(doctors.findById(doctorId)).thenReturn(Optional.of(doctor));</span>
+<span class="fc" id="L99">        when(users.findById(actorId)).thenReturn(Optional.of(actor));</span>
+<span class="fc" id="L100">        when(slots.findByDoctorIdAndStartAtBetweenOrderByStartAt(eq(doctorId), any(), any()))</span>
+<span class="fc" id="L101">                .thenReturn(List.of(slot));</span>
+
+<span class="fc" id="L103">        service.addLeave(doctorId, actorId, startDate, endDate);</span>
+
+<span class="fc" id="L105">        assertEquals(SlotStatus.BLOCKED, slot.getStatus());</span>
+<span class="fc" id="L106">        verify(slots).save(slot);</span>
+<span class="fc" id="L107">    }</span>
+
+    @Test
+    void addLeave_WithPastDate_ShouldThrow() {
+<span class="fc" id="L111">        Long doctorId = 1L;</span>
+<span class="fc" id="L112">        Long actorId = 2L;</span>
+<span class="fc" id="L113">        LocalDate pastDate = LocalDate.now().minusDays(1);</span>
+
+<span class="fc" id="L115">        assertThrows(RuntimeException.class, () -&gt;</span>
+<span class="nc" id="L116">                service.addLeave(doctorId, actorId, pastDate, pastDate));</span>
+<span class="fc" id="L117">    }</span>
+
+    @Test
+    void getLeavesForDoctor_ShouldReturnDtos() {
+<span class="fc" id="L121">        Long doctorId = 1L;</span>
+<span class="fc" id="L122">        DoctorLeave leave = new DoctorLeave();</span>
+<span class="fc" id="L123">        leave.setId(10L);</span>
+<span class="fc" id="L124">        leave.setStartAt(LocalDateTime.now().plusDays(1));</span>
+<span class="fc" id="L125">        leave.setEndAt(LocalDateTime.now().plusDays(2));</span>
+<span class="fc" id="L126">        leave.setCreatedBy(new User());</span>
+
+<span class="fc" id="L128">        when(leaves.findByDoctorIdOrderByStartAtDesc(doctorId)).thenReturn(List.of(leave));</span>
+
+<span class="fc" id="L130">        List&lt;LeaveResponse&gt; result = service.getLeavesForDoctor(doctorId);</span>
+
+<span class="fc" id="L132">        assertEquals(1, result.size());</span>
+<span class="fc" id="L133">        assertEquals(10L, result.get(0).getId());</span>
+<span class="fc" id="L134">    }</span>
+
+    @Test
+    void countBookedAppointmentsInRange_ShouldReturnCount() {
+<span class="fc" id="L138">        Long doctorId = 1L;</span>
+<span class="fc" id="L139">        LocalDate startDate = LocalDate.now().plusDays(1);</span>
+<span class="fc" id="L140">        LocalDate endDate = LocalDate.now().plusDays(2);</span>
+
+<span class="fc" id="L142">        when(appointmentRepository.countBookedAppointmentsInRange(eq(doctorId), any(), any()))</span>
+<span class="fc" id="L143">                .thenReturn(3L);</span>
+
+<span class="fc" id="L145">        long count = service.countBookedAppointmentsInRange(doctorId, startDate, endDate);</span>
+
+<span class="fc" id="L147">        assertEquals(3L, count);</span>
+<span class="fc" id="L148">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

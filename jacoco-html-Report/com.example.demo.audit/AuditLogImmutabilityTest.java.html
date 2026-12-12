@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuditLogImmutabilityTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.audit</a> &gt; <span class="el_source">AuditLogImmutabilityTest.java</span></div><h1>AuditLogImmutabilityTest.java</h1><pre class="source lang-java linenums">package com.example.demo.audit;
+
+import java.util.Objects;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.sql.SQLException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.NestedExceptionUtils;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * NFR-05 / Q-2: لاگ‌های حسابرسی در سطح دیتابیس غیرقابل‌ویرایش‌اند (تریگرهای V7).
+ *
+ * آزمون روی دیتابیس واقعی (MySQL با مایگریشن‌های Flyway) اجرا می‌شود، مانند DemoApplicationTests.
+ * هر تست @Transactional است و در پایان rollback می‌شود؛ بنابراین ردیف آزمایشی در دیتابیس باقی نمی‌ماند
+ * (و چون DELETE ممنوع است، پاک‌کردن دستی آن هم ممکن نبود).
+ */
+@SpringBootTest
+@Transactional
+<span class="fc" id="L27">class AuditLogImmutabilityTest {</span>
+
+    private static final String SQLSTATE_SIGNAL = &quot;45000&quot;;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    private long logId;
+
+    @BeforeEach
+    void insertLog() {
+<span class="fc" id="L38">        jdbc.update(&quot;insert into audit_logs (action, entity_type, entity_id, details) values (?, ?, ?, ?)&quot;,</span>
+<span class="fc" id="L39">                &quot;TEST_ACTION&quot;, &quot;test&quot;, 1L, &quot;original&quot;);</span>
+<span class="fc" id="L40">        logId = Objects.requireNonNull(jdbc.queryForObject(&quot;select last_insert_id()&quot;, Long.class));</span>
+<span class="fc" id="L41">    }</span>
+
+    @Test
+    void insertIsStillAllowed() {
+<span class="fc" id="L45">        Integer count = jdbc.queryForObject(</span>
+<span class="fc" id="L46">                &quot;select count(*) from audit_logs where id = ?&quot;, Integer.class, logId);</span>
+<span class="fc" id="L47">        assertEquals(1, count);</span>
+<span class="fc" id="L48">    }</span>
+
+    @Test
+    void directUpdateIsRejected() {
+<span class="fc" id="L52">        DataAccessException ex = assertThrows(DataAccessException.class,</span>
+<span class="nc" id="L53">                () -&gt; jdbc.update(&quot;update audit_logs set details = 'tampered' where id = ?&quot;, logId));</span>
+
+<span class="fc" id="L55">        assertSignalledByTrigger(ex);</span>
+<span class="fc" id="L56">        assertEquals(&quot;original&quot;,</span>
+<span class="fc" id="L57">                jdbc.queryForObject(&quot;select details from audit_logs where id = ?&quot;, String.class, logId));</span>
+<span class="fc" id="L58">    }</span>
+
+    @Test
+    void directDeleteIsRejected() {
+<span class="fc" id="L62">        DataAccessException ex = assertThrows(DataAccessException.class,</span>
+<span class="nc" id="L63">                () -&gt; jdbc.update(&quot;delete from audit_logs where id = ?&quot;, logId));</span>
+
+<span class="fc" id="L65">        assertSignalledByTrigger(ex);</span>
+<span class="fc" id="L66">        Integer count = jdbc.queryForObject(</span>
+<span class="fc" id="L67">                &quot;select count(*) from audit_logs where id = ?&quot;, Integer.class, logId);</span>
+<span class="fc" id="L68">        assertEquals(1, count);</span>
+<span class="fc" id="L69">    }</span>
+
+    private static void assertSignalledByTrigger(DataAccessException ex) {
+<span class="fc" id="L72">        Throwable root = NestedExceptionUtils.getMostSpecificCause(ex);</span>
+<span class="fc" id="L73">        SQLException sql = assertInstanceOf(SQLException.class, root);</span>
+<span class="fc" id="L74">        assertEquals(SQLSTATE_SIGNAL, sql.getSQLState());</span>
+<span class="fc" id="L75">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

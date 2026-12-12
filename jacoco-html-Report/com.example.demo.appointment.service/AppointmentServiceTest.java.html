@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.appointment.service</a> &gt; <span class="el_source">AppointmentServiceTest.java</span></div><h1>AppointmentServiceTest.java</h1><pre class="source lang-java linenums">/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.example.demo.appointment.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.TestData;
+import com.example.demo.appointment.dto.AppointmentView;
+import com.example.demo.appointment.dto.StaffBookRequest;
+import com.example.demo.common.BusinessException;
+import com.example.demo.entity.Appointment;
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.Patient;
+import com.example.demo.entity.TimeSlot;
+import com.example.demo.entity.User;
+import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.repository.PatientRepository;
+import com.example.demo.repository.TimeSlotRepository;
+import com.example.demo.repository.UserRepository;
+import com.example.demo.user.service.NotificationService;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+
+<span class="fc" id="L34">class AppointmentServiceTest {</span>
+
+<span class="fc" id="L36">    private static final Long DOCTOR_ID = 7L;</span>
+<span class="fc" id="L37">    private static final Long PATIENT_ID = 1L;</span>
+<span class="fc" id="L38">    private static final Long SLOT_ID = 9L;</span>
+<span class="fc" id="L39">    private static final Long SECRETARY_USER_ID = 500L;</span>
+    private static final String NATIONAL_CODE = &quot;1234567890&quot;;
+    private static final String PHONE = &quot;09120000001&quot;;
+
+    private AppointmentRepository appointmentRepository;
+    private TimeSlotRepository timeSlotRepository;
+    private PatientRepository patientRepository;
+    private UserRepository userRepository;
+    private NotificationService notificationService;
+    private AppointmentService service;
+
+    private User doctorUser;
+    private User patientUser;
+    private User secretaryUser;
+    private Doctor doctor;
+    private Patient patient;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L58">        appointmentRepository = mock(AppointmentRepository.class);</span>
+<span class="fc" id="L59">        timeSlotRepository = mock(TimeSlotRepository.class);</span>
+<span class="fc" id="L60">        patientRepository = mock(PatientRepository.class);</span>
+<span class="fc" id="L61">        userRepository = mock(UserRepository.class);</span>
+<span class="fc" id="L62">        notificationService = mock(NotificationService.class);</span>
+<span class="fc" id="L63">        service = new AppointmentService(appointmentRepository, timeSlotRepository,</span>
+                patientRepository, userRepository, notificationService);
+
+<span class="fc" id="L66">        doctorUser = TestData.user(70L, &quot;سارا&quot;, &quot;رضایی&quot;, &quot;09120000007&quot;);</span>
+<span class="fc" id="L67">        patientUser = TestData.user(200L, &quot;علی&quot;, &quot;احمدی&quot;, PHONE);</span>
+<span class="fc" id="L68">        patientUser.setActive(true);</span>
+<span class="fc" id="L69">        secretaryUser = TestData.user(SECRETARY_USER_ID, &quot;مریم&quot;, &quot;کاظمی&quot;, null);</span>
+<span class="fc" id="L70">        doctor = TestData.doctor(DOCTOR_ID, doctorUser, &quot;قلب و عروق&quot;);</span>
+<span class="fc" id="L71">        patient = TestData.patient(PATIENT_ID, patientUser);</span>
+<span class="fc" id="L72">        patient.setNationalCode(NATIONAL_CODE);</span>
+
+<span class="fc" id="L74">        when(patientRepository.findByNationalCode(NATIONAL_CODE)).thenReturn(Optional.of(patient));</span>
+<span class="fc" id="L75">        when(patientRepository.findByUserId(200L)).thenReturn(Optional.of(patient));</span>
+<span class="fc" id="L76">        when(userRepository.findById(SECRETARY_USER_ID)).thenReturn(Optional.of(secretaryUser));</span>
+<span class="fc" id="L77">        when(userRepository.findById(70L)).thenReturn(Optional.of(doctorUser));</span>
+<span class="fc" id="L78">        when(userRepository.findById(200L)).thenReturn(Optional.of(patientUser));</span>
+<span class="fc" id="L79">    }</span>
+
+    private TimeSlot slot(LocalDateTime start, SlotStatus status) {
+<span class="fc" id="L82">        TimeSlot s = TestData.slot(SLOT_ID, doctor, start, status);</span>
+<span class="fc" id="L83">        when(timeSlotRepository.findByIdForUpdate(SLOT_ID)).thenReturn(Optional.of(s));</span>
+<span class="fc" id="L84">        return s;</span>
+    }
+
+    private LocalDateTime futureSlotTime() {
+<span class="fc" id="L88">        return LocalDateTime.now().plusDays(2).withHour(10).withMinute(0).withSecond(0).withNano(0);</span>
+    }
+
+    private StaffBookRequest request(String nationalCode, String phone) {
+<span class="fc" id="L92">        return new StaffBookRequest(SLOT_ID, nationalCode, phone);</span>
+    }
+
+    @Test
+    void secretaryBooksForRegisteredPatient() {
+<span class="fc" id="L97">        TimeSlot s = slot(futureSlotTime(), SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L98">        AppointmentView view = service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID,</span>
+<span class="fc" id="L99">                request(NATIONAL_CODE, PHONE));</span>
+<span class="fc" id="L100">        assertEquals(&quot;RESERVED&quot;, view.status());</span>
+<span class="fc" id="L101">        assertEquals(PATIENT_ID, view.patientId());</span>
+<span class="fc" id="L102">        assertEquals(SlotStatus.BOOKED, s.getStatus());</span>
+<span class="fc" id="L103">        verify(timeSlotRepository).save(s);</span>
+<span class="fc" id="L104">        verify(appointmentRepository).save(any(Appointment.class));</span>
+<span class="fc" id="L105">        verify(notificationService).createNotification(eq(patientUser), any(Appointment.class),</span>
+<span class="fc" id="L106">                eq(&quot;APPOINTMENT_CREATED&quot;), anyString());</span>
+<span class="fc" id="L107">        verify(notificationService).createNotification(eq(doctorUser), any(Appointment.class),</span>
+<span class="fc" id="L108">                eq(&quot;APPOINTMENT_CREATED&quot;), anyString());</span>
+<span class="fc" id="L109">    }</span>
+
+    @Test
+    void doctorBookingDoesNotNotifyTheDoctorHimself() {
+<span class="fc" id="L113">        slot(futureSlotTime(), SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L114">        service.bookByStaff(70L, DOCTOR_ID, request(NATIONAL_CODE, PHONE));</span>
+<span class="fc" id="L115">        verify(notificationService).createNotification(eq(patientUser), any(Appointment.class),</span>
+<span class="fc" id="L116">                eq(&quot;APPOINTMENT_CREATED&quot;), anyString());</span>
+<span class="fc" id="L117">        verify(notificationService, never()).createNotification(eq(doctorUser), any(Appointment.class),</span>
+<span class="fc" id="L118">                anyString(), anyString());</span>
+<span class="fc" id="L119">    }</span>
+
+    @Test
+    void cannotBookSlotOfAnotherDoctor() {
+<span class="fc" id="L123">        slot(futureSlotTime(), SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L124">        var ex = assertThrows(BusinessException.class,</span>
+<span class="nc" id="L125">                () -&gt; service.bookByStaff(SECRETARY_USER_ID, 8L, request(NATIONAL_CODE, PHONE)));</span>
+<span class="fc" id="L126">        assertEquals(HttpStatus.FORBIDDEN, ex.getStatus());</span>
+<span class="fc" id="L127">        verify(appointmentRepository, never()).save(any(Appointment.class));</span>
+<span class="fc" id="L128">    }</span>
+
+    @Test
+    void unknownNationalCodeAndWrongPhoneGiveTheSameNotFoundMessage() {
+<span class="fc" id="L132">        slot(futureSlotTime(), SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L133">        var unknown = assertThrows(BusinessException.class,</span>
+<span class="nc" id="L134">                () -&gt; service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(&quot;0000000000&quot;, PHONE)));</span>
+<span class="fc" id="L135">        var wrongPhone = assertThrows(BusinessException.class,</span>
+<span class="nc" id="L136">                () -&gt; service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, &quot;09129999999&quot;)));</span>
+<span class="fc" id="L137">        assertEquals(HttpStatus.NOT_FOUND, unknown.getStatus());</span>
+<span class="fc" id="L138">        assertEquals(HttpStatus.NOT_FOUND, wrongPhone.getStatus());</span>
+<span class="fc" id="L139">        assertEquals(unknown.getMessage(), wrongPhone.getMessage());</span>
+<span class="fc" id="L140">    }</span>
+
+    @Test
+    void alreadyBookedSlotIsRejected() {
+<span class="fc" id="L144">        slot(futureSlotTime(), SlotStatus.BOOKED);</span>
+<span class="fc" id="L145">        var ex = assertThrows(BusinessException.class,</span>
+<span class="nc" id="L146">                () -&gt; service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));</span>
+<span class="fc" id="L147">        assertEquals(HttpStatus.CONFLICT, ex.getStatus());</span>
+<span class="fc" id="L148">        verify(appointmentRepository, never()).save(any(Appointment.class));</span>
+<span class="fc" id="L149">    }</span>
+
+    @Test
+    void pastSlotIsRejected() {
+<span class="fc" id="L153">        slot(LocalDateTime.now().minusHours(3), SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L154">        var ex = assertThrows(BusinessException.class,</span>
+<span class="nc" id="L155">                () -&gt; service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));</span>
+<span class="fc" id="L156">        assertEquals(HttpStatus.CONFLICT, ex.getStatus());</span>
+<span class="fc" id="L157">    }</span>
+
+    @Test
+    void patientWithAppointmentWithinOneHourIsRejected() {
+<span class="fc" id="L161">        LocalDateTime start = futureSlotTime();</span>
+<span class="fc" id="L162">        slot(start, SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L163">        TimeSlot earlier = TestData.slot(11L, doctor, start.minusMinutes(30), SlotStatus.BOOKED);</span>
+<span class="fc" id="L164">        when(appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(PATIENT_ID)).thenReturn(</span>
+<span class="fc" id="L165">                List.of(TestData.appointment(60L, earlier, patient, AppointmentStatus.RESERVED)));</span>
+<span class="fc" id="L166">        var ex = assertThrows(BusinessException.class,</span>
+<span class="nc" id="L167">                () -&gt; service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));</span>
+<span class="fc" id="L168">        assertEquals(HttpStatus.CONFLICT, ex.getStatus());</span>
+<span class="fc" id="L169">        verify(appointmentRepository, never()).save(any(Appointment.class));</span>
+<span class="fc" id="L170">    }</span>
+
+    @Test
+    void inactivePatientIsRejected() {
+<span class="fc" id="L174">        slot(futureSlotTime(), SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L175">        patientUser.setActive(false);</span>
+<span class="fc" id="L176">        var ex = assertThrows(BusinessException.class,</span>
+<span class="nc" id="L177">                () -&gt; service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));</span>
+<span class="fc" id="L178">        assertEquals(HttpStatus.CONFLICT, ex.getStatus());</span>
+<span class="fc" id="L179">    }</span>
+
+    @Test
+    void cancelledAppointmentDoesNotBlockNewBookingNearIt() {
+<span class="fc" id="L183">        LocalDateTime start = futureSlotTime();</span>
+<span class="fc" id="L184">        TimeSlot s = slot(start, SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L185">        TimeSlot earlier = TestData.slot(11L, doctor, start.minusMinutes(30), SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L186">        when(appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(PATIENT_ID)).thenReturn(</span>
+<span class="fc" id="L187">                List.of(TestData.appointment(60L, earlier, patient, AppointmentStatus.CANCELLED)));</span>
+<span class="fc" id="L188">        AppointmentView view = service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE));</span>
+<span class="fc" id="L189">        assertEquals(&quot;RESERVED&quot;, view.status());</span>
+<span class="fc" id="L190">        assertEquals(SlotStatus.BOOKED, s.getStatus());</span>
+<span class="fc" id="L191">    }</span>
+
+    @Test
+    void patientSelfBookingStillWorks() {
+<span class="fc" id="L195">        TimeSlot s = slot(futureSlotTime(), SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L196">        String message = service.bookAppointment(200L, SLOT_ID);</span>
+<span class="fc" id="L197">        assertEquals(&quot;نوبت با موفقیت رزرو شد&quot;, message);</span>
+<span class="fc" id="L198">        assertEquals(SlotStatus.BOOKED, s.getStatus());</span>
+<span class="fc" id="L199">        verify(notificationService).createNotification(eq(200L), anyString());</span>
+<span class="fc" id="L200">        verify(notificationService).createNotification(eq(70L), anyString());</span>
+<span class="fc" id="L201">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

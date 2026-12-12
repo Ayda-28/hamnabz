@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AccessDoctorServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.service</a> &gt; <span class="el_source">AccessDoctorServiceTest.java</span></div><h1>AccessDoctorServiceTest.java</h1><pre class="source lang-java linenums">package com.example.demo.user.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.TestData;
+import com.example.demo.entity.AccessRevocation;
+import com.example.demo.entity.Appointment;
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.Patient;
+import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.repository.AccessRevocationRepository;
+import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.repository.VisitRepository;
+import com.example.demo.user.dto.AccessDoctorView;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+<span class="fc" id="L24">class AccessDoctorServiceTest {</span>
+
+    @Test
+    void listsActiveRelationsAndRevokedDoctorsButNotCancelledOnes() {
+<span class="fc" id="L28">        AppointmentRepository appointments = mock(AppointmentRepository.class);</span>
+<span class="fc" id="L29">        VisitRepository visits = mock(VisitRepository.class);</span>
+<span class="fc" id="L30">        AccessRevocationRepository revocations = mock(AccessRevocationRepository.class);</span>
+<span class="fc" id="L31">        AccessDoctorService service = new AccessDoctorService(appointments, visits, revocations);</span>
+
+<span class="fc" id="L33">        Patient patient = TestData.patient(1L, TestData.user(10L, &quot;علی&quot;, &quot;احمدی&quot;, &quot;09120000001&quot;));</span>
+<span class="fc" id="L34">        Doctor related = TestData.doctor(7L, TestData.user(70L, &quot;سارا&quot;, &quot;رضایی&quot;, &quot;09120000007&quot;), &quot;قلب&quot;);</span>
+<span class="fc" id="L35">        Doctor cancelledOnly = TestData.doctor(8L, TestData.user(80L, &quot;رضا&quot;, &quot;کریمی&quot;, &quot;09120000008&quot;), &quot;مغز&quot;);</span>
+<span class="fc" id="L36">        Doctor revokedDoctor = TestData.doctor(9L, TestData.user(90L, &quot;نگین&quot;, &quot;حسینی&quot;, &quot;09120000009&quot;), &quot;چشم&quot;);</span>
+
+<span class="fc" id="L38">        Appointment reserved = TestData.appointment(1L,</span>
+<span class="fc" id="L39">                TestData.slot(1L, related, LocalDateTime.now().plusDays(1), SlotStatus.BOOKED),</span>
+                patient, AppointmentStatus.RESERVED);
+<span class="fc" id="L41">        Appointment cancelled = TestData.appointment(2L,</span>
+<span class="fc" id="L42">                TestData.slot(2L, cancelledOnly, LocalDateTime.now().plusDays(2), SlotStatus.AVAILABLE),</span>
+                patient, AppointmentStatus.CANCELLED);
+<span class="fc" id="L44">        when(appointments.findByPatientIdOrderBySlotStartAtDesc(1L)).thenReturn(List.of(reserved, cancelled));</span>
+
+<span class="fc" id="L46">        AccessRevocation revocation = new AccessRevocation();</span>
+<span class="fc" id="L47">        revocation.setPatient(patient);</span>
+<span class="fc" id="L48">        revocation.setDoctor(revokedDoctor);</span>
+<span class="fc" id="L49">        revocation.setRevokedAt(LocalDateTime.now().minusDays(1));</span>
+<span class="fc" id="L50">        when(revocations.findByPatientId(1L)).thenReturn(List.of(revocation));</span>
+
+<span class="fc" id="L52">        Map&lt;Long, AccessDoctorView&gt; byId = service.list(1L).stream()</span>
+<span class="fc" id="L53">                .collect(Collectors.toMap(AccessDoctorView::doctorId, Function.identity()));</span>
+
+<span class="fc" id="L55">        assertEquals(2, byId.size());</span>
+<span class="fc" id="L56">        assertFalse(byId.get(7L).revoked());</span>
+<span class="fc" id="L57">        assertEquals(&quot;قلب&quot;, byId.get(7L).specialty());</span>
+<span class="fc" id="L58">        assertTrue(byId.get(9L).revoked());</span>
+<span class="fc" id="L59">        assertFalse(byId.containsKey(8L));</span>
+<span class="fc" id="L60">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
