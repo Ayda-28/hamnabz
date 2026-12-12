@@ -311,4 +311,52 @@ class AppointmentServiceTest {
         var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
         assertEquals(HttpStatus.CONFLICT, ex.getStatus());
     }
+
+    // ---------------- مرز قانون فاصلهٔ یک‌ساعته (MIN_GAP_MINUTES = 60)
+
+    private void patientHasReservedAppointmentAt(LocalDateTime time) {
+        TimeSlot other = TestData.slot(11L, doctor, time, SlotStatus.BOOKED);
+        when(appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(PATIENT_ID)).thenReturn(
+                List.of(TestData.appointment(60L, other, patient, AppointmentStatus.RESERVED)));
+    }
+
+    @Test
+    void appointment59MinutesApartIsRejected() {
+        LocalDateTime start = futureSlotTime();
+        slot(start, SlotStatus.AVAILABLE);
+        patientHasReservedAppointmentAt(start.minusMinutes(59));
+
+        var ex = assertThrows(BusinessException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void appointmentExactly60MinutesApartIsAllowed() {
+        LocalDateTime start = futureSlotTime();
+        TimeSlot s = slot(start, SlotStatus.AVAILABLE);
+        patientHasReservedAppointmentAt(start.minusMinutes(60));
+
+        AppointmentView view = service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID,
+                request(NATIONAL_CODE, PHONE));
+
+        assertEquals("RESERVED", view.status());
+        assertEquals(SlotStatus.BOOKED, s.getStatus());
+    }
+
+    @Test
+    void appointmentOnDifferentDayIsAllowedEvenIfCloseInTime() {
+        // ۲۳:۵۰ و ۰۰:۱۰ فردا: فاصله ۲۰ دقیقه ولی روز متفاوت
+        LocalDateTime start = futureSlotTime().withHour(0).withMinute(10);
+        TimeSlot s = slot(start, SlotStatus.AVAILABLE);
+        patientHasReservedAppointmentAt(start.minusMinutes(20));
+
+        AppointmentView view = service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID,
+                request(NATIONAL_CODE, PHONE));
+
+        assertEquals("RESERVED", view.status());
+        assertEquals(SlotStatus.BOOKED, s.getStatus());
+    }
 }
