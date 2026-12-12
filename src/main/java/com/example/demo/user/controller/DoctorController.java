@@ -30,7 +30,7 @@ public class DoctorController {
         this.currentUserProvider = currentUserProvider;
     }
 
-    @GetMapping
+    @GetMapping("/public/doctors")   // قبلاً: @GetMapping
     public List<DoctorPublicView> getApprovedDoctors() {
         return doctorService.getApprovedDoctors().stream().map(DoctorPublicView::from).toList();
     }
