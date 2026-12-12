@@ -2,15 +2,17 @@ package com.example.demo.user.controller;
 
 import com.example.demo.security.CurrentUserProvider;
 import com.example.demo.user.dto.AccessDoctorView;
+import com.example.demo.user.dto.PatientProfileResponse;
 import com.example.demo.user.service.AccessDoctorService;
 import com.example.demo.user.service.AccessRevocationService;
+import com.example.demo.user.service.PatientService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
 
-/** بیمار فهرست پزشکان مرتبط را می‌بیند و دسترسی هر پزشک را لغو یا بازگردانی می‌کند. */
+/** بیمار پروفایل خود را می‌بیند، فهرست پزشکان مرتبط را می‌بیند و دسترسی هر پزشک را لغو یا بازگردانی می‌کند. */
 @RestController
 @RequestMapping("/api/patients/me")
 public class PatientAccessController {
@@ -18,13 +20,22 @@ public class PatientAccessController {
     private final AccessRevocationService revocationService;
     private final AccessDoctorService accessDoctorService;
     private final CurrentUserProvider currentUser;
+    private final PatientService patientService;
 
     public PatientAccessController(AccessRevocationService revocationService,
                                    AccessDoctorService accessDoctorService,
-                                   CurrentUserProvider currentUser) {
+                                   CurrentUserProvider currentUser,
+                                   PatientService patientService) {
         this.revocationService = revocationService;
         this.accessDoctorService = accessDoctorService;
         this.currentUser = currentUser;
+        this.patientService = patientService;
+    }
+
+    @Operation(summary = "مشاهده‌ی پروفایل بیمار جاری", description = "اطلاعات حساب بیمار جاری را برمی‌گرداند.")
+    @GetMapping
+    public PatientProfileResponse me() {
+        return patientService.getProfile(currentUser.currentUserId());
     }
 
     @Operation(summary = "فهرست پزشکان مرتبط", description = "پزشکان مرتبط با بیمار جاری و وضعیت دسترسی هر یک را برمی‌گرداند.")
