@@ -1,10 +1,14 @@
 HELP.md
+# Maven build output (jar, jacoco.exec, reports)
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
-
-application-local.properties
+src/main/resources/application-local.properties
+report.html
+__pycache__/
+.pytest_cache/
+*.pyc
 
 ### STS ###
 .apt_generated
@@ -33,3 +37,8 @@ build/
 
 ### VS Code ###
 .vscode/
+# Local duplicates / archives
+src - Copy/
+src - Copy.txt
+*.zip
+

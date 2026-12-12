@@ -2,6 +2,12 @@
 
 # هم‌نبض | hamnabz
 
+<div dir="ltr">
+
+[![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
+
+</div>
+
 سامانه نوبت‌دهی آنلاین متخصصان قلب و عروق (پایلوت شهر اصفهان)  
 پروژه درس مهندسی نرم‌افزار
 
@@ -38,29 +44,57 @@ git checkout develop
 
 </div>
 
-**۲. روشن بودن MySQL**
+**۲. آماده‌کردن MySQL**
 
-سرویس MySQL باید روشن باشد (در ویندوز: Services، `MySQL80`، وضعیت Running). نیازی نیست دیتابیس را دستی بسازید؛ برنامه دیتابیس `hamnabz` را خودش می‌سازد.
+سرویس MySQL باید روشن باشد (در ویندوز: Services، `MySQL80`، وضعیت Running). برنامه دیگر خودش دیتابیس یا کاربر نمی‌سازد؛ یک‌بار با کاربر `root` (در MySQL Workbench یا با `mysql -u root -p`) این دستورها را اجرا کنید و به‌جای `...` رمزهای دلخواه خودتان را بگذارید:
+
+<div dir="ltr">
+
+```sql
+CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
+CREATE USER 'hamnabz_migrator'@'localhost' IDENTIFIED BY '...';
+CREATE USER 'hamnabz_app'@'localhost' IDENTIFIED BY '...';
+GRANT ALL ON hamnabz.* TO 'hamnabz_migrator'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON hamnabz.* TO 'hamnabz_app'@'localhost';
+```
+
+</div>
+
+دو کاربر جدا برای این است که دسترسی‌ها کمینه بمانند:
+
+- کاربر `hamnabz_migrator`: فقط Flyway با آن کار می‌کند (ساخت و تغییر جدول‌ها و تریگرها).
+- کاربر `hamnabz_app`: برنامه هنگام اجرا با آن به دیتابیس وصل می‌شود و فقط به داده دسترسی دارد، نه به تغییر ساختار.
+
+جدول `audit_logs` با migration `V7` در سطح دیتابیس غیرقابل‌ویرایش می‌شود (تریگر روی `UPDATE` و `DELETE`). بنابراین `GRANT` بالا برای `hamnabz_app` همان دسترسی‌های معمول است و نیازی به استثنا برای این جدول ندارد؛ هر `UPDATE` یا `DELETE` روی آن با خطا رد می‌شود.
+
+> اگر هنگام اجرای `V7` خطایی شبیه `You do not have the SUPER privilege and binary logging is enabled` (خطای ۱۴۱۹) دیدید، یک‌بار با `root` این دستور را اجرا کنید (فقط برای سیستم توسعهٔ محلی) و برنامه را دوباره اجرا کنید: `SET GLOBAL log_bin_trust_function_creators = 1;`
 
 **۳. ساخت فایل تنظیمات شخصی**
 
-در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `application-local.properties`. سپس مقدارها را پر کنید:
+در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `application-local.properties`. آدرس دیتابیس در همان فایل آمده و معمولاً نیازی به تغییر ندارد. فقط رمزها و مقدارهای زیر را پر کنید:
 
 <div dir="ltr">
 
 ```properties
-spring.datasource.username=root
-spring.datasource.password=رمز-MySQL-شما
+# کاربر برنامه (همان hamnabz_app که در گام ۲ ساختید)
+spring.datasource.username=hamnabz_app
+spring.datasource.password=رمز-hamnabz_app
 
-# حساب مدیر سامانه (برای هماهنگی با Postman این مقدارها را بگذارید)
-admin.username=ayda
-admin.password=Ayda@12345
+# کاربر migration برای Flyway (همان hamnabz_migrator)
+spring.flyway.user=hamnabz_migrator
+spring.flyway.password=رمز-hamnabz_migrator
+
+# حساب مدیر سامانه
+admin.username=admin
+admin.password=رمز-دلخواه-مدیر
 
 # حداقل ۳۲ کاراکتر انگلیسی
 jwt.secret=یک-متن-طولانی-و-دلخواه-حداقل-۳۲-کاراکتر
 ```
 
 </div>
+
+برای اجرای کالکشن Postman، مقدار `admin.username` و `admin.password` را با اطلاعات درخواست «Login - admin» در کالکشن یکی کنید (یا آن درخواست را مطابق مقدارهای خودتان تغییر دهید).
 
 **ساخت `jwt.secret` با ترمینال:** مقدار به‌صورت متن خام استفاده می‌شود، پس هر رشتهٔ تصادفی انگلیسی با حداقل ۳۲ کاراکتر کافی است.
 
@@ -80,9 +114,9 @@ openssl rand -base64 48
 
 خروجی را بدون فاصله و کوتیشن جلوی `jwt.secret=` بگذارید. با تغییر آن، برنامه را Restart کنید (توکن‌های قبلی نامعتبر می‌شوند و باید دوباره وارد شوید).
 
-> این فایل در `.gitignore` است و **هرگز** نباید commit شود (رمز شما در آن است). رمز ادمین و `jwt.secret` را هم در `application.properties` یا هر فایل دیگری که commit می‌شود نگذارید.
+> فایل `application-local.properties` در `.gitignore` است و **هرگز** نباید commit شود (رمزهای شما در آن است). رمزهای دیتابیس، رمز ادمین و `jwt.secret` را در `application.properties`، `application-example.properties` یا هر فایل دیگری که commit می‌شود نگذارید. فایل example فقط باید مقدار خالی یا placeholder داشته باشد.
 
-> هر سه مقدار `admin.username`، `admin.password` و `jwt.secret` الزامی‌اند؛ بدون آن‌ها برنامه بالا نمی‌آید. اگر `jwt.secret` خالی یا کوتاه‌تر از ۳۲ کاراکتر باشد، ساخت توکن خطا می‌دهد و ورود همهٔ کاربران ناموفق می‌شود.
+> مقدارهای `admin.username`، `admin.password` و `jwt.secret` و همچنین رمز هر دو کاربر دیتابیس الزامی‌اند؛ بدون آن‌ها برنامه بالا نمی‌آید. اگر خطای `Access denied` برای `hamnabz_app` یا `hamnabz_migrator` دیدید، رمزها و `GRANT`های گام ۲ را بررسی کنید. اگر `jwt.secret` خالی یا کوتاه‌تر از ۳۲ کاراکتر باشد، ساخت توکن خطا می‌دهد و ورود همهٔ کاربران ناموفق می‌شود.
 
 **۴. اجرا**
 
@@ -95,7 +129,7 @@ openssl rand -base64 48
 | ویندوز | <div dir="ltr"> `.\mvnw.cmd spring-boot:run` </div> |
 | لینوکس و مک | <div dir="ltr"> `./mvnw spring-boot:run` </div> |
 
-در لاگ باید خبر اجرای موفق همهٔ migrationها (`V1` تا `V5` در پوشهٔ `db/migration`) و در آخر `Started DemoApplication` را ببینید.
+در لاگ باید خبر اجرای موفق همهٔ migrationهای پوشهٔ `db/migration` و در آخر `Started DemoApplication` را ببینید.
 
 **۵. باز کردن سایت**
 
@@ -104,7 +138,7 @@ openssl rand -base64 48
 <div dir="ltr">
 
 ```
-http://localhost:8080/Front-end/index.html
+http://localhost:8080/frontend/index.html
 ```
 
 </div>
@@ -120,27 +154,99 @@ http://localhost:8080/Front-end/index.html
 | بیمار | `pat.reza`، `pat.fatemeh`، `pat.amir` | رضا چند نوبت و اطلاعات پزشکی دارد |
 | پزشک (تأییدشده) | `dr.rahimi`، `dr.karimi`، `dr.ahmadi` | |
 | پزشک (در انتظار تأیید) | `dr.pending` | برای دمو صفحهٔ درخواست‌های مدیر |
-| منشی | `sec.zahra` (دکتر رحیمی)، `sec.narges` (دکتر کریمی) | ورود منشی فعلاً با داده محلی فرانت است |
+| منشی | `sec.zahra` (دکتر رحیمی)، `sec.narges` (دکتر کریمی) | از داده‌های نمونه (migration `V2`) هستند و با همان رمز دمو وارد می‌شوند |
 | مدیر سامانه | همان `admin.username` | با رمزی که در `admin.password` گذاشتید (توسط برنامه ساخته می‌شود) |
 
-> **ورود منشی:** حساب‌های `sec.zahra` و `sec.narges` فقط در دیتابیس هستند و لاگین منشی فعلاً با داده محلی مرورگر (`localStorage`) انجام می‌شود؛ بنابراین با این نام‌ها مستقیم وارد نمی‌شوید (پیام «حساب منشی یافت نشد یا غیرفعال است»). برای تست: ابتدا با حساب پزشک (مثلاً `dr.rahimi`) وارد شوید، از منوی «منشی» یک حساب بسازید (رمز حداقل ۸ کاراکتر)، خارج شوید و با نقش «منشی» و همان نام کاربری و رمز وارد شوید. این حساب‌ها فقط در همان مرورگر می‌مانند و با پاک‌شدن داده‌های سایت از بین می‌روند.
+> **منشی‌ها:** حساب‌های منشی از داده‌های نمونه‌اند و هر کدام فقط به پزشک خودشان متصل‌اند. برای ورود، نقش «منشی» را انتخاب کنید و با نام کاربری بالا و رمز دمو وارد شوید.
 
-زمان نوبت‌های دمو از لحظهٔ اجرای اولین migration محاسبه می‌شود (از فردا به بعد). اگر چند روز گذشت و زمان‌ها قدیمی شد، دیتابیس را پاک کنید و برنامه را دوباره اجرا کنید:
+نوبت‌های دمو با migration `V9` دو سال به آینده منتقل می‌شوند تا همیشه قابل رزرو باشند. اگر به هر دلیل زمان‌ها قدیمی شد، دیتابیس را پاک و دوباره بسازید.
+
+### حذف دیتابیس و اجرای مجدد
+
+چون برنامه دیگر خودش دیتابیس نمی‌سازد، این کار را باید با `root` انجام دهید:
+
+1. دیتابیس را پاک و دوباره بسازید:
 
 <div dir="ltr">
 
 ```sql
 DROP DATABASE hamnabz;
+CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
 ```
+
+</div>
+
+2. برنامه را دوباره اجرا کنید تا Flyway همهٔ migrationها را از `V1` اجرا کند.
+
+دسترسی‌های `hamnabz_app` و `hamnabz_migrator` روی `hamnabz.*` با پاک‌شدن دیتابیس از بین نمی‌روند؛ پس لازم نیست `GRANT`ها را دوباره بزنید.
+
+## مستندات API (Swagger)
+
+با اجرای برنامه:
+
+- رابط کاربری: `http://localhost:8080/swagger-ui/index.html`
+- فایل OpenAPI (JSON): `http://localhost:8080/v3/api-docs`
+
+برای ذخیرهٔ JSON در `docs/openapi.json` (در PowerShell از `curl.exe` استفاده کنید، چون `curl` نام مستعار Invoke-WebRequest است):
+
+<div dir="ltr">
+
+```powershell
+curl.exe -s http://localhost:8080/v3/api-docs -o docs/openapi.json
+```
+
+</div>
+
+برای تست endpointهای محافظت‌شده، ابتدا با `/api/auth/login` توکن بگیرید، سپس روی Authorize بزنید و توکن را **بدون** کلمهٔ `Bearer` وارد کنید.
+
+## تست‌ها و گزارش پوشش کد
+
+<div dir="ltr">
+
+```bash
+.\mvnw.cmd test      # تست‌های واحد (JUnit 5 / Mockito)؛ تست‌های SpringBootTest به MySQL و تنظیمات local نیاز دارند
+.\mvnw.cmd verify    # تست‌ها + گزارش پوشش JaCoCo
+```
+
+</div>
+
+- گزارش پوشش کد بعد از `./mvnw verify` در `target/site/jacoco/index.html` ساخته می‌شود (NFR-35).
+- تست‌های خودکار API (Python): برنامه را اجرا کنید و سپس:
+
+<div dir="ltr">
+
+```bashpip 
+install -r tests/api/requirements.txt
+# اختیاری: برای تست‌های مخصوص مدیر
+#   ADMIN_USERNAME و ADMIN_PASSWORD را برابر admin.username و admin.password بگذارید
+pytest tests/api -v
+```
+
+</div>
+
+## یکپارچه‌سازی مداوم (CI)
+
+فایل `.github/workflows/ci.yml` روی هر push و pull request به شاخه‌های `develop` و `main` اجرا می‌شود: سرویس `mysql:8` و JDK 17 را بالا می‌آورد، `./mvnw verify` را اجرا می‌کند، برنامه را می‌سازد و بالا می‌آورد، تا آماده‌شدن آن صبر می‌کند (حلقهٔ `curl` روی `/api/public/doctors`) و در آخر `pytest tests/api` را اجرا می‌کند. گزارش JaCoCo به‌صورت artifact ذخیره می‌شود.
+
+برنامه تنظیمات را از متغیرهای محیطی هم می‌خواند (Spring آن‌ها را خودکار به property متناظر وصل می‌کند):
+
+<div dir="ltr">
+
+| متغیر محیطی | property |
+| --- | --- |
+| `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` | `spring.datasource.*` |
+| `SPRING_FLYWAY_USER` / `SPRING_FLYWAY_PASSWORD` | `spring.flyway.user` / `.password` |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin.username` / `admin.password` |
+| `JWT_SECRET` (حداقل ۳۲ کاراکتر) | `jwt.secret` |
 
 </div>
 
 ## فرانت‌اند
 
-- فایل‌های فرانت **فقط** در `src/main/resources/static/Front-end` هستند و همین نسخه توسط Spring سرو می‌شود.
+- فایل‌های فرانت **فقط** در `src/main/resources/static/frontend` هستند و همین نسخه توسط Spring سرو می‌شود.
 - لایهٔ ارتباط با بک‌اند در `js/core/api.js` است و باید در هر صفحه بعد از `config.js` و قبل از `storage.js` لود شود.
 - توکن ورود در `sessionStorage` نگه‌داری می‌شود و با خروج پاک می‌شود.
 - بعد از هر تغییر در فایل‌های فرانت، برنامه را Restart کنید (فایل‌ها از `target/classes` سرو می‌شوند) و مرورگر را با Ctrl+Shift+R رفرش کنید.
-- بخش‌هایی که هنوز به API وصل نشده‌اند (منشی، مدیر، برنامه و مرخصی پزشک) با داده محلی (`localStorage`) کار می‌کنند. endpointهای لازم برای آن‌ها هنوز در بک‌اند نیست: ساخت و مدیریت حساب منشی، و ثبت مرخصی پزشک.
+- بخش‌هایی که هنوز به API وصل نشده‌اند (مدیر، برنامه و مرخصی پزشک) با داده محلی (`localStorage`) کار می‌کنند.
 
 </div>

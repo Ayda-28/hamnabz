@@ -43,6 +43,7 @@ class VisitServiceTest {
     private PrescriptionVersionRepository prescriptionVersions;
     private UserRepository users;
     private AuditLogService audit;
+    private NotificationService notifications;
     private VisitService service;
 
     private Doctor doctor;
@@ -57,8 +58,9 @@ class VisitServiceTest {
         prescriptionVersions = mock(PrescriptionVersionRepository.class);
         users = mock(UserRepository.class);
         audit = mock(AuditLogService.class);
+        notifications = mock(NotificationService.class);
         service = new VisitService(appointments, visits, visitVersions, prescriptions,
-                prescriptionVersions, users, audit);
+                prescriptionVersions, users, audit, notifications);
 
         doctor = TestData.doctor(DOCTOR_ID, TestData.user(70L, "سارا", "رضایی", "09120000007"), "قلب");
         patient = TestData.patient(1L, TestData.user(200L, "علی", "احمدی", "09120000001"));
@@ -105,6 +107,8 @@ class VisitServiceTest {
         // بدون نسخه، رویداد ثبت نسخه لاگ نمی‌شود
         verify(audit, never()).log(any(), any(), eq("RECORD_PRESCRIPTION"), any(), any(), any());
         verifyNoInteractions(prescriptionVersions);
+        // ثبت اول ویزیت ویرایش نیست، پس بیمار اعلان نمی‌گیرد
+        verifyNoInteractions(notifications);
     }
 
     @Test
@@ -134,6 +138,8 @@ class VisitServiceTest {
         verify(appointments, never()).save(any());
         verify(visits, never()).save(any());
         verify(prescriptions, never()).save(any());
+        // ویرایش ویزیت باید به بیمار اعلان بدهد
+        verify(notifications).createNotification(eq(patient.getUser()), eq(a), eq("VISIT_EDITED"), anyString());
     }
 
     @Test

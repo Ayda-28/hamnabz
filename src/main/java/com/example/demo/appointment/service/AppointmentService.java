@@ -1,25 +1,40 @@
 package com.example.demo.appointment.service;
 
+import com.example.demo.appointment.dto.AppointmentView;
+import com.example.demo.appointment.dto.StaffBookRequest;
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Appointment;
 import com.example.demo.entity.Patient;
 import com.example.demo.entity.TimeSlot;
 import com.example.demo.entity.User;
 import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.entity.enums.SlotStatus;
 import com.example.demo.repository.AppointmentRepository;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.service.NotificationService;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.List;
-
 @Service
 public class AppointmentService {
+
+    /** حداقل فاصله‌ی دو نوبت یک بیمار در یک روز (دقیقه). در مرحله‌ی NFR-24 به تنظیمات منتقل می‌شود. */
+    private static final long MIN_GAP_MINUTES = 60;
+
+    /** پیام یکسان برای «کد ملی ناشناخته» و «موبایل ناهماهنگ» تا وجود بیماران فاش نشود. */
+    private static final String PATIENT_NOT_FOUND =
+            "بیماری با این مشخصات یافت نشد. بیمار باید ابتدا در سامانه ثبت‌نام کند.";
+
+    /** پیام یکسان برای رزرو هم‌زمان (دفاع در برابر تداخل unique constraint). */
+    private static final String CONCURRENT_BOOKING =
+            "این زمان همین الان توسط فرد دیگری رزرو شد. زمان دیگری انتخاب کنید.";
 
     private final AppointmentRepository appointmentRepository;
     private final TimeSlotRepository timeSlotRepository;
@@ -39,57 +54,129 @@ public class AppointmentService {
         this.notificationService = notificationService;
     }
 
+    // ---------------- رزرو توسط خود بیمار
+
     @Transactional
     public String bookAppointment(Long userId, Long slotId) {
-        // قفل ردیف: دو بیمار نمی‌توانند هم‌زمان یک زمان را بگیرند
-        TimeSlot slot = timeSlotRepository.findByIdForUpdate(slotId)
-                .orElseThrow(() -> new RuntimeException("زمان یافت نشد"));
-
-        if (slot.getStatus() != SlotStatus.AVAILABLE) {
-            throw new RuntimeException("این زمان قبلاً رزرو شده یا مسدود است");
-        }
-
-        if (slot.getStartAt().isBefore(LocalDateTime.now())) {
-            throw new RuntimeException("این زمان گذشته است");
-        }
+        TimeSlot slot = lockSlot(slotId);
+        requireBookable(slot);
 
         Patient patient = patientRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("بیمار یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "بیمار یافت نشد"));
+        User bookedBy = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "کاربر یافت نشد"));
 
-        // قانون تداخل: بیمار دو نوبت با فاصله کمتر از 1 ساعت در یک روز نداشته باشد
-        List<Appointment> patientAppointments =
-                appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(patient.getId());
-        for (Appointment appt : patientAppointments) {
-            if (appt.getStatus() == AppointmentStatus.RESERVED) {
-                if (appt.getSlot().getStartAt().toLocalDate().equals(slot.getStartAt().toLocalDate())) {
-                    long diffInMinutes = Math.abs(
-                            Duration.between(appt.getSlot().getStartAt(), slot.getStartAt()).toMinutes());
-                    if (diffInMinutes < 60) {
-                        throw new RuntimeException("شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
-                    }
-                }
-            }
+        try {
+            reserve(patient, slot, bookedBy,
+                    "شما در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارید.");
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(HttpStatus.CONFLICT, CONCURRENT_BOOKING);
         }
 
-        User bookedBy = userRepository.findById(userId).orElseThrow();
+        notificationService.createNotification(userId, "نوبت شما با موفقیت رزرو شد.");
+        notificationService.createNotification(slot.getDoctor().getUser().getId(),
+                "یک نوبت جدید برای شما ثبت شد.");
+        return "نوبت با موفقیت رزرو شد";
+    }
 
+    // ---------------- ثبت توسط پزشک یا منشی (FR-28)
+
+    @Transactional
+    public AppointmentView bookByStaff(Long staffUserId, Long staffDoctorId, StaffBookRequest request) {
+        TimeSlot slot = lockSlot(request.slotId());
+        if (!slot.getDoctor().getId().equals(staffDoctorId)) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "این زمان متعلق به پزشک شما نیست");
+        }
+        Patient patient = findRegisteredPatient(request.nationalCode(), request.phone());
+        requireBookable(slot);
+
+        User staff = userRepository.findById(staffUserId)
+                .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "کاربر یافت نشد"));
+
+        Appointment appointment;
+        try {
+            appointment = reserve(patient, slot, staff,
+                    "این بیمار در همین روز نوبت دیگری با فاصله کمتر از یک ساعت دارد");
+        } catch (DataIntegrityViolationException e) {
+            throw new BusinessException(HttpStatus.CONFLICT, CONCURRENT_BOOKING);
+        }
+
+        notificationService.createNotification(patient.getUser(), appointment,
+                "APPOINTMENT_CREATED", "نوبت شما توسط مرکز ثبت شد.");
+        User doctorUser = slot.getDoctor().getUser();
+        if (!doctorUser.getId().equals(staffUserId)) {
+            notificationService.createNotification(doctorUser, appointment,
+                    "APPOINTMENT_CREATED", "یک نوبت جدید توسط منشی برای شما ثبت شد.");
+        }
+        return AppointmentView.from(appointment);
+    }
+
+    // ---------------- کمکی
+
+    /** زمان را با قفل ردیف می‌گیرد تا دو رزرو هم‌زمان یک زمان را نگیرند. */
+    private TimeSlot lockSlot(Long slotId) {
+        return timeSlotRepository.findByIdForUpdate(slotId)
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "زمان یافت نشد"));
+    }
+
+    /**
+     * قابلیت رزرو را چک می‌کند: وضعیت زمان، گذشته نبودن، و تأیید شدن پزشک.
+     * (NFR-22: رزرو فقط با پزشک تأییدشده)
+     */
+    private void requireBookable(TimeSlot slot) {
+        requireApprovedDoctor(slot);
+        if (slot.getStatus() != SlotStatus.AVAILABLE) {
+            throw new BusinessException(HttpStatus.CONFLICT,
+                    "این زمان قبلاً رزرو شده یا مسدود است");
+        }
+        if (slot.getStartAt().isBefore(LocalDateTime.now())) {
+            throw new BusinessException(HttpStatus.CONFLICT, "این زمان گذشته است");
+        }
+    }
+
+    /**
+     * NFR-22: رزرو فقط با پزشک تأییدشده (APPROVED).
+     * اگر پزشک PENDING، REJECTED یا INACTIVE باشد، ۴۰۹ با پیام «پزشک فعال نیست» برمی‌گردد.
+     */
+    private void requireApprovedDoctor(TimeSlot slot) {
+        var doctor = slot.getDoctor();
+        if (doctor == null || doctor.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            throw new BusinessException(HttpStatus.CONFLICT, "پزشک فعال نیست");
+        }
+    }
+
+    private Patient findRegisteredPatient(String nationalCode, String phone) {
+        Patient patient = patientRepository.findByNationalCode(nationalCode)
+                .filter(p -> phone.equals(p.getUser().getPhone()))
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, PATIENT_NOT_FOUND));
+        User user = patient.getUser();
+        if (!user.isActive() || user.getDeletedAt() != null) {
+            throw new BusinessException(HttpStatus.CONFLICT,
+                    "حساب این بیمار غیرفعال است و نمی‌توان برایش نوبت ثبت کرد");
+        }
+        return patient;
+    }
+
+    /** قانون تداخل را بررسی می‌کند، نوبت را می‌سازد و زمان را «رزروشده» می‌کند. */
+    private Appointment reserve(Patient patient, TimeSlot slot, User bookedBy, String clashMessage) {
+        for (Appointment existing : appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(patient.getId())) {
+            if (existing.getStatus() != AppointmentStatus.RESERVED) {
+                continue;
+            }
+            LocalDateTime other = existing.getSlot().getStartAt();
+            boolean sameDay = other.toLocalDate().equals(slot.getStartAt().toLocalDate());
+            if (sameDay && Math.abs(Duration.between(other, slot.getStartAt()).toMinutes()) < MIN_GAP_MINUTES) {
+                throw new BusinessException(HttpStatus.CONFLICT, clashMessage);
+            }
+        }
         Appointment appointment = new Appointment();
         appointment.setPatient(patient);
         appointment.setSlot(slot);
         appointment.setBookedBy(bookedBy);
         appointment.setStatus(AppointmentStatus.RESERVED);
-
         slot.setStatus(SlotStatus.BOOKED);
         timeSlotRepository.save(slot);
         appointmentRepository.save(appointment);
-
-        // اعلان برای بیمار
-        notificationService.createNotification(userId, "نوبت شما با موفقیت رزرو شد.");
-
-        // اعلان برای پزشک
-        Long doctorUserId = slot.getDoctor().getUser().getId();
-        notificationService.createNotification(doctorUserId, "یک نوبت جدید برای شما ثبت شد.");
-
-        return "نوبت با موفقیت رزرو شد";
+        return appointment;
     }
 }

@@ -1,15 +1,20 @@
 package com.example.demo.user.service;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.user.dto.AdminDoctorView;
 import com.example.demo.user.dto.AdminReviewRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class AdminService {
@@ -25,8 +30,16 @@ public class AdminService {
         this.auditLogService = auditLogService;
     }
 
-    public List<Doctor> getPendingDoctors() {
-        return doctorRepository.findByApprovalStatus(ApprovalStatus.PENDING);
+    public List<AdminDoctorView> getPendingDoctors() {
+        return doctorRepository.findByApprovalStatus(ApprovalStatus.PENDING).stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<AdminDoctorView> getAllDoctors() {
+        return doctorRepository.findAll().stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
     }
 
     @Transactional
@@ -38,6 +51,9 @@ public class AdminService {
             doctor.setApprovalStatus(ApprovalStatus.APPROVED);
             doctor.setRejectionReason(null);
         } else {
+            if (request.rejectionReason == null || request.rejectionReason.trim().isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "دلیل رد الزامی است");
+            }
             doctor.setApprovalStatus(ApprovalStatus.REJECTED);
             doctor.setRejectionReason(request.rejectionReason);
         }
@@ -46,16 +62,11 @@ public class AdminService {
         doctor.setReviewedAt(LocalDateTime.now());
         doctorRepository.save(doctor);
 
-        // FR-47: تأیید یا رد پزشک
         auditLogService.log(adminId, null,
                 request.approve ? AuditLogService.APPROVE_DOCTOR : AuditLogService.REJECT_DOCTOR,
                 "doctor", doctor.getId(), null);
 
         return request.approve ? "پزشک تأیید شد" : "درخواست پزشک رد شد";
-    }
-
-    public List<Doctor> getAllDoctors() {
-        return doctorRepository.findAll();
     }
 
     @Transactional
@@ -68,10 +79,26 @@ public class AdminService {
 
         doctorRepository.save(doctor);
 
-        // FR-47: غیرفعال‌سازی (یا فعال‌سازی دوباره) پزشک
         auditLogService.log(adminId, null,
                 reactivated ? AuditLogService.ACTIVATE_DOCTOR : AuditLogService.DEACTIVATE_DOCTOR,
                 "doctor", doctor.getId(), null);
         return "وضعیت پزشک با موفقیت تغییر کرد";
+    }
+
+    private AdminDoctorView toDto(Doctor doctor) {
+        return new AdminDoctorView(
+                doctor.getId(),
+                doctor.getUser().getFirstName() + " " + doctor.getUser().getLastName(),
+                doctor.getUser().getPhone(),
+                doctor.getMedicalLicenseNo(),
+                doctor.getSpecialty(),
+                doctor.getClinicName(),
+                doctor.getExperienceYears(),
+                doctor.getEducation(),
+                doctor.getApprovalStatus(),
+                doctor.getRejectionReason(),
+                doctor.getReviewedAt(),
+                doctor.getCreatedAt()
+        );
     }
 }
