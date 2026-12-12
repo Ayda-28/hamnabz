@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AccessRevocationServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.service</a> &gt; <span class="el_source">AccessRevocationServiceTest.java</span></div><h1>AccessRevocationServiceTest.java</h1><pre class="source lang-java linenums">package com.example.demo.user.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.TestData;
+import com.example.demo.entity.AccessRevocation;
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.Patient;
+import com.example.demo.repository.AccessRevocationRepository;
+import com.example.demo.repository.DoctorRepository;
+import com.example.demo.repository.PatientRepository;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+<span class="fc" id="L22">class AccessRevocationServiceTest {</span>
+
+    private AccessRevocationRepository repository;
+    private PatientRepository patientRepository;
+    private DoctorRepository doctorRepository;
+    private AccessRevocationService service;
+
+    private Patient patient;
+    private Doctor doctor;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L34">        repository = mock(AccessRevocationRepository.class);</span>
+<span class="fc" id="L35">        patientRepository = mock(PatientRepository.class);</span>
+<span class="fc" id="L36">        doctorRepository = mock(DoctorRepository.class);</span>
+<span class="fc" id="L37">        service = new AccessRevocationService(repository, patientRepository, doctorRepository);</span>
+
+<span class="fc" id="L39">        patient = TestData.patient(1L, TestData.user(10L, &quot;علی&quot;, &quot;احمدی&quot;, &quot;09120000001&quot;));</span>
+<span class="fc" id="L40">        doctor = TestData.doctor(7L, TestData.user(70L, &quot;سارا&quot;, &quot;رضایی&quot;, &quot;09120000007&quot;), &quot;قلب&quot;);</span>
+<span class="fc" id="L41">        when(patientRepository.findById(1L)).thenReturn(Optional.of(patient));</span>
+<span class="fc" id="L42">        when(doctorRepository.findById(7L)).thenReturn(Optional.of(doctor));</span>
+<span class="fc" id="L43">    }</span>
+
+    @Test
+    void revokeCreatesActiveRevocation() {
+<span class="fc" id="L47">        when(repository.findByPatientIdAndDoctorId(1L, 7L)).thenReturn(Optional.empty());</span>
+
+<span class="fc" id="L49">        service.revoke(1L, 7L);</span>
+
+<span class="fc" id="L51">        ArgumentCaptor&lt;AccessRevocation&gt; captor = ArgumentCaptor.forClass(AccessRevocation.class);</span>
+<span class="fc" id="L52">        verify(repository).save(captor.capture());</span>
+<span class="fc" id="L53">        AccessRevocation saved = captor.getValue();</span>
+<span class="fc" id="L54">        assertSame(patient, saved.getPatient());</span>
+<span class="fc" id="L55">        assertSame(doctor, saved.getDoctor());</span>
+<span class="fc" id="L56">        assertNotNull(saved.getRevokedAt());</span>
+<span class="fc" id="L57">        assertNull(saved.getRestoredAt());</span>
+<span class="fc" id="L58">    }</span>
+
+    @Test
+    void revokeAgainReactivatesRestoredRevocation() {
+<span class="fc" id="L62">        AccessRevocation old = new AccessRevocation();</span>
+<span class="fc" id="L63">        old.setId(3L);</span>
+<span class="fc" id="L64">        old.setPatient(patient);</span>
+<span class="fc" id="L65">        old.setDoctor(doctor);</span>
+<span class="fc" id="L66">        old.setRevokedAt(LocalDateTime.now().minusDays(3));</span>
+<span class="fc" id="L67">        old.setRestoredAt(LocalDateTime.now().minusDays(1));</span>
+<span class="fc" id="L68">        when(repository.findByPatientIdAndDoctorId(1L, 7L)).thenReturn(Optional.of(old));</span>
+
+<span class="fc" id="L70">        service.revoke(1L, 7L);</span>
+
+<span class="fc" id="L72">        assertNull(old.getRestoredAt());</span>
+<span class="fc" id="L73">        verify(repository).save(old);</span>
+<span class="fc" id="L74">    }</span>
+
+    @Test
+    void revokeWhenAlreadyRevokedDoesNothing() {
+<span class="fc" id="L78">        AccessRevocation active = new AccessRevocation();</span>
+<span class="fc" id="L79">        active.setId(3L);</span>
+<span class="fc" id="L80">        active.setRevokedAt(LocalDateTime.now().minusDays(1));</span>
+<span class="fc" id="L81">        when(repository.findByPatientIdAndDoctorId(1L, 7L)).thenReturn(Optional.of(active));</span>
+
+<span class="fc" id="L83">        service.revoke(1L, 7L);</span>
+
+<span class="fc" id="L85">        verify(repository, never()).save(any());</span>
+<span class="fc" id="L86">    }</span>
+
+    @Test
+    void revokeUnknownDoctorIsNotFound() {
+<span class="fc" id="L90">        when(doctorRepository.findById(99L)).thenReturn(Optional.empty());</span>
+
+<span class="pc" id="L92">        var ex = assertThrows(ResponseStatusException.class, () -&gt; service.revoke(1L, 99L));</span>
+
+<span class="fc" id="L94">        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());</span>
+<span class="fc" id="L95">        verify(repository, never()).save(any());</span>
+<span class="fc" id="L96">    }</span>
+
+    @Test
+    void restoreSetsRestoredAt() {
+<span class="fc" id="L100">        AccessRevocation revocation = new AccessRevocation();</span>
+<span class="fc" id="L101">        revocation.setRevokedAt(LocalDateTime.now().minusDays(1));</span>
+<span class="fc" id="L102">        when(repository.findByPatientIdAndDoctorId(1L, 7L)).thenReturn(Optional.of(revocation));</span>
+
+<span class="fc" id="L104">        service.restore(1L, 7L);</span>
+
+<span class="fc" id="L106">        assertNotNull(revocation.getRestoredAt());</span>
+<span class="fc" id="L107">        verify(repository).save(revocation);</span>
+<span class="fc" id="L108">    }</span>
+
+    @Test
+    void restoreWithoutRevocationIsNotFound() {
+<span class="fc" id="L112">        when(repository.findByPatientIdAndDoctorId(1L, 7L)).thenReturn(Optional.empty());</span>
+
+<span class="pc" id="L114">        var ex = assertThrows(ResponseStatusException.class, () -&gt; service.restore(1L, 7L));</span>
+
+<span class="fc" id="L116">        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());</span>
+<span class="fc" id="L117">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

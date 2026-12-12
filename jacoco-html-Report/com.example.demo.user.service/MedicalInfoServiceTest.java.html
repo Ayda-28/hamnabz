@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicalInfoServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.service</a> &gt; <span class="el_source">MedicalInfoServiceTest.java</span></div><h1>MedicalInfoServiceTest.java</h1><pre class="source lang-java linenums">package com.example.demo.user.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.TestData;
+import com.example.demo.entity.MedicalInfo;
+import com.example.demo.entity.Patient;
+import com.example.demo.entity.enums.MedicalInfoType;
+import com.example.demo.repository.MedicalInfoRepository;
+import com.example.demo.repository.PatientRepository;
+import com.example.demo.user.dto.MedicalInfoRequest;
+import com.example.demo.user.dto.MedicalInfoResponse;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+<span class="fc" id="L21">class MedicalInfoServiceTest {</span>
+
+    private MedicalInfoRepository repository;
+    private PatientRepository patientRepository;
+    private ConsentService consentService;
+    private MedicalInfoService service;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L30">        repository = mock(MedicalInfoRepository.class);</span>
+<span class="fc" id="L31">        patientRepository = mock(PatientRepository.class);</span>
+<span class="fc" id="L32">        consentService = mock(ConsentService.class);</span>
+<span class="fc" id="L33">        service = new MedicalInfoService(repository, patientRepository, consentService);</span>
+
+<span class="fc" id="L35">        Patient patient = TestData.patient(1L, TestData.user(10L, &quot;علی&quot;, &quot;احمدی&quot;, &quot;09120000001&quot;));</span>
+<span class="fc" id="L36">        when(patientRepository.findById(1L)).thenReturn(Optional.of(patient));</span>
+<span class="fc" id="L37">        when(repository.save(any(MedicalInfo.class))).thenAnswer(i -&gt; i.getArgument(0));</span>
+<span class="fc" id="L38">    }</span>
+
+    @Test
+    void addWithoutConsentIsForbidden() {
+<span class="fc" id="L42">        when(consentService.hasAccepted(1L)).thenReturn(false);</span>
+<span class="fc" id="L43">        var request = new MedicalInfoRequest(MedicalInfoType.DISEASE, &quot;فشار خون&quot;, null, false);</span>
+
+<span class="pc" id="L45">        var ex = assertThrows(ResponseStatusException.class, () -&gt; service.add(1L, request));</span>
+
+<span class="fc" id="L47">        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());</span>
+<span class="fc" id="L48">        verify(repository, never()).save(any());</span>
+<span class="fc" id="L49">    }</span>
+
+    @Test
+    void drugAllergyFlagIsKeptOnlyForAllergyType() {
+<span class="fc" id="L53">        when(consentService.hasAccepted(1L)).thenReturn(true);</span>
+
+<span class="fc" id="L55">        MedicalInfoResponse allergy = service.add(1L,</span>
+                new MedicalInfoRequest(MedicalInfoType.ALLERGY, &quot;پنی‌سیلین&quot;, &quot;  &quot;, true));
+<span class="fc" id="L57">        MedicalInfoResponse medication = service.add(1L,</span>
+                new MedicalInfoRequest(MedicalInfoType.MEDICATION, &quot;آسپرین&quot;, null, true));
+
+<span class="fc" id="L60">        assertTrue(allergy.drugAllergy());</span>
+<span class="fc" id="L61">        assertNull(allergy.note());</span>
+<span class="fc" id="L62">        assertFalse(medication.drugAllergy());</span>
+<span class="fc" id="L63">    }</span>
+
+    @Test
+    void titleAndNoteAreTrimmed() {
+<span class="fc" id="L67">        when(consentService.hasAccepted(1L)).thenReturn(true);</span>
+
+<span class="fc" id="L69">        MedicalInfoResponse response = service.add(1L,</span>
+                new MedicalInfoRequest(MedicalInfoType.DISEASE, &quot;  دیابت  &quot;, &quot;  نوع ۲  &quot;, false));
+
+<span class="fc" id="L72">        assertEquals(&quot;دیابت&quot;, response.title());</span>
+<span class="fc" id="L73">        assertEquals(&quot;نوع ۲&quot;, response.note());</span>
+<span class="fc" id="L74">    }</span>
+
+    @Test
+    void updatingAnotherPatientsRecordIsNotFound() {
+<span class="fc" id="L78">        when(repository.findByIdAndPatientId(10L, 1L)).thenReturn(Optional.empty());</span>
+<span class="fc" id="L79">        var request = new MedicalInfoRequest(MedicalInfoType.DISEASE, &quot;دیابت&quot;, null, false);</span>
+
+<span class="pc" id="L81">        var ex = assertThrows(ResponseStatusException.class, () -&gt; service.update(1L, 10L, request));</span>
+
+<span class="fc" id="L83">        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());</span>
+<span class="fc" id="L84">    }</span>
+
+    @Test
+    void updateChangesOwnRecord() {
+<span class="fc" id="L88">        MedicalInfo info = new MedicalInfo();</span>
+<span class="fc" id="L89">        info.setType(MedicalInfoType.DISEASE);</span>
+<span class="fc" id="L90">        info.setTitle(&quot;قدیمی&quot;);</span>
+<span class="fc" id="L91">        when(repository.findByIdAndPatientId(10L, 1L)).thenReturn(Optional.of(info));</span>
+
+<span class="fc" id="L93">        MedicalInfoResponse response = service.update(1L, 10L,</span>
+                new MedicalInfoRequest(MedicalInfoType.MEDICATION, &quot;متفورمین&quot;, null, false));
+
+<span class="fc" id="L96">        assertEquals(MedicalInfoType.MEDICATION, response.type());</span>
+<span class="fc" id="L97">        assertEquals(&quot;متفورمین&quot;, info.getTitle());</span>
+<span class="fc" id="L98">    }</span>
+
+    @Test
+    void deleteRemovesOwnRecord() {
+<span class="fc" id="L102">        MedicalInfo info = new MedicalInfo();</span>
+<span class="fc" id="L103">        when(repository.findByIdAndPatientId(5L, 1L)).thenReturn(Optional.of(info));</span>
+
+<span class="fc" id="L105">        service.delete(1L, 5L);</span>
+
+<span class="fc" id="L107">        verify(repository).delete(info);</span>
+<span class="fc" id="L108">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
