@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoctorMeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.controller</a> &gt; <span class="el_source">DoctorMeController.java</span></div><h1>DoctorMeController.java</h1><pre class="source lang-java linenums">package com.example.demo.user.controller;
+
+import com.example.demo.entity.Doctor;
+import com.example.demo.repository.DoctorRepository;
+import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.user.dto.DoctorProfileUpdateRequest;
+import com.example.demo.user.service.DoctorService;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
+/** پزشک وضعیت و پروفایل حرفه‌ای خود را می‌بیند و ویرایش می‌کند. */
+@RestController
+@RequestMapping(&quot;/api/doctors/me&quot;)
+public class DoctorMeController {
+
+    private final DoctorRepository doctorRepository;
+    private final DoctorService doctorService;
+    private final CurrentUserProvider currentUserProvider;
+
+    public DoctorMeController(DoctorRepository doctorRepository,
+                              DoctorService doctorService,
+<span class="fc" id="L23">                              CurrentUserProvider currentUserProvider) {</span>
+<span class="fc" id="L24">        this.doctorRepository = doctorRepository;</span>
+<span class="fc" id="L25">        this.doctorService = doctorService;</span>
+<span class="fc" id="L26">        this.currentUserProvider = currentUserProvider;</span>
+<span class="fc" id="L27">    }</span>
+
+    @Operation(summary = &quot;مشاهده‌ی پروفایل و وضعیت درخواست پزشک جاری&quot;,
+            description = &quot;وضعیت تأیید، دلیل رد و اطلاعات حرفه‌ای پزشک جاری را برمی‌گرداند.&quot;)
+    @GetMapping
+    public Doctor me() {
+<span class="fc" id="L33">        Long userId = currentUserProvider.currentUserId();</span>
+<span class="fc" id="L34">        return doctorRepository.findByUserId(userId)</span>
+<span class="fc" id="L35">                .orElseThrow(() -&gt; new RuntimeException(&quot;پزشک یافت نشد&quot;));</span>
+    }
+
+    @Operation(summary = &quot;ویرایش پروفایل حرفه‌ای پزشک تأییدشده&quot;,
+            description = &quot;فقط برای پزشک تأییدشده. پزشک در انتظار یا ردشده ۴۰۳ می‌گیرد.&quot;)
+    @PutMapping
+    public Doctor updateMe(@Valid @RequestBody DoctorProfileUpdateRequest request) {
+        // FR-07: currentDoctorId() برای پزشک تأییدنشده ۴۰۳ برمی‌گرداند.
+<span class="fc" id="L43">        currentUserProvider.currentDoctorId();</span>
+<span class="fc" id="L44">        Long userId = currentUserProvider.currentUserId();</span>
+<span class="fc" id="L45">        return doctorService.updateProfile(userId, request);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

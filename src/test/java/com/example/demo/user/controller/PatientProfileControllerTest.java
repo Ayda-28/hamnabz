@@ -1,7 +1,6 @@
 package com.example.demo.user.controller;
 
 import com.example.demo.security.CurrentUserProvider;
-import com.example.demo.security.CurrentUserService;
 import com.example.demo.security.CustomUserDetailsService;
 import com.example.demo.security.JwtService;
 import com.example.demo.user.dto.PatientProfileResponse;
@@ -29,10 +28,6 @@ class PatientProfileControllerTest {
 
     @MockitoBean
     private CurrentUserProvider currentUserProvider;
-
-    // Required only because the security configuration loads these beans.
-    @MockitoBean
-    private CurrentUserService currentUserService;
 
     @MockitoBean
     private JwtService jwtService;

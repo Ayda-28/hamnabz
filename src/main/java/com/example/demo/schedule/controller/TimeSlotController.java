@@ -3,13 +3,12 @@ package com.example.demo.schedule.controller;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.Secretary;
 import com.example.demo.entity.TimeSlot;
-import com.example.demo.entity.User;
 import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
 import com.example.demo.schedule.service.TimeSlotService;
-import com.example.demo.security.CurrentUserService;
+import com.example.demo.security.CurrentUserProvider;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,21 +28,20 @@ public class TimeSlotController {
     private final TimeSlotService timeSlotService;
     private final DoctorRepository doctorRepository;
     private final SecretaryRepository secretaryRepository;
-    private final CurrentUserService currentUserService;
+    private final CurrentUserProvider currentUserProvider;
 
     public TimeSlotController(TimeSlotService timeSlotService,
-            DoctorRepository doctorRepository,
-            SecretaryRepository secretaryRepository,
-            CurrentUserService currentUserService) {
+                              DoctorRepository doctorRepository,
+                              SecretaryRepository secretaryRepository,
+                              CurrentUserProvider currentUserProvider) {
         this.timeSlotService = timeSlotService;
         this.doctorRepository = doctorRepository;
         this.secretaryRepository = secretaryRepository;
-        this.currentUserService = currentUserService;
+        this.currentUserProvider = currentUserProvider;
     }
 
     private Long extractDoctorId() {
-        User user = currentUserService.getCurrentUser();
-        Long userId = user.getId();
+        Long userId = currentUserProvider.currentUserId();
 
         Doctor doctor = doctorRepository.findByUserId(userId).orElse(null);
         if (doctor != null) {
@@ -71,8 +69,8 @@ public class TimeSlotController {
     @PostMapping("/generate")
     public ResponseEntity<?> generateSlots(@RequestBody TimeSlotGenerateRequest request) {
         Long doctorId = extractDoctorId();
-        User actor = currentUserService.getCurrentUser();
-        List<TimeSlot> slots = timeSlotService.generateSlots(doctorId, actor.getId(), request);
+        Long actorId = currentUserProvider.currentUserId();
+        List<TimeSlot> slots = timeSlotService.generateSlots(doctorId, actorId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "message", "زمان‌ها با موفقیت ثبت شدند",
                 "count", slots.size()
@@ -85,8 +83,8 @@ public class TimeSlotController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         Long doctorId = extractDoctorId();
-        User actor = currentUserService.getCurrentUser();
-        timeSlotService.addLeave(doctorId, actor.getId(), startDate, endDate);
+        Long actorId = currentUserProvider.currentUserId();
+        timeSlotService.addLeave(doctorId, actorId, startDate, endDate);
         return ResponseEntity.ok(Map.of("message", "مرخصی ثبت شد و زمان‌ها مسدود شدند"));
     }
 
@@ -94,7 +92,7 @@ public class TimeSlotController {
     @GetMapping("/doctor/{doctorId}/available")
     public ResponseEntity<?> getAvailableSlots(@PathVariable Long doctorId) {
         LocalDateTime now = LocalDateTime.now();
-        
+
         List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId).stream()
                 .filter(slot -> slot.getStartAt().isAfter(now))
                 .toList();

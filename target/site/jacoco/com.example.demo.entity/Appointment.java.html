@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Appointment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.entity</a> &gt; <span class="el_source">Appointment.java</span></div><h1>Appointment.java</h1><pre class="source lang-java linenums">package com.example.demo.entity;
+
+import jakarta.persistence.*;
+import com.example.demo.entity.enums.AppointmentStatus;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+@Entity
+@Table(name = &quot;appointments&quot;)
+<span class="fc" id="L12">public class Appointment {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;id&quot;)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;slot_id&quot;, nullable = false)
+    private TimeSlot slot;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;patient_id&quot;, nullable = false)
+    private Patient patient;
+
+<span class="fc" id="L27">    @Enumerated(EnumType.STRING)</span>
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = &quot;status&quot;, nullable = false, length = 20)
+    private AppointmentStatus status = AppointmentStatus.RESERVED;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;booked_by&quot;, nullable = false)
+    private User bookedBy;
+
+    @CreationTimestamp
+    @Column(name = &quot;booked_at&quot;, nullable = false, updatable = false)
+    private LocalDateTime bookedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = &quot;cancelled_by&quot;)
+    private User cancelledBy;
+
+    @Column(name = &quot;cancelled_at&quot;)
+    private LocalDateTime cancelledAt;
+
+    @Column(name = &quot;cancel_reason&quot;, length = 200)
+    private String cancelReason;
+
+    public Long getId() {
+<span class="fc" id="L51">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L55">        this.id = id;</span>
+<span class="fc" id="L56">    }</span>
+
+    public TimeSlot getSlot() {
+<span class="fc" id="L59">        return slot;</span>
+    }
+
+    public void setSlot(TimeSlot slot) {
+<span class="fc" id="L63">        this.slot = slot;</span>
+<span class="fc" id="L64">    }</span>
+
+    public Patient getPatient() {
+<span class="fc" id="L67">        return patient;</span>
+    }
+
+    public void setPatient(Patient patient) {
+<span class="fc" id="L71">        this.patient = patient;</span>
+<span class="fc" id="L72">    }</span>
+
+    public AppointmentStatus getStatus() {
+<span class="fc" id="L75">        return status;</span>
+    }
+
+    public void setStatus(AppointmentStatus status) {
+<span class="fc" id="L79">        this.status = status;</span>
+<span class="fc" id="L80">    }</span>
+
+    public User getBookedBy() {
+<span class="nc" id="L83">        return bookedBy;</span>
+    }
+
+    public void setBookedBy(User bookedBy) {
+<span class="fc" id="L87">        this.bookedBy = bookedBy;</span>
+<span class="fc" id="L88">    }</span>
+
+    public LocalDateTime getBookedAt() {
+<span class="nc" id="L91">        return bookedAt;</span>
+    }
+
+    public void setBookedAt(LocalDateTime bookedAt) {
+<span class="nc" id="L95">        this.bookedAt = bookedAt;</span>
+<span class="nc" id="L96">    }</span>
+
+    public User getCancelledBy() {
+<span class="nc" id="L99">        return cancelledBy;</span>
+    }
+
+    public void setCancelledBy(User cancelledBy) {
+<span class="fc" id="L103">        this.cancelledBy = cancelledBy;</span>
+<span class="fc" id="L104">    }</span>
+
+    public LocalDateTime getCancelledAt() {
+<span class="fc" id="L107">        return cancelledAt;</span>
+    }
+
+    public void setCancelledAt(LocalDateTime cancelledAt) {
+<span class="fc" id="L111">        this.cancelledAt = cancelledAt;</span>
+<span class="fc" id="L112">    }</span>
+
+    public String getCancelReason() {
+<span class="fc" id="L115">        return cancelReason;</span>
+    }
+
+    public void setCancelReason(String cancelReason) {
+<span class="fc" id="L119">        this.cancelReason = cancelReason;</span>
+<span class="fc" id="L120">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

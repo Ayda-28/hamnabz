@@ -14,7 +14,7 @@ IMPORT = "import io.swagger.v3.oas.annotations.Operation;"
 # (فایل نسبی از BASE، خط annotation دقیق، summary، description)
 ENTRIES = [
     # ---- user/controller
-    ("user/controller/NotificationController.java", "@GetMapping",
+    ("user/controller/UserNotificationController.java", "@GetMapping",
      "اعلان‌های من", "فهرست اعلان‌های درون‌سیستمی بیمار جاری را برمی‌گرداند."),
     ("user/controller/MedicalInfoController.java", "@GetMapping",
      "فهرست اطلاعات پزشکی", "بیماری‌های قبلی، داروها و حساسیت‌های ثبت‌شده‌ی بیمار جاری را برمی‌گرداند."),
@@ -44,11 +44,11 @@ ENTRIES = [
      "ثبت ویزیت", "نتیجه‌ی ویزیت (وضعیت بیمار، اقدامات درمانی و نسخه‌ی متنی) را برای نوبت مشخص‌شده ثبت می‌کند."),
     ("user/controller/PatientVisitController.java", "@GetMapping",
      "سوابق ویزیت‌های من", "ویزیت‌ها و نسخه‌های ساده‌ی ثبت‌شده‌ی بیمار جاری را فقط‌خواندنی برمی‌گرداند."),
-    ("user/controller/DoctorController.java", "@GetMapping",
+    ("user/controller/PublicDoctorController.java", "@GetMapping",
      "فهرست پزشکان تأییدشده", "فهرست عمومی پزشکان متخصص قلب و عروق با وضعیت تأییدشده را برمی‌گرداند. نیازی به ورود ندارد."),
-    ("user/controller/DoctorProfileController.java", "@GetMapping",
+    ("user/controller/DoctorMeController.java", "@GetMapping",
      "مشاهده‌ی پروفایل پزشک", "اطلاعات حرفه‌ای حساب پزشک جاری را برمی‌گرداند."),
-    ("user/controller/DoctorProfileController.java", "@PutMapping",
+    ("user/controller/DoctorMeController.java", "@PutMapping",
      "ویرایش پروفایل پزشک", "اطلاعات حرفه‌ای قابل تغییر پزشک جاری را به‌روز می‌کند."),
     ("user/controller/PatientAccessController.java", '@GetMapping("/access-doctors")',
      "فهرست پزشکان مرتبط", "پزشکان مرتبط با بیمار جاری و وضعیت دسترسی هر یک را برمی‌گرداند."),

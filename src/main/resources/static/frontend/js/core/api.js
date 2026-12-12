@@ -83,7 +83,7 @@ async function loadMyAppointments() {
 }
 
 async function loadNotes() {
-    const l = await api('/patients/me/notifications');
+    const l = await api('/notifications');
     D.notes = l.filter(n => !n.read).map(n => [n.message, faDate(n.createdAt) + ' ' + hhmm(n.createdAt), S.me.id]);
 }
 async function loadDoctorAppointments() {

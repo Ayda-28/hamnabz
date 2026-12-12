@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Consent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.entity</a> &gt; <span class="el_source">Consent.java</span></div><h1>Consent.java</h1><pre class="source lang-java linenums">package com.example.demo.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+
+@Entity
+@Table(name = &quot;consents&quot;)
+<span class="fc" id="L9">public class Consent {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;id&quot;)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;patient_id&quot;, nullable = false)
+    private Patient patient;
+
+    @Column(name = &quot;consent_version&quot;, nullable = false, length = 10)
+    private String consentVersion;
+
+    @CreationTimestamp
+    @Column(name = &quot;accepted_at&quot;, nullable = false, updatable = false)
+    private LocalDateTime acceptedAt;
+
+    public Long getId() {
+<span class="nc" id="L28">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="nc" id="L32">        this.id = id;</span>
+<span class="nc" id="L33">    }</span>
+
+    public Patient getPatient() {
+<span class="fc" id="L36">        return patient;</span>
+    }
+
+    public void setPatient(Patient patient) {
+<span class="fc" id="L40">        this.patient = patient;</span>
+<span class="fc" id="L41">    }</span>
+
+    public String getConsentVersion() {
+<span class="fc" id="L44">        return consentVersion;</span>
+    }
+
+    public void setConsentVersion(String consentVersion) {
+<span class="fc" id="L48">        this.consentVersion = consentVersion;</span>
+<span class="fc" id="L49">    }</span>
+
+    public LocalDateTime getAcceptedAt() {
+<span class="nc" id="L52">        return acceptedAt;</span>
+    }
+
+    public void setAcceptedAt(LocalDateTime acceptedAt) {
+<span class="nc" id="L56">        this.acceptedAt = acceptedAt;</span>
+<span class="nc" id="L57">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

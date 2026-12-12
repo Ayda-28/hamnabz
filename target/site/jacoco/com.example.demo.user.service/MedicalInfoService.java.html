@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicalInfoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.service</a> &gt; <span class="el_source">MedicalInfoService.java</span></div><h1>MedicalInfoService.java</h1><pre class="source lang-java linenums">package com.example.demo.user.service;
+
+import com.example.demo.entity.MedicalInfo;
+import com.example.demo.entity.Patient;
+import com.example.demo.entity.enums.MedicalInfoType;
+import com.example.demo.repository.MedicalInfoRepository;
+import com.example.demo.repository.PatientRepository;
+import com.example.demo.user.dto.MedicalInfoRequest;
+import com.example.demo.user.dto.MedicalInfoResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+/** ثبت و ویرایش بیماری‌های قبلی، داروها و حساسیت‌ها توسط خود بیمار. */
+@Service
+public class MedicalInfoService {
+
+    private final MedicalInfoRepository medicalInfoRepository;
+    private final PatientRepository patientRepository;
+    private final ConsentService consentService;
+
+    public MedicalInfoService(MedicalInfoRepository medicalInfoRepository,
+                              PatientRepository patientRepository,
+<span class="fc" id="L27">                              ConsentService consentService) {</span>
+<span class="fc" id="L28">        this.medicalInfoRepository = medicalInfoRepository;</span>
+<span class="fc" id="L29">        this.patientRepository = patientRepository;</span>
+<span class="fc" id="L30">        this.consentService = consentService;</span>
+<span class="fc" id="L31">    }</span>
+
+    public List&lt;MedicalInfoResponse&gt; list(Long patientId) {
+<span class="nc" id="L34">        return medicalInfoRepository.findByPatientId(patientId).stream()</span>
+<span class="nc" id="L35">                .map(MedicalInfoResponse::from).toList();</span>
+    }
+
+    @Transactional
+    public MedicalInfoResponse add(Long patientId, MedicalInfoRequest request) {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (!consentService.hasAccepted(patientId)) {</span>
+<span class="fc" id="L41">            throw new ResponseStatusException(HttpStatus.FORBIDDEN, &quot;ابتدا باید رضایت‌نامه را بپذیرید&quot;);</span>
+        }
+<span class="fc" id="L43">        Patient patient = patientRepository.findById(patientId)</span>
+<span class="pc" id="L44">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;بیمار یافت نشد&quot;));</span>
+
+<span class="fc" id="L46">        MedicalInfo info = new MedicalInfo();</span>
+<span class="fc" id="L47">        info.setPatient(patient);</span>
+<span class="fc" id="L48">        apply(info, request);</span>
+<span class="fc" id="L49">        return MedicalInfoResponse.from(medicalInfoRepository.save(info));</span>
+    }
+
+    @Transactional
+    public MedicalInfoResponse update(Long patientId, Long id, MedicalInfoRequest request) {
+<span class="fc" id="L54">        MedicalInfo info = find(patientId, id);</span>
+<span class="fc" id="L55">        apply(info, request);</span>
+<span class="fc" id="L56">        return MedicalInfoResponse.from(medicalInfoRepository.save(info));</span>
+    }
+
+    @Transactional
+    public void delete(Long patientId, Long id) {
+<span class="fc" id="L61">        medicalInfoRepository.delete(find(patientId, id));</span>
+<span class="fc" id="L62">    }</span>
+
+    private MedicalInfo find(Long patientId, Long id) {
+        // فقط ردیف‌های خود بیمار؛ ردیف دیگران «یافت نشد» می‌دهد.
+<span class="fc" id="L66">        return medicalInfoRepository.findByIdAndPatientId(id, patientId)</span>
+<span class="fc" id="L67">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;مورد یافت نشد&quot;));</span>
+    }
+
+    private void apply(MedicalInfo info, MedicalInfoRequest request) {
+<span class="fc" id="L71">        info.setType(request.type());</span>
+<span class="fc" id="L72">        info.setTitle(request.title().trim());</span>
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        String note = request.note() == null ? null : request.note().trim();</span>
+<span class="fc bfc" id="L74" title="All 4 branches covered.">        info.setNote(note == null || note.isEmpty() ? null : note);</span>
+        // حساسیت دارویی فقط وقتی معنا دارد که نوع «حساسیت» باشد (قید ck_minfo_drug_allergy در دیتابیس)
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">        info.setDrugAllergy(request.type() == MedicalInfoType.ALLERGY &amp;&amp; request.drugAllergy());</span>
+<span class="fc" id="L77">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

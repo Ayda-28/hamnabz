@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuditLog.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.entity</a> &gt; <span class="el_source">AuditLog.java</span></div><h1>AuditLog.java</h1><pre class="source lang-java linenums">package com.example.demo.entity;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Immutable;
+
+@Entity
+@Immutable
+@Table(name = &quot;audit_logs&quot;)
+<span class="fc" id="L11">public class AuditLog {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;id&quot;)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = &quot;actor_user_id&quot;)
+    private User actorUser;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = &quot;target_patient_id&quot;)
+    private Patient targetPatient;
+
+    @Column(name = &quot;action&quot;, nullable = false, length = 40)
+    private String action;
+
+    @Column(name = &quot;entity_type&quot;, nullable = false, length = 40)
+    private String entityType;
+
+    @Column(name = &quot;entity_id&quot;, nullable = false)
+    private Long entityId;
+
+    @Column(name = &quot;details&quot;, columnDefinition = &quot;TEXT&quot;)
+    private String details;
+
+    @CreationTimestamp
+    @Column(name = &quot;created_at&quot;, nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    public Long getId() {
+<span class="nc" id="L43">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="nc" id="L47">        this.id = id;</span>
+<span class="nc" id="L48">    }</span>
+
+    public User getActorUser() {
+<span class="fc" id="L51">        return actorUser;</span>
+    }
+
+    public void setActorUser(User actorUser) {
+<span class="fc" id="L55">        this.actorUser = actorUser;</span>
+<span class="fc" id="L56">    }</span>
+
+    public Patient getTargetPatient() {
+<span class="fc" id="L59">        return targetPatient;</span>
+    }
+
+    public void setTargetPatient(Patient targetPatient) {
+<span class="fc" id="L63">        this.targetPatient = targetPatient;</span>
+<span class="fc" id="L64">    }</span>
+
+    public String getAction() {
+<span class="fc" id="L67">        return action;</span>
+    }
+
+    public void setAction(String action) {
+<span class="fc" id="L71">        this.action = action;</span>
+<span class="fc" id="L72">    }</span>
+
+    public String getEntityType() {
+<span class="fc" id="L75">        return entityType;</span>
+    }
+
+    public void setEntityType(String entityType) {
+<span class="fc" id="L79">        this.entityType = entityType;</span>
+<span class="fc" id="L80">    }</span>
+
+    public Long getEntityId() {
+<span class="fc" id="L83">        return entityId;</span>
+    }
+
+    public void setEntityId(Long entityId) {
+<span class="fc" id="L87">        this.entityId = entityId;</span>
+<span class="fc" id="L88">    }</span>
+
+    public String getDetails() {
+<span class="fc" id="L91">        return details;</span>
+    }
+
+    public void setDetails(String details) {
+<span class="fc" id="L95">        this.details = details;</span>
+<span class="fc" id="L96">    }</span>
+
+    public LocalDateTime getCreatedAt() {
+<span class="nc" id="L99">        return createdAt;</span>
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+<span class="nc" id="L103">        this.createdAt = createdAt;</span>
+<span class="nc" id="L104">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

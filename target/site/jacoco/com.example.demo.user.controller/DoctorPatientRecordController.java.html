@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoctorPatientRecordController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.controller</a> &gt; <span class="el_source">DoctorPatientRecordController.java</span></div><h1>DoctorPatientRecordController.java</h1><pre class="source lang-java linenums">package com.example.demo.user.controller;
+
+import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.user.dto.MedicalInfoResponse;
+import com.example.demo.user.dto.VisitRequest;
+import com.example.demo.user.dto.VisitResponse;
+import com.example.demo.user.dto.VisitView;
+import com.example.demo.user.service.PatientRecordService;
+import com.example.demo.user.service.VisitQueryService;
+import com.example.demo.user.service.VisitService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
+
+/** پرونده‌ی بیمار از دید پزشک: اطلاعات پزشکی، ویزیت‌ها و ثبت ویزیت/نسخه. */
+@RestController
+@RequestMapping(&quot;/api/doctors/me&quot;)
+public class DoctorPatientRecordController {
+
+    private final PatientRecordService recordService;
+    private final VisitService visitService;
+    private final VisitQueryService visitQueryService;
+    private final CurrentUserProvider currentUser;
+
+    public DoctorPatientRecordController(PatientRecordService recordService,
+                                         VisitService visitService,
+                                         VisitQueryService visitQueryService,
+<span class="fc" id="L31">                                         CurrentUserProvider currentUser) {</span>
+<span class="fc" id="L32">        this.recordService = recordService;</span>
+<span class="fc" id="L33">        this.visitService = visitService;</span>
+<span class="fc" id="L34">        this.visitQueryService = visitQueryService;</span>
+<span class="fc" id="L35">        this.currentUser = currentUser;</span>
+<span class="fc" id="L36">    }</span>
+
+    @Operation(summary = &quot;مشاهده‌ی اطلاعات پزشکی بیمار مرتبط&quot;, description = &quot;اطلاعات پزشکی پایه‌ی بیمار را فقط برای پزشک مرتبط برمی‌گرداند. هر مشاهده ثبت می‌شود.&quot;)
+    @GetMapping(&quot;/patients/{patientId}/medical-info&quot;)
+    public List&lt;MedicalInfoResponse&gt; medicalInfo(@PathVariable Long patientId) {
+<span class="nc" id="L41">        return recordService.viewMedicalInfo(currentUser.currentUserId(), currentUser.currentDoctorId(), patientId);</span>
+    }
+
+    /** ویزیت‌هایی که همین پزشک برای بیمار ثبت کرده. */
+    @Operation(summary = &quot;مشاهده‌ی ویزیت‌های بیمار&quot;, description = &quot;سوابق ویزیت‌های بیمار را برای پزشک مرتبط برمی‌گرداند.&quot;)
+    @GetMapping(&quot;/patients/{patientId}/visits&quot;)
+    public List&lt;VisitView&gt; patientVisits(@PathVariable Long patientId) {
+<span class="nc" id="L48">        return visitQueryService.forDoctor(currentUser.currentUserId(), currentUser.currentDoctorId(), patientId);</span>
+    }
+
+    /** هر بار فراخوانی یک نسخه‌ی جدید ویزیت می‌سازد و نسخه‌های قبلی می‌مانند (اصلاحیه). */
+    @Operation(summary = &quot;ثبت ویزیت&quot;, description = &quot;نتیجه‌ی ویزیت (وضعیت بیمار، اقدامات درمانی و نسخه‌ی متنی) را برای نوبت مشخص‌شده ثبت می‌کند.&quot;)
+    @PostMapping(&quot;/appointments/{appointmentId}/visit&quot;)
+    @ResponseStatus(HttpStatus.CREATED)
+    public VisitResponse recordVisit(@PathVariable Long appointmentId, @Valid @RequestBody VisitRequest request) {
+<span class="nc" id="L56">        return visitService.record(currentUser.currentUserId(), currentUser.currentDoctorId(), appointmentId, request);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

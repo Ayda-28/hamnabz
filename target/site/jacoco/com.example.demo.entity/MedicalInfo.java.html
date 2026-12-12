@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MedicalInfo.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.entity</a> &gt; <span class="el_source">MedicalInfo.java</span></div><h1>MedicalInfo.java</h1><pre class="source lang-java linenums">package com.example.demo.entity;
+
+import jakarta.persistence.*;
+import com.example.demo.entity.enums.MedicalInfoType;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
+
+@Entity
+@Table(name = &quot;medical_info&quot;)
+<span class="fc" id="L13">public class MedicalInfo {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;id&quot;)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;patient_id&quot;, nullable = false)
+    private Patient patient;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = &quot;type&quot;, nullable = false, length = 20)
+    private MedicalInfoType type;
+
+    @Column(name = &quot;title&quot;, nullable = false, length = 120)
+    private String title;
+
+    @Column(name = &quot;note&quot;, length = 500)
+    private String note;
+
+<span class="fc" id="L35">    @Column(name = &quot;is_drug_allergy&quot;, nullable = false)</span>
+    private boolean drugAllergy = false;
+
+    @CreationTimestamp
+    @Column(name = &quot;created_at&quot;, nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = &quot;updated_at&quot;, nullable = false)
+    private LocalDateTime updatedAt;
+
+    public Long getId() {
+<span class="fc" id="L47">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="nc" id="L51">        this.id = id;</span>
+<span class="nc" id="L52">    }</span>
+
+    public Patient getPatient() {
+<span class="nc" id="L55">        return patient;</span>
+    }
+
+    public void setPatient(Patient patient) {
+<span class="fc" id="L59">        this.patient = patient;</span>
+<span class="fc" id="L60">    }</span>
+
+    public MedicalInfoType getType() {
+<span class="fc" id="L63">        return type;</span>
+    }
+
+    public void setType(MedicalInfoType type) {
+<span class="fc" id="L67">        this.type = type;</span>
+<span class="fc" id="L68">    }</span>
+
+    public String getTitle() {
+<span class="fc" id="L71">        return title;</span>
+    }
+
+    public void setTitle(String title) {
+<span class="fc" id="L75">        this.title = title;</span>
+<span class="fc" id="L76">    }</span>
+
+    public String getNote() {
+<span class="fc" id="L79">        return note;</span>
+    }
+
+    public void setNote(String note) {
+<span class="fc" id="L83">        this.note = note;</span>
+<span class="fc" id="L84">    }</span>
+
+    public boolean isDrugAllergy() {
+<span class="fc" id="L87">        return drugAllergy;</span>
+    }
+
+    public void setDrugAllergy(boolean drugAllergy) {
+<span class="fc" id="L91">        this.drugAllergy = drugAllergy;</span>
+<span class="fc" id="L92">    }</span>
+
+    public LocalDateTime getCreatedAt() {
+<span class="nc" id="L95">        return createdAt;</span>
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+<span class="nc" id="L99">        this.createdAt = createdAt;</span>
+<span class="nc" id="L100">    }</span>
+
+    public LocalDateTime getUpdatedAt() {
+<span class="fc" id="L103">        return updatedAt;</span>
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+<span class="nc" id="L107">        this.updatedAt = updatedAt;</span>
+<span class="nc" id="L108">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

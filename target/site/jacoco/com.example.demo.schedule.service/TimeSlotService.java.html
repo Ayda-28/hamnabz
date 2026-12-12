@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TimeSlotService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.schedule.service</a> &gt; <span class="el_source">TimeSlotService.java</span></div><h1>TimeSlotService.java</h1><pre class="source lang-java linenums">package com.example.demo.schedule.service;
+
+import com.example.demo.common.BusinessException;
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.DoctorLeave;
+import com.example.demo.entity.TimeSlot;
+import com.example.demo.entity.User;
+import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.repository.DoctorLeaveRepository;
+import com.example.demo.repository.DoctorRepository;
+import com.example.demo.repository.TimeSlotRepository;
+import com.example.demo.repository.UserRepository;
+import com.example.demo.schedule.dto.LeaveResponse;
+import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
+import com.example.demo.user.service.AuditLogService;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class TimeSlotService {
+
+    private final TimeSlotRepository timeSlotRepository;
+    private final DoctorRepository doctorRepository;
+    private final DoctorLeaveRepository doctorLeaveRepository;
+    private final UserRepository userRepository;
+    private final AuditLogService auditLogService;
+    private final AppointmentRepository appointmentRepository;
+
+    public TimeSlotService(TimeSlotRepository timeSlotRepository,
+                           DoctorRepository doctorRepository,
+                           DoctorLeaveRepository doctorLeaveRepository,
+                           UserRepository userRepository,
+                           AuditLogService auditLogService,
+<span class="fc" id="L44">                           AppointmentRepository appointmentRepository) {</span>
+<span class="fc" id="L45">        this.timeSlotRepository = timeSlotRepository;</span>
+<span class="fc" id="L46">        this.doctorRepository = doctorRepository;</span>
+<span class="fc" id="L47">        this.doctorLeaveRepository = doctorLeaveRepository;</span>
+<span class="fc" id="L48">        this.userRepository = userRepository;</span>
+<span class="fc" id="L49">        this.auditLogService = auditLogService;</span>
+<span class="fc" id="L50">        this.appointmentRepository = appointmentRepository;</span>
+<span class="fc" id="L51">    }</span>
+
+    @Transactional
+    public List&lt;TimeSlot&gt; generateSlots(Long doctorId, Long actorUserId, TimeSlotGenerateRequest request) {
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (request.durationMinutes &lt;= 0) {</span>
+<span class="fc" id="L56">            throw new BusinessException(HttpStatus.BAD_REQUEST, &quot;مدت زمان هر نوبت باید بزرگتر از صفر باشد&quot;);</span>
+        }
+
+<span class="fc" id="L59">        Doctor doctor = doctorRepository.findById(doctorId)</span>
+<span class="fc" id="L60">                .orElseThrow(() -&gt; new BusinessException(HttpStatus.NOT_FOUND, &quot;پزشک یافت نشد&quot;));</span>
+
+<span class="fc" id="L62">        List&lt;TimeSlot&gt; createdSlots = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (LocalDate date : request.dates) {</span>
+<span class="fc" id="L65">            long leaves = doctorLeaveRepository.countOverlapping(</span>
+<span class="fc" id="L66">                    doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());</span>
+
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (leaves &gt; 0) {</span>
+<span class="fc" id="L69">                continue;</span>
+            }
+
+            // بررسی ظرفیت روزانه
+<span class="pc bpc" id="L73" title="1 of 4 branches missed.">            if (request.maxDailyCapacity != null &amp;&amp; request.maxDailyCapacity &gt; 0) {</span>
+<span class="fc" id="L74">                long currentCount = timeSlotRepository.countByDoctorIdAndStartAtBetween(</span>
+<span class="fc" id="L75">                        doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                if (currentCount &gt;= request.maxDailyCapacity) {</span>
+<span class="fc" id="L77">                    continue;</span>
+                }
+            }
+
+<span class="fc" id="L81">            LocalTime current = request.startTime;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            while (!current.plusMinutes(request.durationMinutes).isAfter(request.endTime)) {</span>
+<span class="fc" id="L83">                LocalDateTime slotStartAt = LocalDateTime.of(date, current);</span>
+
+<span class="fc bfc" id="L85" title="All 2 branches covered.">                if (!timeSlotRepository.existsByDoctorIdAndStartAt(doctorId, slotStartAt)) {</span>
+<span class="fc" id="L86">                    TimeSlot slot = new TimeSlot();</span>
+<span class="fc" id="L87">                    slot.setDoctor(doctor);</span>
+<span class="fc" id="L88">                    slot.setStartAt(slotStartAt);</span>
+<span class="fc" id="L89">                    slot.setEndAt(slotStartAt.plusMinutes(request.durationMinutes));</span>
+<span class="fc" id="L90">                    slot.setStatus(SlotStatus.AVAILABLE);</span>
+<span class="fc" id="L91">                    createdSlots.add(timeSlotRepository.save(slot));</span>
+                }
+
+<span class="fc" id="L94">                current = current.plusMinutes(request.durationMinutes);</span>
+<span class="fc" id="L95">            }</span>
+<span class="fc" id="L96">        }</span>
+
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (!createdSlots.isEmpty()) {</span>
+<span class="fc" id="L99">            auditLogService.log(actorUserId, null, AuditLogService.GENERATE_SLOTS, &quot;doctor&quot;, doctorId,</span>
+<span class="fc" id="L100">                    &quot;slots=&quot; + createdSlots.size());</span>
+        }
+<span class="fc" id="L102">        return createdSlots;</span>
+    }
+
+    @Transactional
+    public void addLeave(Long doctorId, Long actorUserId, LocalDate startDate, LocalDate endDate) {
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        if (startDate.isBefore(LocalDate.now())) {</span>
+<span class="fc" id="L108">            throw new RuntimeException(&quot;تاریخ شروع مرخصی نمی‌تواند در گذشته باشد&quot;);</span>
+        }
+<span class="fc bfc" id="L110" title="All 2 branches covered.">        if (endDate.isBefore(startDate)) {</span>
+<span class="fc" id="L111">            throw new BusinessException(HttpStatus.BAD_REQUEST,</span>
+                    &quot;تاریخ پایان مرخصی نمی‌تواند قبل از تاریخ شروع باشد&quot;);
+        }
+
+<span class="fc" id="L115">        Doctor doctor = doctorRepository.findById(doctorId)</span>
+<span class="fc" id="L116">                .orElseThrow(() -&gt; new BusinessException(HttpStatus.NOT_FOUND, &quot;پزشک یافت نشد&quot;));</span>
+<span class="fc" id="L117">        User actor = userRepository.findById(actorUserId)</span>
+<span class="fc" id="L118">                .orElseThrow(() -&gt; new BusinessException(HttpStatus.NOT_FOUND, &quot;کاربر یافت نشد&quot;));</span>
+
+<span class="fc" id="L120">        LocalDateTime from = startDate.atStartOfDay();</span>
+<span class="fc" id="L121">        LocalDateTime to = endDate.plusDays(1).atStartOfDay();</span>
+
+<span class="fc" id="L123">        DoctorLeave leave = new DoctorLeave();</span>
+<span class="fc" id="L124">        leave.setDoctor(doctor);</span>
+<span class="fc" id="L125">        leave.setStartAt(from);</span>
+<span class="fc" id="L126">        leave.setEndAt(to);</span>
+<span class="fc" id="L127">        leave.setCreatedBy(actor);</span>
+<span class="fc" id="L128">        doctorLeaveRepository.save(leave);</span>
+
+<span class="fc" id="L130">        auditLogService.log(actorUserId, null, AuditLogService.ADD_LEAVE, &quot;doctor_leave&quot;, leave.getId(),</span>
+                &quot;from=&quot; + startDate + &quot;,to=&quot; + endDate);
+
+<span class="fc" id="L133">        List&lt;TimeSlot&gt; slots = timeSlotRepository.findByDoctorIdAndStartAtBetweenOrderByStartAt(doctorId, from, to);</span>
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        for (TimeSlot slot : slots) {</span>
+<span class="pc bpc" id="L135" title="1 of 4 branches missed.">            if (slot.getStatus() == SlotStatus.AVAILABLE &amp;&amp; slot.getStartAt().isBefore(to)) {</span>
+<span class="fc" id="L136">                slot.setStatus(SlotStatus.BLOCKED);</span>
+<span class="fc" id="L137">                timeSlotRepository.save(slot);</span>
+            }
+<span class="fc" id="L139">        }</span>
+<span class="fc" id="L140">    }</span>
+
+    @Transactional(readOnly = true)
+    public List&lt;LeaveResponse&gt; getLeavesForDoctor(Long doctorId) {
+<span class="fc" id="L144">        return doctorLeaveRepository.findByDoctorIdOrderByStartAtDesc(doctorId).stream()</span>
+<span class="fc" id="L145">                .map(leave -&gt; new LeaveResponse(</span>
+<span class="fc" id="L146">                        leave.getId(),</span>
+<span class="fc" id="L147">                        leave.getStartAt().toLocalDate(),</span>
+<span class="fc" id="L148">                        leave.getEndAt().toLocalDate(),</span>
+<span class="fc" id="L149">                        leave.getCreatedBy().getFirstName() + &quot; &quot; + leave.getCreatedBy().getLastName()</span>
+                ))
+<span class="fc" id="L151">                .collect(Collectors.toList());</span>
+    }
+
+    public long countBookedAppointmentsInRange(Long doctorId, LocalDate startDate, LocalDate endDate) {
+<span class="fc" id="L155">        LocalDateTime from = startDate.atStartOfDay();</span>
+<span class="fc" id="L156">        LocalDateTime to = endDate.plusDays(1).atStartOfDay();</span>
+<span class="fc" id="L157">        return appointmentRepository.countBookedAppointmentsInRange(doctorId, from, to);</span>
+    }
+
+    public List&lt;TimeSlot&gt; getAvailableSlotsForDoctor(Long doctorId) {
+<span class="fc" id="L161">        return timeSlotRepository.findByDoctorIdAndStatus(doctorId, SlotStatus.AVAILABLE);</span>
+    }
+
+    @Transactional
+    public void deleteSlot(Long slotId, Long doctorId, Long actorUserId) {
+<span class="fc" id="L166">        TimeSlot slot = timeSlotRepository.findById(slotId)</span>
+<span class="fc" id="L167">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;زمان مورد نظر یافت نشد&quot;));</span>
+
+<span class="fc bfc" id="L169" title="All 2 branches covered.">        if (!slot.getDoctor().getId().equals(doctorId)) {</span>
+<span class="fc" id="L170">            throw new ResponseStatusException(HttpStatus.FORBIDDEN, &quot;شما مجاز به حذف این زمان نیستید&quot;);</span>
+        }
+
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (slot.getStatus() != SlotStatus.AVAILABLE) {</span>
+<span class="fc" id="L174">            throw new ResponseStatusException(HttpStatus.CONFLICT, &quot;فقط زمان‌های آزاد قابل حذف هستند&quot;);</span>
+        }
+
+<span class="fc" id="L177">        timeSlotRepository.delete(slot);</span>
+<span class="fc" id="L178">        auditLogService.log(actorUserId, null, AuditLogService.DELETE_SLOT, &quot;time_slot&quot;, slotId, null);</span>
+<span class="fc" id="L179">    }</span>
+
+    @Transactional
+    public void deleteSlotsByDate(Long doctorId, Long actorUserId, LocalDate date) {
+<span class="fc" id="L183">        LocalDateTime from = date.atStartOfDay();</span>
+<span class="fc" id="L184">        LocalDateTime to = date.plusDays(1).atStartOfDay();</span>
+
+<span class="fc" id="L186">        List&lt;TimeSlot&gt; slots = timeSlotRepository.findByDoctorIdAndStatusAndStartAtBetweenOrderByStartAt(</span>
+                doctorId, SlotStatus.AVAILABLE, from, to);
+
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        if (slots.isEmpty()) {</span>
+<span class="fc" id="L190">            throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;هیچ زمان آزادی در این تاریخ یافت نشد&quot;);</span>
+        }
+
+<span class="fc" id="L193">        timeSlotRepository.deleteAll(slots);</span>
+<span class="fc" id="L194">        auditLogService.log(actorUserId, null, AuditLogService.DELETE_SLOT, &quot;doctor&quot;, doctorId,</span>
+<span class="fc" id="L195">                &quot;date=&quot; + date + &quot;,count=&quot; + slots.size());</span>
+<span class="fc" id="L196">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PatientProfileController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.controller</a> &gt; <span class="el_source">PatientProfileController.java</span></div><h1>PatientProfileController.java</h1><pre class="source lang-java linenums">package com.example.demo.user.controller;
+
+import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.user.dto.PatientProfileRequest;
+import com.example.demo.user.service.PatientService;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping(&quot;/api/patient/profile&quot;)
+public class PatientProfileController {
+
+    private final PatientService patientService;
+    private final CurrentUserProvider currentUserProvider;
+
+<span class="fc" id="L18">    public PatientProfileController(PatientService patientService, CurrentUserProvider currentUserProvider) {</span>
+<span class="fc" id="L19">        this.patientService = patientService;</span>
+<span class="fc" id="L20">        this.currentUserProvider = currentUserProvider;</span>
+<span class="fc" id="L21">    }</span>
+
+    @Operation(summary = &quot;مشاهده‌ی پروفایل بیمار&quot;, description = &quot;اطلاعات حساب بیمار جاری را برمی‌گرداند.&quot;)
+    @GetMapping
+    public ResponseEntity&lt;?&gt; getMyProfile() {
+<span class="fc" id="L26">        Long userId = currentUserProvider.currentUserId();</span>
+<span class="fc" id="L27">        return ResponseEntity.ok(patientService.getProfile(userId));</span>
+    }
+
+    @Operation(summary = &quot;ویرایش پروفایل بیمار&quot;, description = &quot;اطلاعات پایه‌ی حساب بیمار جاری را به‌روز می‌کند.&quot;)
+    @PutMapping
+    public ResponseEntity&lt;?&gt; updateMyProfile(@Valid @RequestBody PatientProfileRequest request) {
+<span class="nc" id="L33">        Long userId = currentUserProvider.currentUserId();</span>
+<span class="nc" id="L34">        return ResponseEntity.ok(patientService.updateProfile(userId, request));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
