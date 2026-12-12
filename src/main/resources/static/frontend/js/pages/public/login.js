@@ -1,16 +1,8 @@
 /* منشی فعلاً با دادهٔ محلی (قدیمی) وارد می‌شود تا وقتی به API وصل شود */
-function legacySecretaryLogin(u, pw) {
-  const x = D.secs.find(z => z.u == u);
-  if (!x || !x.on || dn(x.did).st != 'a') { say('حساب منشی یافت نشد یا غیرفعال است.', 'e'); return R(); }
-  if (x.pw != pw) { say('رمز عبور صحیح نیست.', 'e'); return R(); }
-  S.sec = x; S.did = x.did; S.role = 's'; redirect(HOME_OF.s);
-}
-
 async function login() {
   if (!chk(['un', 'pw'])) { say('نام کاربری و رمز عبور را وارد کنید.', 'e'); R(); $('#un').value = ''; return; }
   const sel = $('#rl').value, u = en($('#un').value.trim()), pw = $('#pw').value;
   S.msg = null;
-  if (sel == 's') return legacySecretaryLogin(u.toLowerCase(), pw);
 
   let r;
   try { r = await api('/auth/login', { method: 'POST', body: { username: u, password: pw }, auth: false }); }
@@ -40,6 +32,12 @@ async function login() {
       await loadDoctors();                       // برای نمایش نام پزشک در بالای پنل
       if (q.st == 'a') { q.seen = 1; S.role = 'd'; return redirect(HOME_OF.d); }
       return redirect('dst');
+    }
+    if (sel == 's') {
+      S.sec = { u, n: r.fullName, did: r.doctorId, on: 1 };
+      S.did = r.doctorId; S.role = 's';
+      await loadDoctors();
+      return redirect(HOME_OF.s);
     }
     // مدیر
     D.admin = { n: 'مدیر سامانه', u };
