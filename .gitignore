@@ -1,4 +1,6 @@
 HELP.md
+# Maven build output (jar, jacoco.exec, reports)
+target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
