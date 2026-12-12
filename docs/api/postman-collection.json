@@ -1047,14 +1047,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/me",
+              "raw": "{{baseUrl}}/api/patient/profile",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "patients",
-                "me"
+                "patient",
+                "profile"
               ]
             },
             "body": {
@@ -1100,14 +1100,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/me",
+              "raw": "{{baseUrl}}/api/patient/profile",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "patients",
-                "me"
+                "patient",
+                "profile"
               ]
             },
             "body": {
@@ -1187,14 +1187,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/patients/me/notifications",
+              "raw": "{{baseUrl}}/api/notifications",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "patients",
-                "me",
                 "notifications"
               ]
             },
@@ -3453,6 +3451,168 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"patientCondition\": \"نباید ثبت شود\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Secretary books already-booked slot B (FR-28) - expect 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/secretaries/me/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "secretaries",
+                "me",
+                "appointments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotId\": \"{{slotB}}\",\n  \"nationalCode\": \"1234567891\",\n  \"phone\": \"09130000021\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secretaryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patient tries staff booking - expect 403 (FR-28)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/secretaries/me/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "secretaries",
+                "me",
+                "appointments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotId\": \"{{slotB}}\",\n  \"nationalCode\": \"1234567891\",\n  \"phone\": \"09130000021\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Doctor books already-booked slot B (FR-28) - expect 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/me/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "me",
+                "appointments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotId\": \"{{slotB}}\",\n  \"nationalCode\": \"1234567891\",\n  \"phone\": \"09130000021\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
