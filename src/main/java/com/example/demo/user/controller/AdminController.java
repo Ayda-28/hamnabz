@@ -38,6 +38,7 @@ public class AdminController {
     }
 
     // --- APIهای جدید برای پنل ادمین ---
+    @Operation(summary = "فهرست همه‌ی پزشکان", description = "وضعیت حساب همه‌ی پزشکان (در انتظار، تأییدشده، ردشده، غیرفعال) را برمی‌گرداند.")
     @GetMapping("/doctors")
     public ResponseEntity<List<AdminDoctorView>> getAllDoctors() {
         return ResponseEntity.ok(adminService.getAllDoctors());
