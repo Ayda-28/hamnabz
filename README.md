@@ -138,7 +138,7 @@ openssl rand -base64 48
 <div dir="ltr">
 
 ```
-http://localhost:8080/Front-end/index.html
+http://localhost:8080/frontend/index.html
 ```
 
 </div>
@@ -224,7 +224,7 @@ pytest tests/api -v
 
 ## فرانت‌اند
 
-- فایل‌های فرانت **فقط** در `src/main/resources/static/Front-end` هستند و همین نسخه توسط Spring سرو می‌شود.
+- فایل‌های فرانت **فقط** در `src/main/resources/static/frontend` هستند و همین نسخه توسط Spring سرو می‌شود.
 - لایهٔ ارتباط با بک‌اند در `js/core/api.js` است و باید در هر صفحه بعد از `config.js` و قبل از `storage.js` لود شود.
 - توکن ورود در `sessionStorage` نگه‌داری می‌شود و با خروج پاک می‌شود.
 - بعد از هر تغییر در فایل‌های فرانت، برنامه را Restart کنید (فایل‌ها از `target/classes` سرو می‌شوند) و مرورگر را با Ctrl+Shift+R رفرش کنید.

@@ -29,7 +29,7 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/public/**").permitAll()
-                .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/pages/**", "/Front-end/**").permitAll()
+                .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/pages/**", "/frontend/**").permitAll()
                 .requestMatchers("/api/patients/**").hasRole("PATIENT")
                 .requestMatchers("/api/doctors/**").hasRole("DOCTOR")
                 .requestMatchers("/api/secretaries/**").hasRole("SECRETARY")
