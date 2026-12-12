@@ -1,13 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package com.example.demo.appointment.service;
 
-/**
- *
- * @author Parand
- */
+
 import com.example.demo.entity.Appointment;
 import com.example.demo.entity.TimeSlot;
 import com.example.demo.entity.enums.AppointmentStatus;
