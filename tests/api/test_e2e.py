@@ -28,7 +28,8 @@ def auth(username, password=PW):
 def new_patient():
     suffix = random.randint(10**8, 10**9 - 1)
     body = {"firstName": "تست", "lastName": "بیمار", "password": "Test@12345",
-            "phone": "09" + str(suffix), "nationalCode": "1" + str(suffix)}
+            "phone": "09" + str(suffix), "nationalCode": "1" + str(suffix),
+            "consentAccepted": True}
     r = requests.post(f"{BASE}/auth/register/patient", json=body)
     assert r.status_code == 201, r.text
     return body
@@ -58,6 +59,17 @@ def test_register_duplicate_rejected():
     body = new_patient()
     r = requests.post(f"{BASE}/auth/register/patient", json=body)
     assert r.status_code == 409
+
+
+def test_register_without_consent_is_rejected():
+    suffix = random.randint(10**8, 10**9 - 1)
+    body = {"firstName": "تست", "lastName": "بیمار", "password": "Test@12345",
+            "phone": "09" + str(suffix), "nationalCode": "1" + str(suffix)}
+    assert requests.post(f"{BASE}/auth/register/patient", json=body).status_code == 400
+    body["consentAccepted"] = False
+    assert requests.post(f"{BASE}/auth/register/patient", json=body).status_code == 400
+    # حساب ساخته نشده است
+    assert login(body["phone"], body["password"]).status_code == 401
 
 
 def test_login_wrong_password_is_401():

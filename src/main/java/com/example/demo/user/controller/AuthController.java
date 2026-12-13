@@ -27,7 +27,7 @@ public class AuthController {
         this.doctorService = doctorService;
     }
 
-    @Operation(summary = "ثبت‌نام بیمار", description = "حساب بیمار جدید را با اطلاعات هویتی، تماس و رمز عبور ایجاد می‌کند.")
+    @Operation(summary = "ثبت‌نام بیمار", description = "حساب بیمار جدید را با اطلاعات هویتی، تماس و رمز عبور ایجاد می‌کند. پذیرش رضایت‌نامه (consentAccepted=true) الزامی است و در غیر این صورت پاسخ ۴۰۰ برمی‌گردد.")
     @PostMapping("/register/patient")
     public ResponseEntity<?> registerPatient(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)

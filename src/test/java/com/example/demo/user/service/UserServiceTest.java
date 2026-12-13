@@ -69,6 +69,7 @@ class UserServiceTest {
         r.setFirstName("علی");
         r.setLastName("احمدی");
         r.setPassword("Password123");
+        r.setConsentAccepted(true);
         return r;
     }
 
@@ -102,6 +103,19 @@ class UserServiceTest {
         verify(users, never()).existsByPhone(any());
         verify(patients, never()).existsByNationalCode(any());
         verify(consentService).accept(5L);
+    }
+
+    @Test
+    void registerPatientWithoutConsentIsBadRequestAndCreatesNothing() {
+        RegisterRequest r = registerRequest();
+        r.setConsentAccepted(false);
+
+        var ex = assertThrows(BusinessException.class, () -> service.registerPatient(r));
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
+        verify(users, never()).save(any());
+        verify(patients, never()).save(any());
+        verifyNoInteractions(consentService);
     }
 
     @Test

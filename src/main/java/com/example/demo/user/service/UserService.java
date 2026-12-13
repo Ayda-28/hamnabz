@@ -48,6 +48,11 @@ public class UserService {
 
     @Transactional
     public String registerPatient(RegisterRequest request) {
+        // اعتبارسنجی کنترلر (@AssertTrue) این را هم می‌گیرد؛ این بررسی برای فراخوانی مستقیم سرویس است
+        // و تضمین می‌کند بدون رضایت هیچ کاربر یا ردیف consents ساخته نشود.
+        if (!request.isConsentAccepted()) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "پذیرش رضایت‌نامه الزامی است");
+        }
         if (request.getPhone() != null && userRepository.existsByPhone(request.getPhone())) {
             throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
         }
