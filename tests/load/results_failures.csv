@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,POST /api/patients/me/appointments/[id]/cancel,CatchResponseError('HTTP 204: '),196,2026-12-13T07:25:47Z,2026-12-13T07:27:41Z

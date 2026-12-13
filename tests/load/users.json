@@ -1,0 +1,120 @@
+{
+  "base_url": "http://localhost:8080",
+  "generated_at": "2026-12-13T10:51:47",
+  "users": [
+    {
+      "nationalCode": "4504052334",
+      "phone": "09618667025",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "0973707518",
+      "phone": "09669736011",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "0998554243",
+      "phone": "09715870308",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "7230155721",
+      "phone": "09188384314",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "0747485801",
+      "phone": "09983874991",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "7022933911",
+      "phone": "09672833602",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "9466731319",
+      "phone": "09499065542",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "3687721914",
+      "phone": "09154437762",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "6373474739",
+      "phone": "09581100284",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "4048002333",
+      "phone": "09354832340",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "8695420566",
+      "phone": "09122777918",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "9665246917",
+      "phone": "09305442149",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "9870289673",
+      "phone": "09925299479",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "0675087147",
+      "phone": "09788290851",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "7863177601",
+      "phone": "09381619882",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "2170099816",
+      "phone": "09701847031",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "3669077790",
+      "phone": "09216599486",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "2988838100",
+      "phone": "09842707531",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "1851926585",
+      "phone": "09668951516",
+      "password": "Load@12345"
+    },
+    {
+      "nationalCode": "3639658310",
+      "phone": "09143468846",
+      "password": "Load@12345"
+    }
+  ],
+  "doctors": [
+    {
+      "username": "dr.rahimi",
+      "doctorId": 1
+    },
+    {
+      "username": "dr.karimi",
+      "doctorId": 2
+    },
+    {
+      "username": "dr.ahmadi",
+      "doctorId": 3
+    }
+  ]
+}
