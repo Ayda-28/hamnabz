@@ -17,18 +17,27 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfiguration {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
+    private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
 
-    public SecurityConfiguration(JwtAuthenticationFilter jwtAuthFilter) {
+    public SecurityConfiguration(JwtAuthenticationFilter jwtAuthFilter,
+                                 RestAuthenticationEntryPoint restAuthenticationEntryPoint) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.restAuthenticationEntryPoint = restAuthenticationEntryPoint;
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .cors(Customizer.withDefaults()) // این خط اضافه شد تا CORS کار کند
+                .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
+                // B1-10: تنظیم پاسخ 401 برای درخواست‌های فاقد توکن معتبر
+                .exceptionHandling(exception -> exception.authenticationEntryPoint(restAuthenticationEntryPoint))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
+                        // فقط مسیرهای ثبت‌نام و لاگین عمومی هستند
+                        .requestMatchers("/api/auth/register/**", "/api/auth/login").permitAll()
+                        // مسیر /me نیاز به احراز هویت دارد
+                        .requestMatchers("/api/auth/me").authenticated()
+                        
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/pages/**", "/frontend/**").permitAll()
