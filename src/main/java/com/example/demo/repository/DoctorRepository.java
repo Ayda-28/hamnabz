@@ -23,14 +23,17 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     long countByApprovalStatus(ApprovalStatus status);
 
     @Query("""
-            select d from Doctor d join d.user u
+            select d from Doctor d
             where d.approvalStatus = com.example.demo.entity.enums.ApprovalStatus.APPROVED
-              and (lower(concat(u.firstName, ' ', u.lastName)) like lower(concat('%', :query, '%'))
+              and (:query = '' or lower(d.user.firstName) like lower(concat('%', :query, '%'))
+                   or lower(d.user.lastName) like lower(concat('%', :query, '%'))
                    or lower(d.specialty) like lower(concat('%', :query, '%')))
+              and (:city = '' or d.city = :city)
             """)
-    Page<Doctor> searchApproved(@Param("query") String query, Pageable pageable);
+    Page<Doctor> searchApproved(@Param("query") String query,
+                                @Param("city") String city,
+                                Pageable pageable);
 
-    // متد جدید: قفل کردن ردیف پزشک برای جلوگیری از تداخل هم‌زمانی
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select d from Doctor d where d.id = :id")
     Optional<Doctor> findByIdForUpdate(@Param("id") Long id);

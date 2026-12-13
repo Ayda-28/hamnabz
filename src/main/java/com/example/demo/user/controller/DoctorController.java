@@ -32,15 +32,16 @@ public class DoctorController {
         this.currentUserProvider = currentUserProvider;
     }
 
-    // --- جست‌وجوی عمومی پزشکان (B3-6) ---
+    // --- جست‌وجوی عمومی پزشکان (B3-6 و B2-8) ---
     @GetMapping("/public/doctors")
     public ResponseEntity<List<DoctorPublicView>> getApprovedDoctors(
             @RequestParam(required = false, defaultValue = "") String query,
+            @RequestParam(required = false, defaultValue = "") String city,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
         Pageable pageable = PageRequest.of(page, size, Sort.by("user.lastName").ascending());
-        Page<DoctorPublicView> result = doctorService.searchApproved(query, pageable)
+        Page<DoctorPublicView> result = doctorService.searchApproved(query, city, pageable)
                 .map(DoctorPublicView::from);
 
         return ResponseEntity.ok()

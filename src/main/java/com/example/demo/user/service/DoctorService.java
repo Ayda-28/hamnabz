@@ -108,7 +108,7 @@ public class DoctorService {
         return doctorRepository.findByApprovalStatus(ApprovalStatus.APPROVED);
     }
 
-    public Page<Doctor> searchApproved(String query, Pageable pageable) {
-        return doctorRepository.searchApproved(query, pageable);
+    public Page<Doctor> searchApproved(String query, String city, Pageable pageable) {
+        return doctorRepository.searchApproved(query, city, pageable);
     }
 }
