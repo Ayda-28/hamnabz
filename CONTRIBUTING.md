@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 # راهنمای مشارکت (Q-12)
 
 ## قرارداد پیام کامیت
@@ -9,6 +11,7 @@
 - خلاصه کوتاه و امری، و در صورت نیاز بدنه با توضیح «چرا».
 
 نمونه‌ها:
+<div dir="ltr">
 
 ```
 feat(FR-13): add reason field to doctor deactivation
@@ -17,6 +20,7 @@ test(NFR-21): add concurrent booking test for same slot
 docs(NFR-31): update README setup steps
 ```
 
+</div>
 هر کامیت باید فقط یک کار منطقی داشته باشد. کامیت با پیام `update` یا `fix bug` پذیرفته نمی‌شود.
 
 ## قانون ادغام (Pull Request)
@@ -37,10 +41,14 @@ Settings → Branches → Add branch protection rule برای `develop`:
 3. **Do not allow bypassing the above settings** را فعال کنید.
 
 ## اجرای محلی قبل از PR
+<div dir="ltr">
 
 ```powershell
 .\mvnw.cmd -B verify -Dtest="!AuditLogImmutabilityTest"
 cd tests\api; py -m pytest -v
 ```
+</div>
 
 (فیلتر `AuditLogImmutabilityTest` همان چیزی است که CI هم استفاده می‌کند.)
+
+</div>
