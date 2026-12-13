@@ -1,10 +1,16 @@
 HELP.md
+# Maven build output (jar, jacoco.exec, reports)
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
-
 src/main/resources/application-local.properties
+report.html
+__pycache__/
+.pytest_cache/
+*.pyc
+tests/load/users.json
+tests/load/results*.csv
 
 ### STS ###
 .apt_generated

@@ -1,13 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package com.example.demo.user.dto;
 
-/**
- *
- * @author Parand
- */
+
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -32,7 +27,13 @@ public class RegisterRequest {
     @NotBlank(message = "نام خانوادگی الزامی است")
     private String lastName;
 
+    /** FR-02 / NFR-09: بدون پذیرش رضایت‌نامه ثبت‌نام انجام نمی‌شود. */
+    @AssertTrue(message = "پذیرش رضایت‌نامه الزامی است")
+    private boolean consentAccepted;
+
     // Getters and Setters
+    public boolean isConsentAccepted() { return consentAccepted; }
+    public void setConsentAccepted(boolean consentAccepted) { this.consentAccepted = consentAccepted; }
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
     public String getPhone() { return phone; }

@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 
 /**
  * لیست نوبت‌های پزشک، ثبت نوبت برای بیمار، و تغییر وضعیت (انجام‌شده / لغوشده).
@@ -23,13 +24,14 @@ public class DoctorAppointmentController {
     private final CurrentUserProvider currentUser;
 
     public DoctorAppointmentController(AppointmentQueryService service,
-            AppointmentService appointmentService,
-            CurrentUserProvider currentUser) {
+                                       AppointmentService appointmentService,
+                                       CurrentUserProvider currentUser) {
         this.service = service;
         this.appointmentService = appointmentService;
         this.currentUser = currentUser;
     }
 
+    @Operation(summary = "فهرست نوبت‌های من (پزشک)", description = "نوبت‌های پزشک جاری را برمی‌گرداند.")
     @GetMapping
     public List<AppointmentView> list() {
         return service.doctorAppointments(currentUser.currentDoctorId());
@@ -38,6 +40,7 @@ public class DoctorAppointmentController {
     /**
      * FR-28: ثبت نوبت برای بیمارِ ثبت‌نام‌شده.
      */
+    @Operation(summary = "ثبت نوبت برای بیمار توسط پزشک", description = "نوبت را با کد ملی و تلفن بیمار ثبت‌شده برای یکی از زمان‌های آزاد خود رزرو می‌کند.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AppointmentView book(@Valid @RequestBody StaffBookRequest request) {
@@ -45,6 +48,7 @@ public class DoctorAppointmentController {
                 currentUser.currentDoctorId(), request);
     }
 
+    @Operation(summary = "تغییر وضعیت نوبت", description = "وضعیت یک نوبت را به‌روز می‌کند (مثلاً لغو یا انجام‌شده).")
     @PatchMapping("/{id}/status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changeStatus(@PathVariable Long id, @Valid @RequestBody StatusChangeRequest request) {

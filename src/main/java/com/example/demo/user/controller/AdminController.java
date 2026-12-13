@@ -37,6 +37,7 @@ public class AdminController {
         return ResponseEntity.ok(Map.of("message", result));
     }
 
+    // --- APIهای جدید برای پنل ادمین ---
     @GetMapping("/doctors")
     public ResponseEntity<List<AdminDoctorView>> getAllDoctors() {
         return ResponseEntity.ok(adminService.getAllDoctors());

@@ -2,8 +2,11 @@
 App must be running on BASE_URL with the V2+V5 demo data (password of demo users: Demo@12345).
 Admin credentials come from the running app's own application-local.properties (admin.username/admin.password);
 set ADMIN_USERNAME / ADMIN_PASSWORD env vars if they differ from the defaults below, otherwise
-admin-only tests are skipped rather than guessing wrong credentials."""
+admin-only tests are skipped rather than guessing wrong credentials.
+
+FR-14 و FR-15 از محدوده حذف شده‌اند؛ تست‌های مربوط به آن‌ها وجود ندارد."""
 import os, random, threading
+from datetime import date, timedelta
 import pytest
 import requests
 
@@ -26,7 +29,7 @@ def auth(username, password=PW):
 def new_patient():
     suffix = random.randint(10**8, 10**9 - 1)
     body = {"firstName": "تست", "lastName": "بیمار", "password": "Test@12345",
-            "phone": "09" + str(suffix), "nationalCode": "1" + str(suffix)}
+            "phone": "09" + str(suffix), "nationalCode": "1" + str(suffix), "consentAccepted": True}
     r = requests.post(f"{BASE}/auth/register/patient", json=body)
     assert r.status_code == 201, r.text
     return body
@@ -49,17 +52,17 @@ def test_public_doctors_only_approved_and_no_secrets():
     text = r.text
     assert "password" not in text.lower()
     assert '"phone"' not in text and '"username"' not in text      # بعد از DoctorPublicView
-    assert "LIC-1004" not in text                                  # پزشک در انتظار تأیید نباید دیده شود
+    assert '"medicalLicenseNo":"1004"' not in text                                  # پزشک در انتظار تأیید نباید دیده شود
 
 
 def test_register_duplicate_rejected():
     body = new_patient()
     r = requests.post(f"{BASE}/auth/register/patient", json=body)
-    assert r.status_code == 400
+    assert r.status_code == 409
 
 
 def test_login_wrong_password_is_401():
-    assert login("pat.reza", "wrong-password").status_code == 401
+    assert login("1234567891", "wrong-password").status_code == 401
 
 
 def test_login_by_national_code_and_phone():
@@ -74,7 +77,7 @@ def test_no_token_rejected():
 
 
 def test_roles_are_separated():
-    patient = auth("pat.reza")
+    patient = auth("1234567891")
     assert requests.get(f"{BASE}/admin/doctors", headers=patient).status_code == 403
     assert requests.get(f"{BASE}/doctors/me", headers=patient).status_code == 403
     doctor = auth("dr.rahimi")
@@ -107,42 +110,90 @@ def test_inactive_doctor_cannot_login():
     assert "غیرفعال" in r.json()["error"]
 
 
-@pytest.mark.skipif(not ADMIN_USERNAME, reason="ADMIN_USERNAME/ADMIN_PASSWORD env vars not set for this run")
-def test_admin_sees_limited_stats_without_patient_identity():
-    """FR-15: آمار و فهرست نوبت‌های مدیر نباید هویت بیمار را نشان دهد."""
-    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
-    resp = requests.get(f"{BASE}/admin/doctors", headers=admin)
-    assert resp.status_code == 200, resp.text
-    # فهرست پزشکان برای مدیر: اطلاعات بیمار (هویت) نباید اینجا باشد؛ خود پزشک مشکلی ندارد.
-    assert '"nationalCode"' not in resp.text
+# ---------- NFR-05 / NFR-06 / NFR-07 ----------
+LEAK_MARKERS = ("sqlexception", "org.springframework", "org.hibernate", "com.example", "java.lang",
+                "stacktrace", "jdbc", "at java.", "constraint", "mysql")
 
 
-@pytest.mark.skipif(not ADMIN_USERNAME, reason="ADMIN_USERNAME/ADMIN_PASSWORD env vars not set for this run")
-def test_admin_toggle_status_does_not_yet_autocancel_future_appointments():
-    """ثبت‌وضعیت فعلی FR-14 (نه یک ادعای موفقیت قلابی): طبق بررسی کد (AdminService.toggleDoctorStatus)،
-    غیرفعال‌سازی پزشک فقط ApprovalStatus را عوض می‌کند و نوبت آینده را خودکار لغو نمی‌کند.
-    این تست رفتار *فعلی* را مستند می‌کند تا وقتی FR-14 واقعاً پیاده شد، شکست بخورد و یادآوری کند
-    این تست (و مستندات) باید به‌روزرسانی شوند؛ پرچم است، نه تأیید که رفتار درست است."""
-    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
-    # دکتر رحیمی نوبت رزروشده دارد (V2 demo data، شماره نظام پزشکی LIC-1001)
-    doctors = requests.get(f"{BASE}/admin/doctors", headers=admin).json()
-    rahimi = next(d for d in doctors if d.get("medicalLicenseNo") == "LIC-1001")
-    before_status = rahimi.get("approvalStatus")
+def assert_no_internal_details(resp):
+    text = resp.text.lower()
+    for marker in LEAK_MARKERS:
+        assert marker not in text, f"پاسخ خطا جزئیات داخلی دارد ({marker}): {resp.text[:200]}"
 
-    toggled = requests.put(f"{BASE}/admin/doctors/{rahimi['id']}/toggle-status", headers=admin)
-    assert toggled.status_code == 200, toggled.text
-    try:
-        # نوبت‌های رزروشده‌ی قبلی هنوز RESERVED می‌مانند (FR-14 پیاده نشده) -- این خط مستندسازی گپ است
-        patient = auth("pat.reza")
-        mine = requests.get(f"{BASE}/patients/me/appointments", headers=patient).json()
-        reserved_with_rahimi = [a for a in mine if a["doctorId"] == rahimi["id"] and a["status"] == "RESERVED"]
-        # شکست این assert یعنی FR-14 پیاده شده؛ کامنت بالا و TODO مرتبط را به‌روزرسانی کنید
-        assert reserved_with_rahimi, "اگر این خط fail شد یعنی FR-14 (لغو خودکار) پیاده شده؛ تست و مستندات را به‌روز کنید"
-    finally:
-        # وضعیت را به حالت قبل برگردان تا بقیه‌ی تست‌ها (که به dr.rahimi تکیه دارند) خراب نشوند
-        if before_status:
-            back = requests.put(f"{BASE}/admin/doctors/{rahimi['id']}/toggle-status", headers=admin)
-            assert back.status_code == 200
+
+def test_nfr05_error_responses_hide_internals_and_audit_log_is_not_editable():
+    """NFR-05: پیام خطا ساختار داخلی را نشان ندهد و هیچ نقشی نتواند لاگ رویداد را ویرایش یا حذف کند."""
+    patient = auth("1234567891")
+    # ورودی خراب: JSON نامعتبر، شناسه‌ی غیرعددی و مسیر ناموجود
+    bad_json = requests.post(f"{BASE}/auth/login", data="{not-json", headers={"Content-Type": "application/json"})
+    assert bad_json.status_code in (400, 415)
+    assert_no_internal_details(bad_json)
+    bad_id = requests.get(f"{BASE}/patients/me/appointments/abc", headers=patient)
+    assert bad_id.status_code in (400, 404, 405)
+    assert_no_internal_details(bad_id)
+    assert_no_internal_details(requests.get(f"{BASE}/no-such-endpoint", headers=patient))
+    # رزرو زمان ناموجود (خطای دامنه، نه خطای SQL)
+    missing_slot = requests.post(f"{BASE}/patients/me/appointments", headers=patient, json={"slotId": 99999999})
+    assert missing_slot.status_code == 404
+    assert_no_internal_details(missing_slot)
+
+    # لاگ رویداد: برای هیچ نقش و هیچ مسیر رایجی امکان ویرایش یا حذف نیست
+    tokens = [auth(u) for u in ("1234567891", "dr.rahimi", "sec.zahra")]
+    if ADMIN_USERNAME:
+        tokens.append(auth(ADMIN_USERNAME, ADMIN_PASSWORD))
+    for headers in tokens:
+        for path in ("/audit-logs/1", "/admin/audit-logs/1", "/audit/1"):
+            for method in ("PUT", "PATCH", "DELETE"):
+                r = requests.request(method, f"{BASE}{path}", headers=headers)
+                assert r.status_code in (401, 403, 404, 405), (method, path, r.status_code)
+
+
+def test_nfr06_medical_info_visible_only_to_owner_and_related_doctor():
+    """NFR-06: دو بیمار و دو پزشک؛ هیچ‌کس اطلاعات غیرمجاز نبیند."""
+    owner_body = new_patient()
+    owner = auth(owner_body["phone"], owner_body["password"])
+    owner_id = requests.get(f"{BASE}/patients/me", headers=owner).json()["id"]
+    created = requests.post(f"{BASE}/patients/me/medical-info", headers=owner,
+                            json={"type": "ALLERGY", "title": "پنی‌سیلین", "note": "تست", "drugAllergy": True})
+    assert created.status_code in (200, 201), created.text
+
+    # خود بیمار می‌بیند
+    mine = requests.get(f"{BASE}/patients/me/medical-info", headers=owner)
+    assert mine.status_code == 200 and "پنی‌سیلین" in mine.text
+
+    # بیمار دیگر فقط اطلاعات خودش را می‌بیند
+    other = auth("1234567892")
+    theirs = requests.get(f"{BASE}/patients/me/medical-info", headers=other)
+    assert theirs.status_code == 200 and "پنی‌سیلین" not in theirs.text
+
+    # دو پزشک بدون نوبت فعال یا ویزیت با این بیمار، دسترسی ندارند
+    for doctor in ("dr.rahimi", "dr.karimi"):
+        r = requests.get(f"{BASE}/doctors/me/patients/{owner_id}/medical-info", headers=auth(doctor))
+        assert r.status_code in (403, 404), (doctor, r.status_code, r.text)
+        assert "پنی‌سیلین" not in r.text
+
+
+def test_nfr07_secretary_and_admin_have_no_path_to_medical_info():
+    """NFR-07: منشی و مدیر هیچ مسیر دسترسی به اطلاعات پزشکی ندارند و آمار مدیر هویت بیمار ندارد."""
+    patient_id = requests.get(f"{BASE}/patients/me", headers=auth("1234567891")).json()["id"]
+    sec = auth("sec.zahra")
+    for path in (f"/doctors/me/patients/{patient_id}/medical-info",
+                 f"/doctors/me/patients/{patient_id}/visits",
+                 "/patients/me/medical-info", "/patients/me/visits"):
+        r = requests.get(f"{BASE}{path}", headers=sec)
+        assert r.status_code in (403, 404), (path, r.status_code)
+        assert "پنی‌سیلین" not in r.text
+
+    if ADMIN_USERNAME:
+        admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
+        for path in (f"/doctors/me/patients/{patient_id}/medical-info",
+                     f"/doctors/me/patients/{patient_id}/visits",
+                     "/patients/me/medical-info", "/patients/me/visits"):
+            r = requests.get(f"{BASE}{path}", headers=admin)
+            assert r.status_code in (403, 404), (path, r.status_code)
+        listing = requests.get(f"{BASE}/admin/doctors", headers=admin)
+        assert listing.status_code == 200
+        assert '"nationalCode"' not in listing.text
 
 
 # ---------- رزرو و لغو ----------
@@ -194,3 +245,159 @@ def test_concurrent_booking_only_one_wins():
         for ap in requests.get(f"{BASE}/patients/me/appointments", headers=h).json():
             if ap["status"] == "RESERVED":
                 requests.post(f"{BASE}/patients/me/appointments/{ap['id']}/cancel", json={}, headers=h)
+
+
+# ---------- Q-7: مدیریت پزشک، مرخصی و منشی ----------
+ADMIN_CREDS_SET = bool(ADMIN_USERNAME and ADMIN_PASSWORD)
+needs_admin = pytest.mark.skipif(not ADMIN_CREDS_SET,
+                                 reason="ADMIN_USERNAME / ADMIN_PASSWORD not set")
+
+
+def register_pending_doctor():
+    """پزشک جدید با درخواست عضویت (PENDING) و شماره‌ی نظام ۵ رقمی یکتا."""
+    n = random.randint(10**6, 10**7 - 1)
+    for _ in range(20):
+        body = {"username": f"dr.e2e{n}", "firstName": "تست", "lastName": "پزشک",
+                "phone": "09" + str(random.randint(10**8, 10**9 - 1)), "password": "Test@12345",
+                "medicalLicenseNo": str(random.randint(10000, 99999)), "specialty": "متخصص قلب و عروق",
+                "clinicName": "مطب تست", "clinicAddress": "اصفهان", "experienceYears": 5,
+                "education": "دانشگاه علوم پزشکی اصفهان"}
+        r = requests.post(f"{BASE}/auth/register/doctor", json=body)
+        if r.status_code == 201:
+            return body
+        if r.status_code != 409:  # 409 یعنی شماره نظام تکراری است؛ شماره‌ی دیگری امتحان کن
+            raise AssertionError(r.text)
+    raise AssertionError("شماره نظام یکتای ۵ رقمی پیدا نشد")
+
+
+def pending_doctor_id(admin_headers, license_no):
+    r = requests.get(f"{BASE}/admin/doctors/pending", headers=admin_headers)
+    assert r.status_code == 200, r.text
+    return next((d["id"] for d in r.json() if d.get("medicalLicenseNo") == license_no), None)
+
+
+def approved_doctor():
+    """پزشک تازه‌ساخته‌شده که مدیر تأییدش کرده؛ شامل هدرهای ادمین و پزشک."""
+    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
+    reg = register_pending_doctor()
+    doc_id = pending_doctor_id(admin, reg["medicalLicenseNo"])
+    assert doc_id is not None, "پزشک تازه در فهرست درخواست‌های مدیر نیست"
+    r = requests.post(f"{BASE}/admin/doctors/{doc_id}/review", json={"approve": True}, headers=admin)
+    assert r.status_code == 200, r.text
+    return {"id": doc_id, "license": reg["medicalLicenseNo"], "admin": admin,
+            "headers": auth(reg["phone"], reg["password"])}
+
+
+def generate_slots_on(day, headers):
+    body = {"dates": [day.isoformat()], "startTime": "09:00", "endTime": "10:00",
+            "durationMinutes": 30, "maxDailyCapacity": None}
+    return requests.post(f"{BASE}/slots/generate", json=body, headers=headers)
+
+
+def free_day(headers):
+    """روزی در آینده‌ی دور که اسلات تازه برایش ساخته می‌شود (نه روز مرخصی‌شده یا پر).
+
+    generateSlots برای روز مرخصی‌شده یا روز پر، بدون خطا صفر اسلات می‌سازد؛ پس فقط
+    وقتی روز را قبول می‌کنیم که count (تعداد ساخته‌شده) از ۲ کمتر نباشد.
+    روز به‌صورت تصادفی انتخاب می‌شود تا روز مرخصی‌شده‌ی اجراهای قبلی دوباره نیاید.
+    """
+    offsets = list(range(400, 3000))
+    random.shuffle(offsets)
+    for offset in offsets[:200]:
+        day = date.today() + timedelta(days=offset)
+        r = generate_slots_on(day, headers)
+        if r.status_code == 201 and r.json().get("count", 0) >= 2:
+            return day
+    raise AssertionError("روز آزاد با اسلات تازه پیدا نشد")
+
+
+@needs_admin
+def test_admin_approves_pending_doctor_and_it_appears_publicly():
+    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
+    reg = register_pending_doctor()
+    assert f'"medicalLicenseNo":"{reg["medicalLicenseNo"]}"' not in requests.get(f"{BASE}/public/doctors").text
+    doc_id = pending_doctor_id(admin, reg["medicalLicenseNo"])
+    assert doc_id is not None
+    r = requests.post(f"{BASE}/admin/doctors/{doc_id}/review", json={"approve": True}, headers=admin)
+    assert r.status_code == 200, r.text
+    assert f'"medicalLicenseNo":"{reg["medicalLicenseNo"]}"' in requests.get(f"{BASE}/public/doctors").text
+
+
+@needs_admin
+@pytest.mark.xfail(strict=True, reason="B2-2: POST /admin/doctors/{id}/deactivate هنوز پیاده نشده")
+def test_deactivate_without_reason_is_400():
+    d = approved_doctor()
+    r = requests.post(f"{BASE}/admin/doctors/{d['id']}/deactivate", json={}, headers=d["admin"])
+    assert r.status_code == 400
+
+
+@needs_admin
+@pytest.mark.xfail(strict=True, reason="B2-2: deactivate و upcomingAppointmentsCount هنوز پیاده نشده")
+def test_deactivate_with_reason_hides_doctor_and_counts_upcoming_appointments():
+    d = approved_doctor()
+    day = free_day(d["headers"])
+    slot = next(s for s in requests.get(f"{BASE}/public/doctors/{d['id']}/slots").json()
+                if s["startAt"].startswith(day.isoformat()))
+    p = new_patient()
+    r = requests.post(f"{BASE}/patients/me/appointments", json={"slotId": slot["id"]},
+                      headers=auth(p["phone"], p["password"]))
+    assert r.status_code == 200, r.text
+
+    r = requests.post(f"{BASE}/admin/doctors/{d['id']}/deactivate",
+                      json={"reason": "تست غیرفعال‌سازی"}, headers=d["admin"])
+    assert r.status_code == 200, r.text
+    assert r.json()["upcomingAppointmentsCount"] == 1
+    assert d["license"] not in requests.get(f"{BASE}/public/doctors").text
+
+
+def test_leave_blocks_free_slots_but_keeps_booked_appointment():
+    doc = auth("dr.karimi")
+    doc_id = requests.get(f"{BASE}/doctors/me", headers=doc).json()["id"]
+    day = free_day(doc)
+    day_slots = sorted((s for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()
+                        if s["startAt"].startswith(day.isoformat())), key=lambda s: s["startAt"])
+    assert len(day_slots) == 2
+    booked, free = day_slots
+
+    p = new_patient()
+    ph = auth(p["phone"], p["password"])
+    r = requests.post(f"{BASE}/patients/me/appointments", json={"slotId": booked["id"]}, headers=ph)
+    assert r.status_code == 200, r.text
+
+    r = requests.post(f"{BASE}/slots/leave",
+                      params={"startDate": day.isoformat(), "endDate": day.isoformat()}, headers=doc)
+    assert r.status_code == 200, r.text
+
+    public_ids = {s["id"] for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()}
+    assert free["id"] not in public_ids
+    appts = requests.get(f"{BASE}/patients/me/appointments", headers=ph).json()
+    assert any(a["status"] == "RESERVED" and a["startAt"].startswith(day.isoformat()) for a in appts)
+
+
+def test_patient_cannot_create_secretary():
+    r = requests.post(f"{BASE}/doctors/me/secretaries",
+                      json={"firstName": "x", "lastName": "y", "username": "sec.x", "password": "Test@12345"},
+                      headers=auth("1234567891"))
+    assert r.status_code == 403
+
+
+@pytest.mark.xfail(strict=True, reason="B2-9: POST /api/doctors/me/secretaries هنوز پیاده نشده")
+def test_doctor_creates_secretary_who_can_login_with_own_username():
+    doc = auth("dr.karimi")
+    username = f"sec.e2e{random.randint(10**6, 10**7 - 1)}"
+    r = requests.post(f"{BASE}/doctors/me/secretaries",
+                      json={"firstName": "تست", "lastName": "منشی", "username": username,
+                            "password": "Test@12345"}, headers=doc)
+    assert r.status_code == 201, r.text
+    r = login(username, "Test@12345")
+    assert r.status_code == 200 and r.json()["role"] == "SECRETARY"
+
+
+@pytest.mark.parametrize("license_no", ["E2E-ABC", "1234", "123456", "12a45"])
+def test_doctor_license_number_must_be_five_digits(license_no):
+    body = register_pending_doctor()
+    body["medicalLicenseNo"] = license_no
+    body["username"] = body["username"] + "x"
+    body["phone"] = "09" + str(random.randint(10**8, 10**9 - 1))
+    r = requests.post(f"{BASE}/auth/register/doctor", json=body)
+    assert r.status_code == 400, r.text

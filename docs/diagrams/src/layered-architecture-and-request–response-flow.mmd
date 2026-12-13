@@ -1,0 +1,67 @@
+---
+config:
+  theme: mc
+---
+flowchart TD
+    users["Patients · Doctors · Secretaries · Administrators"]
+
+    subgraph frontend ["Web frontend — HTML, CSS, JavaScript"]
+        pages["Public pages and role-based dashboards"]
+        client["Shared API client and browser storage"]
+        pages --> client
+    end
+
+    subgraph backend ["Spring Boot application"]
+        security["Spring Security and JWT authentication"]
+
+        subgraph controllers ["Controller layer — request and response DTOs"]
+            appointmentAPI["Appointment controllers"]
+            scheduleAPI["Schedule controllers"]
+            userAPI["User, authentication and medical-record controllers"]
+        end
+
+        subgraph services ["Service layer — business rules and orchestration"]
+            appointments["Appointment booking, queries and cancellation"]
+            schedules["Time-slot management"]
+            accounts["Users, profiles and administration"]
+            records["Medical records, visits and access consent"]
+            shared["Audit logging and notifications"]
+        end
+
+        repositories["Repository layer<br/>Data access interfaces"]
+        entities["Domain entities"]
+        errors["Global exception handler"]
+    end
+
+    database[("Relational database")]
+    migrations["SQL migrations — V1–V7 and V9"]
+
+    users --> pages
+    client -->|HTTP request with JSON or query parameters| security
+    security --> appointmentAPI
+    security --> scheduleAPI
+    security --> userAPI
+
+    appointmentAPI -->|Request data| appointments
+    scheduleAPI -->|Request data| schedules
+    userAPI -->|Request data| accounts
+    userAPI -->|Request data| records
+    userAPI -->|Request data| shared
+
+    appointments -->|Query or save entities| repositories
+    schedules -->|Query or save entities| repositories
+    accounts -->|Query or save entities| repositories
+    records -->|Query or save entities| repositories
+    shared -->|Query or save entities| repositories
+
+    repositories -.->|Entity mapping| entities
+    repositories -->|SQL queries and writes| database
+    database -.->|Rows or write outcome| repositories
+    repositories -.->|Entities or query results| services
+    services -.->|Result data for response DTOs| controllers
+    controllers -.->|HTTP status and JSON response| client
+
+    migrations -.->|Schema and seed data| database
+    controllers -.->|Exceptions| errors
+    services -.->|Exceptions| errors
+    errors -.->|Error responses| client

@@ -3,15 +3,12 @@ package com.example.demo.schedule.controller;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.Secretary;
 import com.example.demo.entity.TimeSlot;
-import com.example.demo.entity.User;
 import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
-import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
 import com.example.demo.schedule.service.TimeSlotService;
 import com.example.demo.security.CurrentUserService;
-import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,21 +27,20 @@ public class TimeSlotController {
     private final TimeSlotService timeSlotService;
     private final DoctorRepository doctorRepository;
     private final SecretaryRepository secretaryRepository;
-    private final CurrentUserService currentUserService;
+    private final CurrentUserProvider currentUserProvider;
 
     public TimeSlotController(TimeSlotService timeSlotService,
-                              DoctorRepository doctorRepository,
-                              SecretaryRepository secretaryRepository,
-                              CurrentUserService currentUserService) {
+            DoctorRepository doctorRepository,
+            SecretaryRepository secretaryRepository,
+            CurrentUserService currentUserService) {
         this.timeSlotService = timeSlotService;
         this.doctorRepository = doctorRepository;
         this.secretaryRepository = secretaryRepository;
-        this.currentUserService = currentUserService;
+        this.currentUserProvider = currentUserProvider;
     }
 
     private Long extractDoctorId() {
-        User user = currentUserService.getCurrentUser();
-        Long userId = user.getId();
+        Long userId = currentUserProvider.currentUserId();
 
         Doctor doctor = doctorRepository.findByUserId(userId).orElse(null);
         if (doctor != null) {
@@ -72,8 +68,8 @@ public class TimeSlotController {
     @PostMapping("/generate")
     public ResponseEntity<?> generateSlots(@Valid @RequestBody TimeSlotGenerateRequest request) {
         Long doctorId = extractDoctorId();
-        User actor = currentUserService.getCurrentUser();
-        List<TimeSlot> slots = timeSlotService.generateSlots(doctorId, actor.getId(), request);
+        Long actorId = currentUserProvider.currentUserId();
+        List<TimeSlot> slots = timeSlotService.generateSlots(doctorId, actorId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "message", "زمان‌ها با موفقیت ثبت شدند",
                 "count", slots.size()
@@ -86,46 +82,20 @@ public class TimeSlotController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         Long doctorId = extractDoctorId();
-        User actor = currentUserService.getCurrentUser();
-        long bookedCount = timeSlotService.countBookedAppointmentsInRange(doctorId, startDate, endDate);
-        timeSlotService.addLeave(doctorId, actor.getId(), startDate, endDate);
-        return ResponseEntity.ok(Map.of(
-                "message", "مرخصی ثبت شد و زمان‌ها مسدود شدند",
-                "bookedAppointmentsInRange", bookedCount
-        ));
-    }
-
-    @GetMapping("/leaves")
-    public ResponseEntity<?> getMyLeaves() {
-        Long doctorId = extractDoctorId();
-        List<LeaveResponse> leaves = timeSlotService.getLeavesForDoctor(doctorId);
-        return ResponseEntity.ok(leaves);
+        Long actorId = currentUserProvider.currentUserId();
+        timeSlotService.addLeave(doctorId, actorId, startDate, endDate);
+        return ResponseEntity.ok(Map.of("message", "مرخصی ثبت شد و زمان‌ها مسدود شدند"));
     }
 
     @GetMapping("/doctor/{doctorId}/available")
     public ResponseEntity<?> getAvailableSlots(@PathVariable Long doctorId) {
         List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId);
+
+        // تبدیل به DTO
         List<com.example.demo.schedule.dto.AvailableSlotResponse> response = slots.stream()
                 .map(slot -> new com.example.demo.schedule.dto.AvailableSlotResponse(
                         slot.getId(), slot.getStartAt(), slot.getEndAt()))
                 .toList();
         return ResponseEntity.ok(response);
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteSlot(@PathVariable Long id) {
-        Long doctorId = extractDoctorId();
-        User actor = currentUserService.getCurrentUser();
-        timeSlotService.deleteSlot(id, doctorId, actor.getId());
-        return ResponseEntity.ok(Map.of("message", "زمان با موفقیت حذف شد"));
-    }
-
-    @DeleteMapping
-    public ResponseEntity<?> deleteSlotsByDate(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        Long doctorId = extractDoctorId();
-        User actor = currentUserService.getCurrentUser();
-        timeSlotService.deleteSlotsByDate(doctorId, actor.getId(), date);
-        return ResponseEntity.ok(Map.of("message", "زمان‌های آزاد آن روز حذف شدند"));
     }
 }

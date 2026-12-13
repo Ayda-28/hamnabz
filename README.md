@@ -2,6 +2,12 @@
 
 # هم‌نبض | hamnabz
 
+<div dir="ltr">
+
+[![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
+
+</div>
+
 سامانه نوبت‌دهی آنلاین متخصصان قلب و عروق (پایلوت شهر اصفهان)  
 پروژه درس مهندسی نرم‌افزار
 
@@ -68,7 +74,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON hamnabz.* TO 'hamnabz_app'@'localhost';
 در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `application-local.properties`. آدرس دیتابیس در همان فایل آمده و معمولاً نیازی به تغییر ندارد. فقط رمزها و مقدارهای زیر را پر کنید:
 
 <div dir="ltr">
-  
+
 ```properties
 # کاربر برنامه (همان hamnabz_app که در گام ۲ ساختید)
 spring.datasource.username=hamnabz_app
@@ -123,7 +129,7 @@ openssl rand -base64 48
 | ویندوز | <div dir="ltr"> `.\mvnw.cmd spring-boot:run` </div> |
 | لینوکس و مک | <div dir="ltr"> `./mvnw spring-boot:run` </div> |
 
-در لاگ باید خبر اجرای موفق همهٔ migrationها (`V1` تا `V7` در پوشهٔ `db/migration`) و در آخر `Started DemoApplication` را ببینید.
+در لاگ باید خبر اجرای موفق همهٔ migrationهای پوشهٔ `db/migration` و در آخر `Started DemoApplication` را ببینید.
 
 **۵. باز کردن سایت**
 
@@ -132,7 +138,7 @@ openssl rand -base64 48
 <div dir="ltr">
 
 ```
-http://localhost:8080/Front-end/index.html
+http://localhost:8080/frontend/index.html
 ```
 
 </div>
@@ -145,7 +151,7 @@ http://localhost:8080/Front-end/index.html
 
 | نقش | نام کاربری | توضیح |
 |---|---|---|
-| بیمار | `pat.reza`، `pat.fatemeh`، `pat.amir` | رضا چند نوبت و اطلاعات پزشکی دارد |
+| بیمار | کد ملی `1234567891` (رضا)، `1234567892` (فاطمه)، `1234567893` (امیر)؛ یا شماره تماس `09130000021` و همان رمز | رضا چند نوبت و اطلاعات پزشکی دارد |
 | پزشک (تأییدشده) | `dr.rahimi`، `dr.karimi`، `dr.ahmadi` | |
 | پزشک (در انتظار تأیید) | `dr.pending` | برای دمو صفحهٔ درخواست‌های مدیر |
 | منشی | `sec.zahra` (دکتر رحیمی)، `sec.narges` (دکتر کریمی) | از داده‌های نمونه (migration `V2`) هستند و با همان رمز دمو وارد می‌شوند |
@@ -153,7 +159,13 @@ http://localhost:8080/Front-end/index.html
 
 > **منشی‌ها:** حساب‌های منشی از داده‌های نمونه‌اند و هر کدام فقط به پزشک خودشان متصل‌اند. برای ورود، نقش «منشی» را انتخاب کنید و با نام کاربری بالا و رمز دمو وارد شوید.
 
-زمان نوبت‌های دمو از لحظهٔ اجرای اولین migration محاسبه می‌شود (از فردا به بعد). اگر چند روز گذشت و زمان‌ها قدیمی شد، دیتابیس را پاک و دوباره بسازید. چون برنامه دیگر خودش دیتابیس نمی‌سازد، این کار را باید با `root` انجام دهید. بعد برنامه را اجرا کنید تا Flyway همهٔ migrationها را از `V1` اجرا کند:
+نوبت‌های دمو با migration `V9` ۳۰ روز به آینده منتقل می‌شوند تا قابل رزرو باشند. اگر به هر دلیل زمان‌ها قدیمی شد، دیتابیس را پاک و دوباره بسازید.
+
+### حذف دیتابیس و اجرای مجدد
+
+چون برنامه دیگر خودش دیتابیس نمی‌سازد، این کار را باید با `root` انجام دهید:
+
+1. دیتابیس را پاک و دوباره بسازید:
 
 <div dir="ltr">
 
@@ -164,11 +176,74 @@ CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
 
 </div>
 
+2. برنامه را دوباره اجرا کنید تا Flyway همهٔ migrationها را از `V1` اجرا کند.
+
 دسترسی‌های `hamnabz_app` و `hamnabz_migrator` روی `hamnabz.*` با پاک‌شدن دیتابیس از بین نمی‌روند؛ پس لازم نیست `GRANT`ها را دوباره بزنید.
+
+## مستندات API (Swagger)
+
+با اجرای برنامه:
+
+- رابط کاربری: `http://localhost:8080/swagger-ui/index.html`
+- فایل OpenAPI (JSON): `http://localhost:8080/v3/api-docs`
+
+برای ذخیرهٔ JSON در `docs/openapi.json` (در PowerShell از `curl.exe` استفاده کنید، چون `curl` نام مستعار Invoke-WebRequest است):
+
+<div dir="ltr">
+
+```powershell
+curl.exe -s http://localhost:8080/v3/api-docs -o docs/openapi.json
+```
+
+</div>
+
+برای تست endpointهای محافظت‌شده، ابتدا با `/api/auth/login` توکن بگیرید، سپس روی Authorize بزنید و توکن را **بدون** کلمهٔ `Bearer` وارد کنید.
+
+## تست‌ها و گزارش پوشش کد
+
+<div dir="ltr">
+
+```bash
+.\mvnw.cmd test      # تست‌های واحد (JUnit 5 / Mockito)؛ تست‌های SpringBootTest به MySQL و تنظیمات local نیاز دارند
+.\mvnw.cmd verify    # تست‌ها + گزارش پوشش JaCoCo
+```
+
+</div>
+
+- گزارش پوشش کد بعد از `./mvnw verify` در `target/site/jacoco/index.html` ساخته می‌شود (NFR-35).
+- تست‌های خودکار API (Python): برنامه را اجرا کنید و سپس:
+
+<div dir="ltr">
+
+```bashpip 
+install -r tests/api/requirements.txt
+# اختیاری: برای تست‌های مخصوص مدیر
+#   ADMIN_USERNAME و ADMIN_PASSWORD را برابر admin.username و admin.password بگذارید
+pytest tests/api -v
+```
+
+</div>
+
+## یکپارچه‌سازی مداوم (CI)
+
+فایل `.github/workflows/ci.yml` روی هر push و pull request به شاخه‌های `develop` و `main` اجرا می‌شود: سرویس `mysql:8` و JDK 17 را بالا می‌آورد، `./mvnw verify` را اجرا می‌کند، برنامه را می‌سازد و بالا می‌آورد، تا آماده‌شدن آن صبر می‌کند (حلقهٔ `curl` روی `/`) و در آخر `pytest tests/api` را اجرا می‌کند. گزارش JaCoCo به‌صورت artifact ذخیره می‌شود.
+
+برنامه تنظیمات را از متغیرهای محیطی هم می‌خواند (Spring آن‌ها را خودکار به property متناظر وصل می‌کند):
+
+<div dir="ltr">
+
+| متغیر محیطی | property |
+| --- | --- |
+| `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` | `spring.datasource.*` |
+| `SPRING_FLYWAY_USER` / `SPRING_FLYWAY_PASSWORD` | `spring.flyway.user` / `.password` |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin.username` / `admin.password` |
+| `JWT_SECRET` (حداقل ۳۲ کاراکتر) | `jwt.secret` |
+
+</div>
 
 ## فرانت‌اند
 
-- فایل‌های فرانت **فقط** در `src/main/resources/static/Front-end` هستند و همین نسخه توسط Spring سرو می‌شود.
+- فایل‌های فرانت **فقط** در `src/main/resources/static/frontend` هستند و همین نسخه توسط Spring سرو می‌شود.
 - لایهٔ ارتباط با بک‌اند در `js/core/api.js` است و باید در هر صفحه بعد از `config.js` و قبل از `storage.js` لود شود.
 - توکن ورود در `sessionStorage` نگه‌داری می‌شود و با خروج پاک می‌شود.
 - بعد از هر تغییر در فایل‌های فرانت، برنامه را Restart کنید (فایل‌ها از `target/classes` سرو می‌شوند) و مرورگر را با Ctrl+Shift+R رفرش کنید.

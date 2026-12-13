@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-page="dpf" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>معرفی پزشک | هم‌نبض</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/panel.css">
+<script src="../../js/core/config.js"></script>
+<script src="../../js/core/api.js"></script>
+<script src="../../js/core/storage.js"></script>
+<script src="../../js/core/guard.js"></script>
+</head>
+<body>
+<div class="ly">
+  <aside class="sd">
+    <div class="lg" data-logout>✚ هم‌نبض<span>.</span></div>
+    <p class="us"></p>
+    <a href="dashboard.html" data-nav>⌂ داشبورد</a>
+    <a href="appointments.html" data-nav>▦ نوبت‌ها</a>
+    <a href="schedule.html" data-nav>◷ برنامه کاری</a>
+    <a class="on" href="profile.html" data-nav>☺ معرفی پزشک</a>
+    <a href="secretary.html" data-nav>✎ مدیریت منشی</a>
+    <a href="../../index.html" data-logout>← خروج</a>
+  </aside>
+  <main class="mn">
+    <div class="al" data-alert hidden><span data-alert-text></span><a data-close-alert>✕</a></div>
+    <h1>معرفی پزشک</h1>
+    <p class="al i">این اطلاعات در صفحهٔ شما برای بیماران نمایش داده می‌شود. شماره نظام پزشکی پس از تأیید مدیر قابل تغییر نیست.</p>
+    <div class="c">
+  <div class="row">
+    <div><label for="f0n">نام</label><input id="f0n"></div>
+    <div><label for="f0o">شماره نظام پزشکی 🔒</label><input id="f0o" disabled></div>
+    <div><label for="f1">تخصص</label><input id="f1"></div>
+    <div><label for="f2">نام مطب</label><input id="f2"></div>
+    <div><label for="f3">نشانی مطب</label><input id="f3"></div>
+    <div><label for="f5">سابقه (سال)</label><input id="f5"></div>
+    <div><label for="f6">تحصیلات</label><input id="f6"></div>
+  </div>
+  <br><button id="save-profile">ذخیره</button>
+</div>
+</main>
+</div>
+<script src="../../js/core/utils.js"></script>
+<script src="../../js/core/ui.js"></script>
+<script src="../../js/core/layout.js"></script>
+
+<script src="../../js/pages/doctor/profile.js"></script>
+</body>
+</html>

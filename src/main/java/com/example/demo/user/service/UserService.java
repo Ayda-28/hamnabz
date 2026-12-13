@@ -48,6 +48,11 @@ public class UserService {
 
     @Transactional
     public String registerPatient(RegisterRequest request) {
+        // اعتبارسنجی کنترلر (@AssertTrue) این را هم می‌گیرد؛ این بررسی برای فراخوانی مستقیم سرویس است
+        // و تضمین می‌کند بدون رضایت هیچ کاربر یا ردیف consents ساخته نشود.
+        if (!request.isConsentAccepted()) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "پذیرش رضایت‌نامه الزامی است");
+        }
         if (request.getPhone() != null && userRepository.existsByPhone(request.getPhone())) {
             throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
         }
@@ -109,7 +114,7 @@ public class UserService {
                 rejectionReason = doctor.getRejectionReason();
 
                 if ("INACTIVE".equals(approvalStatus)) {
-                    throw new BusinessException(HttpStatus.FORBIDDEN, "حساب پزشکی شما توسط مدیر غیرفعال شده است");
+                    throw new BusinessException(HttpStatus.UNAUTHORIZED, "حساب پزشکی شما توسط مدیر غیرفعال شده است");
                 }
             }
         } else if (user.getRole() == RoleName.SECRETARY) {
@@ -119,7 +124,15 @@ public class UserService {
             }
         }
 
+        // B1-3: ساخت نام کامل برای نمایش در پنل‌ها
+        String fullName = (user.getFirstName() != null ? user.getFirstName() : "") + " " + 
+                          (user.getLastName() != null ? user.getLastName() : "");
+        fullName = fullName.trim();
+        if (fullName.isEmpty()) {
+            fullName = user.getUsername() != null ? user.getUsername() : "کاربر";
+        }
+
         return new LoginResponse(token, user.getRole().name(), user.getId(), profileId, doctorId,
-                approvalStatus, rejectionReason);
+                approvalStatus, rejectionReason, fullName);
     }
 }

@@ -1,5 +1,8 @@
 package com.example.demo.user.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.User;
@@ -56,6 +59,9 @@ public class DoctorService {
                 || blank(request.clinicName) || blank(request.clinicAddress)
                 || blank(request.education) || request.experienceYears == null) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "فیلدهای الزامی را کامل کنید");
+        }
+        if (!request.medicalLicenseNo.matches("\\d{5}")) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "شماره نظام پزشکی باید ۵ رقم عددی باشد");
         }
         if (request.experienceYears < 0 || request.experienceYears > 80) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "سال‌های تجربه معتبر نیست");
