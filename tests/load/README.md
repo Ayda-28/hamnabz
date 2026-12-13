@@ -1,13 +1,33 @@
-# تست بار (Locust)
+# تست بار (Q-10a، NFR-12 و NFR-13)
 
-1. برنامه را اجرا کن (پورت ۸۰۸۰) و داده‌ی دمو (V2 و V5) باید وجود داشته باشد.
-2. `pip install locust requests`
-3. یک‌بار زمان‌های آزاد بساز: `python tests/load/prepare_slots.py`
-4. اجرا برای ۱، ۵ و ۲۰ کاربر:
-   ```
-   locust -f tests/load/locustfile.py --headless -u 1  -r 1 -t 2m --host http://localhost:8080 --csv=docs/performance/run1
-   locust -f tests/load/locustfile.py --headless -u 5  -r 5 -t 2m --host http://localhost:8080 --csv=docs/performance/run5
-   locust -f tests/load/locustfile.py --headless -u 20 -r 5 -t 2m --host http://localhost:8080 --csv=docs/performance/run20
-   ```
-5. هنگام هر اجرا CPU، RAM و دیسک را در Task Manager ببین و اسکرین‌شات بگیر.
-6. خروجی CSV در `docs/performance/` برای فصل ۱۰ سند است.
+## ۱. آماده‌سازی داده (هر بار قبل از اجرا)
+
+```powershell
+pip install -r tests/load/requirements.txt
+python tests/load/seed_slots.py --base-url http://localhost:8080 --users 20 --days 2
+```
+
+این دستور ۲۰ بیمار تستی و اسلات تازه می‌سازد و `tests/load/users.json` را می‌نویسد.
+فایل `users.json` شامل رمز تستی است و در `.gitignore` قرار دارد.
+
+## ۲. اجرای بار
+
+```powershell
+locust -f tests/load/locustfile.py --headless -u 20 -r 5 -t 2m `
+       --host http://localhost:8080 --csv tests/load/results
+```
+
+- `-u` تعداد کاربر مجازی هم‌زمان است (پیش‌فرض ۲۰).
+- `--host` آدرس برنامه است. می‌توانید به‌جای آن متغیر `BASE_URL` را تنظیم کنید.
+- خروجی CSV در `tests/load/results_*.csv` ساخته می‌شود.
+
+## ۳. معیار پذیرش
+
+- نرخ خطا (Failure %) کمتر از ۱٪ برای درخواست‌های اصلی.
+- زمان پاسخ میانه و ۹۵ درصد (`95%ile`) مطابق NFR-11.
+- پاسخ `409` برای رزرو زمان‌های گرفته‌شده خطا حساب نمی‌شود.
+
+## ۴. منابع (NFR-13)
+
+برای ثبت CPU، RAM و دیسک، هنگام اجرای Locust مدیر وظایف ویندوز (Task Manager) یا
+`Get-Process java` را باز کنید و اسکرین‌شات بگیرید.

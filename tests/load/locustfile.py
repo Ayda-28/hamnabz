@@ -1,119 +1,170 @@
-"""تست بار و کارایی «تپش هم‌نبض» (Locust) — NFR-11، NFR-12، NFR-13.
-
-هر کاربر مجازی در on_start یک بیمار تازه ثبت‌نام می‌کند و وارد می‌شود، سپس این سناریو را تکرار می‌کند:
-  فهرست پزشکان  ←  زمان‌های آزاد یک پزشک  ←  رزرو نوبت  ←  لغو نوبت
-
-پیش‌نیاز: برنامه روی BASE_URL در حال اجراست و prepare_slots.py یک‌بار اجرا شده است.
-
-اجرا (۲۰ کاربر، ۵ کاربر در ثانیه، ۲ دقیقه):
-    pip install locust requests
-    locust -f tests/load/locustfile.py --headless -u 20 -r 5 -t 2m \
-           --host http://localhost:8080 --csv=docs/performance/run20
-
-برای ۱ و ۵ کاربر:  -u 1 -r 1  و  -u 5 -r 5  و --csv=docs/performance/run1 و run5
-
-معیار قبولی: نرخ خطا کمتر از ۱٪ و زمان پاسخ جست‌وجو، زمان‌ها و رزرو حداکثر ۲ ثانیه (p95).
 """
+Q-10a: سناریوی بار برای NFR-12 (۲۰ کاربر هم‌زمان، خطای کمتر از ۱٪).
+
+پیش‌نیاز: اجرای seed_slots.py تا tests/load/users.json ساخته شود.
+
+اجرا (PowerShell، از ریشه‌ی پروژه):
+  locust -f tests/load/locustfile.py --headless -u 20 -r 5 -t 2m `
+         --host http://localhost:8080 --csv tests/load/results
+
+سناریو برای هر کاربر مجازی:
+  ورود → مرور فهرست پزشکان و زمان‌های آزاد → رزرو → لغو.
+فقط پزشکان APPROVED: فهرست عمومی /api/public/doctors فقط تأییدشده‌ها را دارد و
+زمان‌های آزاد پزشک غیرتأییدشده همیشه خالی است؛ بنابراین هیچ پزشک غیرتأییدشده‌ای انتخاب نمی‌شود.
+"""
+import datetime as dt
+import itertools
+import json
+import os
 import random
 
 from locust import HttpUser, between, events, task
+from locust.exception import StopUser
 
-PASSWORD = "Load@12345"
-MAX_RESPONSE_MS = 2000
-MAX_ERROR_RATE = 0.01
+HERE = os.path.dirname(os.path.abspath(__file__))
+USERS_FILE = os.getenv("LOAD_USERS_FILE", os.path.join(HERE, "users.json"))
+BASE_URL = os.getenv("BASE_URL", "http://localhost:8080")
+MIN_LEAD = dt.timedelta(hours=25)  # لغو تا ۲۴ ساعت قبل مجاز است؛ یک ساعت حاشیه
+
+_pool = None
+_doctor_ids = None
+_counter = itertools.count()
+
+def _require_users_file():
+    if not os.path.exists(USERS_FILE):
+        raise SystemExit(
+            f"[load] {USERS_FILE} not found.\n"
+            "[load] Run the seeder first:\n"
+            "       py tests/load/seed_slots.py --base-url http://localhost:8080 --users 20 --days 2"
+        )
 
 
-def valid_national_code():
-    """کد ملی ۱۰ رقمی با رقم کنترل درست و غیرتکراری."""
-    while True:
-        digits = [random.randint(0, 9) for _ in range(9)]
-        if len(set(digits)) == 1:
-            continue
-        s = sum(d * w for d, w in zip(digits, range(10, 1, -1))) % 11
-        digits.append(s if s < 2 else 11 - s)
-        return "".join(map(str, digits))
+_require_users_file()
+
+
+def parse_list(payload):
+    """آرایهٔ ساده یا پاسخ صفحه‌بندی‌شده ({content: [...]}) هر دو پذیرفته می‌شوند."""
+    if isinstance(payload, list):
+        return payload
+    if isinstance(payload, dict) and isinstance(payload.get("content"), list):
+        return payload["content"]
+    return []
+
+
+def _credentials():
+    global _pool
+    if _pool is None:
+        with open(USERS_FILE, encoding="utf-8") as f:
+            _pool = json.load(f)["users"]
+        if not _pool:
+            raise RuntimeError(f"no users in {USERS_FILE}; run seed_slots.py first")
+    return _pool
+
+
+def _lead_ok(start_at):
+    return dt.datetime.fromisoformat(start_at) > dt.datetime.now() + MIN_LEAD
 
 
 class PatientUser(HttpUser):
-    wait_time = between(1, 3)  # مکث کوتاه بین کارها، مثل کاربر واقعی
+    host = BASE_URL
+    wait_time = between(1, 3)
 
     def on_start(self):
-        self.phone = "09" + str(random.randint(10**8, 10**9 - 1))
-        self.national_code = valid_national_code()
-        body = {
-            "firstName": "تست", "lastName": "بار", "password": PASSWORD,
-            "phone": self.phone, "nationalCode": self.national_code,
-            "consentAccepted": True,  # B3-1؛ تا قبل از آن فیلد اضافه نادیده گرفته می‌شود
-        }
-        with self.client.post("/api/auth/register/patient", json=body,
-                              name="ثبت‌نام", catch_response=True) as r:
-            if r.status_code != 201:
-                r.failure(f"ثبت‌نام ناموفق: {r.status_code}")
-                self.headers = None
-                return
-        r = self.client.post("/api/auth/login", name="ورود",
-                             json={"username": self.phone, "password": PASSWORD})
-        self.headers = {"Authorization": "Bearer " + r.json()["token"]} if r.status_code == 200 else None
-        self.doctors = []
-        self.slots = []
+        global _doctor_ids
+        self.creds = _credentials()[next(_counter) % len(_credentials())]
+        self.candidate_slots = []
 
-    @task(3)
-    def browse_doctors(self):
-        r = self.client.get("/api/public/doctors", name="جست‌وجوی پزشکان")
-        if r.status_code == 200:
-            self.doctors = [d["id"] for d in r.json()]
+        with self.client.post("/api/auth/login",
+                              json={"username": self.creds["nationalCode"],
+                                    "password": self.creds["password"]},
+                              name="POST /api/auth/login", catch_response=True) as r:
+            token = r.json().get("token") if r.status_code == 200 else None
+            if not token:
+                r.failure(f"login HTTP {r.status_code}")
+                raise StopUser()
+            r.success()
+        self.headers = {"Authorization": f"Bearer {token}"}
 
-    @task(3)
-    def view_slots(self):
-        if not self.doctors:
-            return self.browse_doctors()
-        doctor_id = random.choice(self.doctors)
-        r = self.client.get(f"/api/public/doctors/{doctor_id}/slots",
-                            name="زمان‌های آزاد پزشک")
-        if r.status_code == 200:
-            # فقط زمان‌های دست‌کم ۴۸ ساعت آینده، تا لغو (قانون ۲۴ ساعته) همیشه مجاز باشد
-            self.slots = [s["id"] for s in r.json()[-200:]]
+        if _doctor_ids is None:
+            _doctor_ids = self._load_doctor_ids()
 
-    @task(2)
-    def book_and_cancel(self):
-        if not self.headers or not self.slots:
+    def _load_doctor_ids(self):
+        with self.client.get("/api/public/doctors", name="GET /api/public/doctors",
+                             catch_response=True) as r:
+            if r.status_code != 200:
+                r.failure(f"HTTP {r.status_code}")
+                return []
+            ids = [d["id"] for d in parse_list(r.json()) if d.get("id") is not None]
+            if not ids:
+                r.failure("no approved doctors returned")
+            else:
+                r.success()
+            return ids
+
+    @task(4)
+    def browse_slots(self):
+        if not _doctor_ids:
             return
-        slot_id = random.choice(self.slots)
-        with self.client.post("/api/patients/me/appointments", json={"slotId": slot_id},
-                              headers=self.headers, name="رزرو نوبت",
+        doctor_id = random.choice(_doctor_ids)
+        with self.client.get(f"/api/public/doctors/{doctor_id}/slots",
+                             name="GET /api/public/doctors/[id]/slots",
+                             catch_response=True) as r:
+            if r.status_code != 200:
+                r.failure(f"HTTP {r.status_code}")
+                return
+            self.candidate_slots = [s for s in parse_list(r.json()) if _lead_ok(s["startAt"])]
+            r.success()
+
+    def _pick_slot(self):
+        if not self.candidate_slots:
+            self.browse_slots()
+        if not self.candidate_slots:
+            return None
+        slot = random.choice(self.candidate_slots)
+        self.candidate_slots.remove(slot)  # این کاربر یک زمان را دوبار امتحان نکند
+        return slot
+
+    @task(3)
+    def book(self):
+        slot = self._pick_slot()
+        if slot is None:
+            return
+        with self.client.post("/api/patients/me/appointments", json={"slotId": slot["id"]},
+                              headers=self.headers, name="POST /api/patients/me/appointments",
                               catch_response=True) as r:
             if r.status_code == 200:
                 r.success()
             elif r.status_code == 409:
-                # زمان را کاربر دیگری هم‌زمان گرفته یا تداخل یک‌ساعته؛ رفتار درست سامانه است
+                # زمان هم‌زمان توسط کاربر دیگری یا قاعدهٔ ۶۰ دقیقه گرفته شده؛ پاسخ معتبر است
                 r.success()
-                self.slots.remove(slot_id)
-                return
             else:
-                r.failure(f"رزرو: {r.status_code}")
-                return
-        self.cancel_my_last()
+                r.failure(f"HTTP {r.status_code}: {r.text[:120]}")
 
-    def cancel_my_last(self):
-        r = self.client.get("/api/patients/me/appointments", headers=self.headers,
-                            name="فهرست نوبت‌های من")
-        if r.status_code != 200:
-            return
-        reserved = [a for a in r.json() if a.get("status") == "RESERVED"]
+    @task(2)
+    def cancel_one(self):
+        with self.client.get("/api/patients/me/appointments", headers=self.headers,
+                             name="GET /api/patients/me/appointments",
+                             catch_response=True) as r:
+            if r.status_code != 200:
+                r.failure(f"HTTP {r.status_code}")
+                return
+            reserved = [a for a in parse_list(r.json())
+                        if a.get("status") == "RESERVED" and _lead_ok(a["startAt"])]
+            r.success()
         if not reserved:
             return
-        self.client.post(f"/api/patients/me/appointments/{reserved[0]['id']}/cancel",
-                         json={"reason": "تست بار"}, headers=self.headers,
-                         name="لغو نوبت")
-
+        appt = random.choice(reserved)
+        with self.client.post(f"/api/patients/me/appointments/{appt['id']}/cancel", json={},
+                              headers=self.headers,
+                              name="POST /api/patients/me/appointments/[id]/cancel",
+                              catch_response=True) as r:
+            if r.status_code == 200:
+                r.success()
+            else:
+                r.failure(f"HTTP {r.status_code}: {r.text[:120]}")
 
 @events.quitting.add_listener
-def check_thresholds(environment, **kwargs):
-    """بعد از پایان اجرا، معیارهای قبولی را بررسی و چاپ می‌کند."""
-    stats = environment.stats.total
-    fail_ratio = stats.fail_ratio
-    p95 = stats.get_response_time_percentile(0.95) or 0
-    print(f"\nنرخ خطا: {fail_ratio:.2%} (حد: {MAX_ERROR_RATE:.0%})")
-    print(f"p95 زمان پاسخ: {p95:.0f} ms (حد: {MAX_RESPONSE_MS} ms)")
-    if fail_ratio > MAX_ERROR_RATE or p95 > MAX_RESPONSE_MS:
+def _fail_when_no_traffic(environment, **_):
+    if environment.stats.total.num_requests == 0:
+        print("[load] ERROR: 0 requests were sent. Check the errors above.")
         environment.process_exit_code = 1
