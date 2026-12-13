@@ -3,12 +3,15 @@ package com.example.demo.schedule.controller;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.Secretary;
 import com.example.demo.entity.TimeSlot;
+import com.example.demo.entity.User;
 import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
+import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
 import com.example.demo.schedule.service.TimeSlotService;
-import com.example.demo.security.CurrentUserService;
+import com.example.demo.security.CurrentUserProvider;
+import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,9 +33,9 @@ public class TimeSlotController {
     private final CurrentUserProvider currentUserProvider;
 
     public TimeSlotController(TimeSlotService timeSlotService,
-            DoctorRepository doctorRepository,
-            SecretaryRepository secretaryRepository,
-            CurrentUserService currentUserService) {
+                              DoctorRepository doctorRepository,
+                              SecretaryRepository secretaryRepository,
+                              CurrentUserProvider currentUserProvider) {
         this.timeSlotService = timeSlotService;
         this.doctorRepository = doctorRepository;
         this.secretaryRepository = secretaryRepository;
@@ -83,19 +86,45 @@ public class TimeSlotController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         Long doctorId = extractDoctorId();
         Long actorId = currentUserProvider.currentUserId();
+        long bookedCount = timeSlotService.countBookedAppointmentsInRange(doctorId, startDate, endDate);
         timeSlotService.addLeave(doctorId, actorId, startDate, endDate);
-        return ResponseEntity.ok(Map.of("message", "مرخصی ثبت شد و زمان‌ها مسدود شدند"));
+        return ResponseEntity.ok(Map.of(
+                "message", "مرخصی ثبت شد و زمان‌ها مسدود شدند",
+                "bookedAppointmentsInRange", bookedCount
+        ));
+    }
+
+    @GetMapping("/leaves")
+    public ResponseEntity<?> getMyLeaves() {
+        Long doctorId = extractDoctorId();
+        List<LeaveResponse> leaves = timeSlotService.getLeavesForDoctor(doctorId);
+        return ResponseEntity.ok(leaves);
     }
 
     @GetMapping("/doctor/{doctorId}/available")
     public ResponseEntity<?> getAvailableSlots(@PathVariable Long doctorId) {
         List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId);
-
-        // تبدیل به DTO
         List<com.example.demo.schedule.dto.AvailableSlotResponse> response = slots.stream()
                 .map(slot -> new com.example.demo.schedule.dto.AvailableSlotResponse(
                         slot.getId(), slot.getStartAt(), slot.getEndAt()))
                 .toList();
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteSlot(@PathVariable Long id) {
+        Long doctorId = extractDoctorId();
+        Long actorId = currentUserProvider.currentUserId();
+        timeSlotService.deleteSlot(id, doctorId, actorId);
+        return ResponseEntity.ok(Map.of("message", "زمان با موفقیت حذف شد"));
+    }
+
+    @DeleteMapping
+    public ResponseEntity<?> deleteSlotsByDate(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        Long doctorId = extractDoctorId();
+        Long actorId = currentUserProvider.currentUserId();
+        timeSlotService.deleteSlotsByDate(doctorId, actorId, date);
+        return ResponseEntity.ok(Map.of("message", "زمان‌های آزاد آن روز حذف شدند"));
     }
 }
