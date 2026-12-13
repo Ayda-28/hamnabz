@@ -324,7 +324,6 @@ def test_admin_approves_pending_doctor_and_it_appears_publicly():
 
 
 @needs_admin
-@pytest.mark.xfail(strict=True, reason="B2-2: POST /admin/doctors/{id}/deactivate هنوز پیاده نشده")
 def test_deactivate_without_reason_is_400():
     d = approved_doctor()
     r = requests.post(f"{BASE}/admin/doctors/{d['id']}/deactivate", json={}, headers=d["admin"])
