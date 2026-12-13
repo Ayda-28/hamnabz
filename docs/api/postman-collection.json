@@ -338,7 +338,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"تست\",\n  \"lastName\": \"بیمار\",\n  \"phone\": \"{{randPhone}}\",\n  \"nationalCode\": \"{{randNid}}\",\n  \"password\": \"Test@12345\"\n}",
+              "raw": "{\n  \"firstName\": \"تست\",\n  \"lastName\": \"بیمار\",\n  \"phone\": \"{{randPhone}}\",\n  \"nationalCode\": \"{{randNid}}\",\n  \"password\": \"Test@12345\",\n  \"consentAccepted\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -396,7 +396,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"تست\",\n  \"lastName\": \"بیمار\",\n  \"phone\": \"123\",\n  \"nationalCode\": \"1234567890\",\n  \"password\": \"Test@12345\"\n}",
+              "raw": "{\n  \"firstName\": \"تست\",\n  \"lastName\": \"بیمار\",\n  \"phone\": \"123\",\n  \"nationalCode\": \"1234567890\",\n  \"password\": \"Test@12345\",\n  \"consentAccepted\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"

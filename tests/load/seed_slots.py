@@ -74,6 +74,7 @@ def register_patient(session, base, rng, index, run_tag):
             "nationalCode": nc,
             "firstName": "بار",
             "lastName": f"تست{run_tag}-{index:02d}",
+            "consentAccepted": True,  # B3-1: رضایت‌نامه برای ثبت‌نام اجباری است
         }
         r = session.post(f"{base}/api/auth/register/patient", json=body, timeout=10)
         if r.status_code == 201:

@@ -4,7 +4,8 @@ async function reg() {
   if (m) { say(m, 'e'); return R(); }
   if ($('#a5').value != $('#a6').value) { say('رمز عبور و تکرار آن یکسان نیست.', 'e'); return R(); }
   const body = { firstName: $('#a1').value.trim(), lastName: $('#a2').value.trim(),
-    nationalCode: en($('#a3').value), phone: en($('#a4').value), password: $('#a5').value };
+    nationalCode: en($('#a3').value), phone: en($('#a4').value), password: $('#a5').value,
+    consentAccepted: $('#cs').checked };
   try { await api('/auth/register/patient', { method: 'POST', body, auth: false }); }
   catch (e) { say(e.message, 'e'); return R(); }
   say('ثبت‌نام انجام شد و رضایت‌نامه ثبت شد. اکنون وارد شوید.');
