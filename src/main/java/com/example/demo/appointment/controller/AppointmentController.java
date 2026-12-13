@@ -1,6 +1,8 @@
 package com.example.demo.appointment.controller;
 
 import com.example.demo.appointment.service.AppointmentService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -20,11 +22,12 @@ public class AppointmentController {
     }
 
     public static class BookRequest {
+        @NotNull(message = "شناسه زمان الزامی است")
         public Long slotId;
     }
 
     @PostMapping
-    public ResponseEntity<?> bookAppointment(@RequestBody BookRequest request, Authentication authentication) {
+    public ResponseEntity<?> bookAppointment(@Valid @RequestBody BookRequest request, Authentication authentication) {
         Long userId = Long.parseLong(authentication.getName());
         String result = appointmentService.bookAppointment(userId, request.slotId);
         return ResponseEntity.ok(Map.of("message", result));
