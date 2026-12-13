@@ -8,6 +8,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -39,6 +40,20 @@ public class SecurityConfiguration {
                         .requestMatchers("/api/slots/**").hasAnyRole("DOCTOR", "SECRETARY")
                         .anyRequest().authenticated()
                 )
+                // پاسخ مستقیم برای ۴۰۱ (بدون ورود) و ۴۰۳ (نقش نامجاز).
+                // بدون این بخش، Spring برای خطای امنیتی به /error می‌رود؛ JWT فیلتر آن
+                // dispatch را احراز نمی‌کند و پاسخ ۴۰۳ به ۴۰۱ تبدیل می‌شد.
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"error\":\"احراز هویت لازم است\"}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"error\":\"دسترسی غیرمجاز است\"}");
+                        }))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
