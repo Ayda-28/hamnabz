@@ -11,6 +11,5 @@ async function reg() {
   say('ثبت‌نام انجام شد و رضایت‌نامه ثبت شد. اکنون وارد شوید.');
   redirect('login');
 }
-$('#cs').addEventListener('change', function () { $('#rb').disabled = !this.checked; });
 $('#rb').addEventListener('click', reg);
 R();
