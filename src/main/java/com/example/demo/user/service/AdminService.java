@@ -1,6 +1,5 @@
 package com.example.demo.user.service;
 
-import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
@@ -45,7 +44,11 @@ public class AdminService {
     @Transactional
     public String reviewDoctor(Long doctorId, AdminReviewRequest request, Long adminId) {
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
+
+        if (doctor.getApprovalStatus() != ApprovalStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "این درخواست قبلاً بررسی شده است");
+        }
 
         if (request.approve) {
             doctor.setApprovalStatus(ApprovalStatus.APPROVED);
@@ -69,20 +72,47 @@ public class AdminService {
         return request.approve ? "پزشک تأیید شد" : "درخواست پزشک رد شد";
     }
 
+    // متد جدید: غیرفعال‌سازی پزشک (فقط از APPROVED به INACTIVE)
     @Transactional
-    public String toggleDoctorStatus(Long doctorId, Long adminId) {
+    public String deactivateDoctor(Long doctorId, String reason, Long adminId) {
         Doctor doctor = doctorRepository.findById(doctorId)
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
-        boolean reactivated = doctor.getApprovalStatus() == ApprovalStatus.INACTIVE;
-        doctor.setApprovalStatus(reactivated ? ApprovalStatus.APPROVED : ApprovalStatus.INACTIVE);
+        if (doctor.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "فقط پزشکان تأییدشده قابل غیرفعال‌سازی هستند");
+        }
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "دلیل غیرفعال‌سازی الزامی است");
+        }
 
+        doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
+        doctor.setDeactivationReason(reason);
         doctorRepository.save(doctor);
 
-        auditLogService.log(adminId, null,
-                reactivated ? AuditLogService.ACTIVATE_DOCTOR : AuditLogService.DEACTIVATE_DOCTOR,
+        auditLogService.log(adminId, null, AuditLogService.DEACTIVATE_DOCTOR,
+                "doctor", doctor.getId(), "reason=" + reason);
+
+        return "پزشک با موفقیت غیرفعال شد";
+    }
+
+    // متد جدید: فعال‌سازی مجدد پزشک (فقط از INACTIVE به APPROVED)
+    @Transactional
+    public String activateDoctor(Long doctorId, Long adminId) {
+        Doctor doctor = doctorRepository.findById(doctorId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
+
+        if (doctor.getApprovalStatus() != ApprovalStatus.INACTIVE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "فقط پزشکان غیرفعال قابل فعال‌سازی هستند");
+        }
+
+        doctor.setApprovalStatus(ApprovalStatus.APPROVED);
+        doctor.setDeactivationReason(null);
+        doctorRepository.save(doctor);
+
+        auditLogService.log(adminId, null, AuditLogService.ACTIVATE_DOCTOR,
                 "doctor", doctor.getId(), null);
-        return "وضعیت پزشک با موفقیت تغییر کرد";
+
+        return "پزشک با موفقیت فعال شد";
     }
 
     private AdminDoctorView toDto(Doctor doctor) {

@@ -14,7 +14,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** FR-47: تأیید، رد و غیرفعال‌سازی پزشک در لاگ حسابرسی ثبت می‌شود. */
 class AdminServiceTest {
 
     private static final Long ADMIN_ID = 1L;
@@ -65,17 +64,17 @@ class AdminServiceTest {
     void deactivatingApprovedDoctorIsAuditLogged() {
         doctor.setApprovalStatus(ApprovalStatus.APPROVED);
 
-        service.toggleDoctorStatus(DOCTOR_ID, ADMIN_ID);
+        service.deactivateDoctor(DOCTOR_ID, "دلیل تست", ADMIN_ID);
 
         assertEquals(ApprovalStatus.INACTIVE, doctor.getApprovalStatus());
-        verify(audit).log(eq(ADMIN_ID), isNull(), eq("DEACTIVATE_DOCTOR"), eq("doctor"), eq(DOCTOR_ID), isNull());
+        verify(audit).log(eq(ADMIN_ID), isNull(), eq("DEACTIVATE_DOCTOR"), eq("doctor"), eq(DOCTOR_ID), anyString());
     }
 
     @Test
     void reactivatingInactiveDoctorIsAuditLogged() {
         doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
 
-        service.toggleDoctorStatus(DOCTOR_ID, ADMIN_ID);
+        service.activateDoctor(DOCTOR_ID, ADMIN_ID);
 
         assertEquals(ApprovalStatus.APPROVED, doctor.getApprovalStatus());
         verify(audit).log(eq(ADMIN_ID), isNull(), eq("ACTIVATE_DOCTOR"), eq("doctor"), eq(DOCTOR_ID), isNull());
@@ -83,7 +82,7 @@ class AdminServiceTest {
 
     @Test
     void unknownDoctorIsNotAuditLogged() {
-        assertThrows(RuntimeException.class, () -> service.toggleDoctorStatus(99L, ADMIN_ID));
+        assertThrows(RuntimeException.class, () -> service.deactivateDoctor(99L, "دلیل", ADMIN_ID));
 
         verifyNoInteractions(audit);
     }
