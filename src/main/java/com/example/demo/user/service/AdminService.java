@@ -50,7 +50,7 @@ public class AdminService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "این درخواست قبلاً بررسی شده است");
         }
 
-        if (request.approve) {
+        if (Boolean.TRUE.equals(request.approve)) {
             doctor.setApprovalStatus(ApprovalStatus.APPROVED);
             doctor.setRejectionReason(null);
         } else {
@@ -66,13 +66,12 @@ public class AdminService {
         doctorRepository.save(doctor);
 
         auditLogService.log(adminId, null,
-                request.approve ? AuditLogService.APPROVE_DOCTOR : AuditLogService.REJECT_DOCTOR,
+                Boolean.TRUE.equals(request.approve) ? AuditLogService.APPROVE_DOCTOR : AuditLogService.REJECT_DOCTOR,
                 "doctor", doctor.getId(), null);
 
-        return request.approve ? "پزشک تأیید شد" : "درخواست پزشک رد شد";
+        return Boolean.TRUE.equals(request.approve) ? "پزشک تأیید شد" : "درخواست پزشک رد شد";
     }
 
-    // متد جدید: غیرفعال‌سازی پزشک (فقط از APPROVED به INACTIVE)
     @Transactional
     public String deactivateDoctor(Long doctorId, String reason, Long adminId) {
         Doctor doctor = doctorRepository.findById(doctorId)
@@ -95,7 +94,6 @@ public class AdminService {
         return "پزشک با موفقیت غیرفعال شد";
     }
 
-    // متد جدید: فعال‌سازی مجدد پزشک (فقط از INACTIVE به APPROVED)
     @Transactional
     public String activateDoctor(Long doctorId, Long adminId) {
         Doctor doctor = doctorRepository.findById(doctorId)
@@ -123,10 +121,12 @@ public class AdminService {
                 doctor.getMedicalLicenseNo(),
                 doctor.getSpecialty(),
                 doctor.getClinicName(),
+                doctor.getClinicAddress(),
                 doctor.getExperienceYears(),
                 doctor.getEducation(),
                 doctor.getApprovalStatus(),
                 doctor.getRejectionReason(),
+                doctor.getDeactivationReason(),
                 doctor.getReviewedAt(),
                 doctor.getCreatedAt()
         );
