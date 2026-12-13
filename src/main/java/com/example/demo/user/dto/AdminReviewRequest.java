@@ -1,8 +1,10 @@
-
 package com.example.demo.user.dto;
 
+import jakarta.validation.constraints.NotNull;
 
 public class AdminReviewRequest {
-    public boolean approve; // true برای تأیید، false برای رد
-    public String rejectionReason; // در صورت رد شدن
+    @NotNull(message = "وضعیت تأیید الزامی است")
+    public Boolean approve;
+
+    public String rejectionReason;
 }

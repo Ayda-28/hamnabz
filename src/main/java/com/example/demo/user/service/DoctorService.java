@@ -10,7 +10,11 @@ import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.entity.enums.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.user.dto.DoctorProfileUpdateRequest;
 import com.example.demo.user.dto.DoctorRegisterRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +35,7 @@ public class DoctorService {
     }
 
     @Transactional
-    public Doctor updateProfile(Long userId, com.example.demo.user.dto.DoctorProfileUpdateRequest request) {
+    public Doctor updateProfile(Long userId, DoctorProfileUpdateRequest request) {
         Doctor doctor = doctorRepository.findByUserId(userId)
                 .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
@@ -69,13 +73,13 @@ public class DoctorService {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "فرمت شماره موبایل صحیح نیست");
         }
         if (userRepository.existsByPhone(request.phone)) {
-            throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "شماره موبایل تکراری است");
         }
         if (userRepository.existsByUsername(request.username)) {
-            throw new BusinessException(HttpStatus.CONFLICT, "نام کاربری تکراری است");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "نام کاربری تکراری است");
         }
         if (doctorRepository.existsByMedicalLicenseNo(request.medicalLicenseNo)) {
-            throw new BusinessException(HttpStatus.CONFLICT, "شماره نظام پزشکی تکراری است");
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "شماره نظام پزشکی تکراری است");
         }
 
         User user = new User();
@@ -110,8 +114,7 @@ public class DoctorService {
         return doctorRepository.findByApprovalStatus(ApprovalStatus.APPROVED);
     }
 
-    // متد جدید برای جست‌وجوی صفحه‌بندی شده
-    public Page<Doctor> searchApproved(String query, Pageable pageable) {
-        return doctorRepository.searchApproved(query, pageable);
+    public Page<Doctor> searchApproved(String query, String city, Pageable pageable) {
+        return doctorRepository.searchApproved(query, city, pageable);
     }
 }

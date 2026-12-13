@@ -324,7 +324,6 @@ def test_admin_approves_pending_doctor_and_it_appears_publicly():
 
 
 @needs_admin
-@pytest.mark.xfail(strict=True, reason="B2-2: POST /admin/doctors/{id}/deactivate هنوز پیاده نشده")
 def test_deactivate_without_reason_is_400():
     d = approved_doctor()
     r = requests.post(f"{BASE}/admin/doctors/{d['id']}/deactivate", json={}, headers=d["admin"])
@@ -381,7 +380,6 @@ def test_patient_cannot_create_secretary():
     assert r.status_code == 403
 
 
-@pytest.mark.xfail(strict=True, reason="B2-9: POST /api/doctors/me/secretaries هنوز پیاده نشده")
 def test_doctor_creates_secretary_who_can_login_with_own_username():
     doc = auth("dr.karimi")
     username = f"sec.e2e{random.randint(10**6, 10**7 - 1)}"
