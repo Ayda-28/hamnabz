@@ -56,6 +56,9 @@ public class DoctorService {
                 || blank(request.education) || request.experienceYears == null) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "فیلدهای الزامی را کامل کنید");
         }
+        if (!request.medicalLicenseNo.matches("\\d{5}")) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST, "شماره نظام پزشکی باید ۵ رقم عددی باشد");
+        }
         if (request.experienceYears < 0 || request.experienceYears > 80) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "سال‌های تجربه معتبر نیست");
         }
