@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HamNabz · System architecture</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fff;
+      --paper-2: #f7f9fc;
+      --ink: #20334f;
+      --ink-strong: #fff;
+      --muted: #4d6280;
+      --soft: #61738a;
+      --rule: #e5ebf2;
+      --rule-solid: #d9e2ee;
+      --accent: #2861a9;
+      --accent-tint: #eaf2ff;
+      --font: Vazirmatn, Tahoma, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 48px 32px;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 14px/1.7 var(--font);
+    }
+    main { max-width: 1280px; margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 700;
+      letter-spacing: -.025em;
+      line-height: 1.25;
+    }
+    .intro {
+      max-width: 760px;
+      margin: 10px 0 28px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .diagram-section { margin: 0; }
+    .diagram-section h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .diagram-section > p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .diagram-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      background: var(--paper-2);
+    }
+    svg { display: block; width: 100%; min-width: 1280px; }
+    @media (max-width: 1344px) and (min-width: 761px) {
+      .diagram-container { width: calc(100% + 64px); margin-inline: -32px; }
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr .95fr;
+      gap: 16px;
+      margin: 20px 0 28px;
+    }
+    .card {
+      min-width: 0;
+      padding: 18px 20px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    .card .eyebrow {
+      margin-bottom: 8px;
+      color: var(--soft);
+      font-size: 10px;
+      letter-spacing: .08em;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      color: var(--soft);
+      font-size: 11px;
+    }
+    @media (max-width: 760px) {
+      body { padding: 28px 16px; }
+      .diagram-container { width: calc(100% + 32px); margin-inline: -16px; }
+      .cards { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { padding: 0; }
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+      .cards { break-inside: avoid; }
+    }
+
+    .zone { fill: #f7f9fc; stroke: #e5ebf2; stroke-width: 1; }
+    .zone-label-mask { fill: #f7f9fc; }
+    .zone-label {
+      fill: #61738a;
+      font: 700 8px var(--font);
+      letter-spacing: 1.2px;
+      text-anchor: middle;
+    }
+    .flow {
+      fill: none;
+      stroke: #4d6280;
+      stroke-width: 1.5;
+      marker-end: url(#arrow);
+    }
+    .flow-link {
+      fill: none;
+      stroke: #2861a9;
+      stroke-width: 1.6;
+      marker-end: url(#arrow-link);
+    }
+    .flow-return {
+      fill: none;
+      stroke: #2861a9;
+      stroke-width: 1.2;
+      stroke-dasharray: 4 3;
+      marker-end: url(#arrow-link);
+    }
+    .flow-optional {
+      fill: none;
+      stroke: #61738a;
+      stroke-width: 1.2;
+      stroke-dasharray: 4 3;
+      marker-end: url(#arrow);
+    }
+    .node-box { fill: #fff; stroke: #78869a; stroke-width: 1.1; }
+    .node-soft { fill: #f7f9fc; stroke: #78869a; stroke-width: 1.1; }
+    .node-focus { fill: #eaf2ff; stroke: #2861a9; stroke-width: 1.5; }
+    .node-tag {
+      fill: #61738a;
+      font: 700 7px var(--font);
+      letter-spacing: 1px;
+      text-anchor: middle;
+    }
+    .node-name {
+      fill: #20334f;
+      font: 700 12px var(--font);
+      text-anchor: middle;
+    }
+    .node-detail {
+      fill: #4d6280;
+      font: 400 9px var(--font);
+      text-anchor: middle;
+    }
+    .node-focus + .node-tag { fill: #2861a9; }
+    .edge-label-mask { fill: #f7f9fc; }
+    .edge-label {
+      fill: #4d6280;
+      font: 700 8px var(--font);
+      letter-spacing: .3px;
+      text-anchor: middle;
+    }
+    .legend-text {
+      fill: #4d6280;
+      font: 400 9px var(--font);
+    }
+    .section-label {
+      fill: #61738a;
+      font: 700 8px var(--font);
+      letter-spacing: 1.2px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">System architecture · HamNabz</p>
+      <h1>HamNabz application architecture</h1>
+      <p class="intro">A role-based heart-care scheduling application: static browser pages call a secured Spring Boot API, which coordinates domain services and persists records in MySQL.</p>
+    </header>
+
+    <section class="diagram-section" aria-labelledby="runtime-heading">
+      <h2 id="runtime-heading">Runtime architecture</h2>
+      <p>Solid arrows show requests and writes; dashed arrows show responses, token reads, and handled errors.</p>
+      <div class="diagram-container">
+        <svg viewBox="0 0 1280 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hamnabz-architecture-title hamnabz-architecture-desc">
+          <title id="hamnabz-architecture-title">HamNabz application runtime architecture</title>
+          <desc id="hamnabz-architecture-desc">Patients, doctors, secretaries, and administrators use static frontend pages. A shared client sends JSON requests through JWT security and REST controllers to business services, JPA repositories, and MySQL. Flyway manages schema migrations, and the global exception handler returns error responses.</desc>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <path d="M0 0 L8 3 L0 6 Z" fill="#4d6280"/>
+            </marker>
+            <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <path d="M0 0 L8 3 L0 6 Z" fill="#2861a9"/>
+            </marker>
+          </defs>
+          <rect width="1280" height="540" fill="#f7f9fc"/>
+
+          <rect class="zone" x="200" y="76" width="208" height="390" rx="8"/>
+          <rect class="zone" x="424" y="76" width="648" height="390" rx="8"/>
+          <rect class="zone" x="1088" y="76" width="168" height="390" rx="8"/>
+          <rect class="zone-label-mask" x="255" y="80" width="98" height="14" rx="2"/>
+          <text class="zone-label" x="304" y="90">BROWSER · STATIC UI</text>
+          <rect class="zone-label-mask" x="626" y="80" width="244" height="14" rx="2"/>
+          <text class="zone-label" x="748" y="90">JAVA 17 · SPRING BOOT 3.5</text>
+          <rect class="zone-label-mask" x="1114" y="80" width="116" height="14" rx="2"/>
+          <text class="zone-label" x="1172" y="90">RELATIONAL DATA</text>
+
+          <path class="flow" d="M176 258 H184 Q192 258 192 250 V176 Q192 168 200 168 H220"/>
+          <line class="flow" x1="280" y1="206" x2="280" y2="270"/>
+          <line class="flow-return" x1="304" y1="270" x2="304" y2="206"/>
+          <line class="flow-return" x1="304" y1="380" x2="304" y2="350"/>
+          <line class="flow-link" x1="388" y1="284" x2="440" y2="284"/>
+          <line class="flow-return" x1="440" y1="304" x2="388" y2="304"/>
+          <line class="flow" x1="576" y1="310" x2="600" y2="310"/>
+          <line class="flow" x1="736" y1="310" x2="760" y2="310"/>
+          <line class="flow" x1="904" y1="310" x2="928" y2="310"/>
+          <line class="flow" x1="1048" y1="294" x2="1104" y2="294"/>
+          <line class="flow-return" x1="1104" y1="326" x2="1048" y2="326"/>
+          <line class="flow" x1="1172" y1="380" x2="1172" y2="350"/>
+          <line class="flow-optional" x1="668" y1="350" x2="668" y2="390"/>
+          <path class="flow-optional" d="M832 362 V412 Q832 420 824 420"/>
+          <path class="flow-return" d="M668 270 V228 Q668 220 660 220 H424 Q416 220 416 228 V316 Q416 324 408 324 H388"/>
+          <path class="flow-return" d="M584 420 H444 Q436 420 436 412 V352 Q436 344 428 344 H388"/>
+
+          <rect class="edge-label-mask" x="1062" y="300" width="28" height="13" rx="2"/>
+          <text class="edge-label" x="1076" y="309">SQL</text>
+          <rect class="edge-label-mask" x="1057" y="336" width="38" height="13" rx="2"/>
+          <text class="edge-label" x="1076" y="345">ROWS</text>
+
+          <g aria-label="People">
+            <rect class="node-soft" x="24" y="218" width="152" height="80" rx="6"/>
+            <text class="node-tag" x="100" y="235">ACTORS</text>
+            <text class="node-name" x="100" y="257">Care community</text>
+            <text class="node-detail" x="100" y="274">Patients · doctors</text>
+            <text class="node-detail" x="100" y="288">Secretaries · admins</text>
+          </g>
+          <g aria-label="Frontend pages">
+            <rect class="node-box" x="220" y="130" width="168" height="76" rx="6"/>
+            <text class="node-tag" x="304" y="145">PRESENTATION</text>
+            <text class="node-name" x="304" y="165">Role-based pages</text>
+            <text class="node-detail" x="304" y="183">Public · patient · staff</text>
+            <text class="node-detail" x="304" y="196">HTML · CSS · JavaScript</text>
+          </g>
+          <g aria-label="Shared API client">
+            <rect class="node-focus" x="220" y="270" width="168" height="80" rx="6"/>
+            <text class="node-tag" x="304" y="284">INTEGRATION</text>
+            <text class="node-name" x="304" y="304">Shared API client</text>
+            <text class="node-detail" x="304" y="322">/api · JSON · query params</text>
+            <text class="node-detail" x="304" y="338">Token attached to requests</text>
+          </g>
+          <g aria-label="Browser storage">
+            <rect class="node-box" x="220" y="380" width="168" height="72" rx="6"/>
+            <text class="node-tag" x="304" y="393">BROWSER STATE</text>
+            <text class="node-name" x="304" y="412">Session + local storage</text>
+            <text class="node-detail" x="304" y="430">JWT in sessionStorage</text>
+            <text class="node-detail" x="304" y="444">Some unfinished flows in localStorage</text>
+          </g>
+          <g aria-label="Spring Security and JWT authentication">
+            <rect class="node-box" x="440" y="270" width="136" height="80" rx="6"/>
+            <text class="node-tag" x="508" y="284">SECURITY</text>
+            <text class="node-name" x="508" y="304">Spring Security</text>
+            <text class="node-detail" x="508" y="322">JWT authentication</text>
+            <text class="node-detail" x="508" y="338">Role checks</text>
+          </g>
+          <g aria-label="REST controllers">
+            <rect class="node-box" x="600" y="270" width="136" height="80" rx="6"/>
+            <text class="node-tag" x="668" y="284">HTTP API</text>
+            <text class="node-name" x="668" y="304">REST controllers</text>
+            <text class="node-detail" x="668" y="322">Auth · users · records</text>
+            <text class="node-detail" x="668" y="338">Appointments · schedules</text>
+          </g>
+          <g aria-label="Business services">
+            <rect class="node-box" x="760" y="258" width="144" height="104" rx="6"/>
+            <text class="node-tag" x="832" y="273">BUSINESS RULES</text>
+            <text class="node-name" x="832" y="293">Service layer</text>
+            <text class="node-detail" x="832" y="311">Booking · time slots</text>
+            <text class="node-detail" x="832" y="327">Accounts · medical records</text>
+            <text class="node-detail" x="832" y="343">Audit · notifications</text>
+            <text class="node-detail" x="832" y="357">Visits · consent</text>
+          </g>
+          <g aria-label="JPA repositories and entities">
+            <rect class="node-box" x="928" y="270" width="120" height="80" rx="6"/>
+            <text class="node-tag" x="988" y="284">PERSISTENCE</text>
+            <text class="node-name" x="988" y="304">Repositories</text>
+            <text class="node-detail" x="988" y="322">Spring Data JPA</text>
+            <text class="node-detail" x="988" y="338">Domain entities</text>
+          </g>
+          <g aria-label="MySQL database">
+            <rect class="node-soft" x="1104" y="270" width="136" height="80" rx="6"/>
+            <text class="node-tag" x="1172" y="284">DATABASE</text>
+            <text class="node-name" x="1172" y="304">MySQL 8</text>
+            <text class="node-detail" x="1172" y="322">hamnabz schema</text>
+            <text class="node-detail" x="1172" y="338">App user: CRUD only</text>
+          </g>
+          <g aria-label="Flyway migrations">
+            <rect class="node-box" x="1096" y="380" width="152" height="72" rx="6"/>
+            <text class="node-tag" x="1172" y="393">SCHEMA LIFECYCLE</text>
+            <text class="node-name" x="1172" y="412">Flyway migrations</text>
+            <text class="node-detail" x="1172" y="430">V1-V7 · V9 · seed data</text>
+            <text class="node-detail" x="1172" y="444">Separate migrator account</text>
+          </g>
+          <g aria-label="Global exception handler">
+            <rect class="node-box" x="584" y="390" width="240" height="60" rx="6"/>
+            <text class="node-tag" x="704" y="403">ERROR PATH</text>
+            <text class="node-name" x="704" y="422">Global exception handler</text>
+            <text class="node-detail" x="704" y="439">Controller/service failures become JSON</text>
+          </g>
+
+          <line x1="24" y1="480" x2="1256" y2="480" stroke="#e5ebf2" stroke-width="1"/>
+          <text class="section-label" x="24" y="501">FLOW KEY</text>
+          <line x1="105" y1="498" x2="143" y2="498" stroke="#4d6280" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text class="legend-text" x="152" y="502">request / write</text>
+          <line x1="270" y1="498" x2="308" y2="498" stroke="#2861a9" stroke-width="1.5" marker-end="url(#arrow-link)"/>
+          <text class="legend-text" x="317" y="502">HTTP API</text>
+          <line x1="396" y1="498" x2="434" y2="498" stroke="#2861a9" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-link)"/>
+          <text class="legend-text" x="443" y="502">response / return</text>
+          <text class="legend-text" x="1256" y="502" text-anchor="end">Data access: least-privilege app account · schema changes: Flyway</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="cards" aria-label="Architecture notes">
+      <article class="card">
+        <p class="eyebrow">DATA ACCESS</p>
+        <h3>Separate runtime and migration privileges</h3>
+        <p><code>hamnabz_app</code> reads and changes rows only. <code>hamnabz_migrator</code> applies Flyway schema and seed changes; V7 makes <code>audit_logs</code> immutable with database triggers.</p>
+      </article>
+      <article class="card">
+        <p class="eyebrow">AUTHENTICATION</p>
+        <h3>JWT-backed role access</h3>
+        <p>Spring Security validates tokens and roles before controller logic. The browser keeps the token in <code>sessionStorage</code>, cleared on sign-out.</p>
+      </article>
+      <article class="card">
+        <p class="eyebrow">DELIVERY &amp; TESTING</p>
+        <h3>GitHub Actions validates each change</h3>
+        <p>Pushes and pull requests to <code>develop</code> and <code>main</code> run Maven verification with JDK 17 and MySQL 8, start the app for <code>pytest tests/api</code>, and publish JaCoCo coverage.</p>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>Frontend surfaces not yet API-backed use localStorage (admin, doctor schedule, and leave workflows).</span>
+      <span>Sources: README.md · docs/diagrams/src/layered-architecture-and-request–response-flow.mmd</span>
+    </footer>
+  </main>
+</body>
+</html>
