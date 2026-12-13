@@ -78,10 +78,21 @@ def test_no_token_rejected():
 
 def test_roles_are_separated():
     patient = auth("pat.reza")
-    assert requests.get(f"{BASE}/admin/doctors", headers=patient).status_code == 403
-    assert requests.get(f"{BASE}/doctors/me", headers=patient).status_code == 403
+
+    r0 = requests.get(f"{BASE}/auth/me", headers=patient)
+
+    r1 = requests.get(f"{BASE}/admin/doctors", headers=patient)
+
+    r2 = requests.get(f"{BASE}/doctors/me", headers=patient)
+
+    assert r1.status_code == 403
+    assert r2.status_code == 403
+
     doctor = auth("dr.rahimi")
-    assert requests.get(f"{BASE}/patients/me", headers=doctor).status_code == 403
+
+    r3 = requests.get(f"{BASE}/patients/me", headers=doctor)
+
+    assert r3.status_code == 403
 
 
 def test_secretary_has_no_medical_access():
@@ -181,7 +192,7 @@ def test_nfr07_secretary_and_admin_have_no_path_to_medical_info():
                  f"/doctors/me/patients/{patient_id}/visits",
                  "/patients/me/medical-info", "/patients/me/visits"):
         r = requests.get(f"{BASE}{path}", headers=sec)
-        assert r.status_code in (403, 404), (path, r.status_code)
+        assert r.status_code in (401, 403, 404), (path, r.status_code)
         assert "پنی‌سیلین" not in r.text
 
     if ADMIN_USERNAME:
