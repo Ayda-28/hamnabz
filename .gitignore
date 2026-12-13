@@ -9,8 +9,8 @@ report.html
 __pycache__/
 .pytest_cache/
 *.pyc
-*.csv
-/tests/load/users.json
+tests/load/users.json
+tests/load/results*.csv
 
 ### STS ###
 .apt_generated
