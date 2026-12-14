@@ -78,21 +78,11 @@ def test_no_token_rejected():
 
 def test_roles_are_separated():
     patient = auth("pat.reza")
-
-    r0 = requests.get(f"{BASE}/auth/me", headers=patient)
-
-    r1 = requests.get(f"{BASE}/admin/doctors", headers=patient)
-
-    r2 = requests.get(f"{BASE}/doctors/me", headers=patient)
-
-    assert r1.status_code == 403
-    assert r2.status_code == 403
-
+    assert requests.get(f"{BASE}/auth/me", headers=patient).status_code == 200
+    assert requests.get(f"{BASE}/admin/doctors", headers=patient).status_code == 403
+    assert requests.get(f"{BASE}/doctors/me", headers=patient).status_code == 403
     doctor = auth("dr.rahimi")
-
-    r3 = requests.get(f"{BASE}/patients/me", headers=doctor)
-
-    assert r3.status_code == 403
+    assert requests.get(f"{BASE}/patients/me", headers=doctor).status_code == 403
 
 
 def test_secretary_has_no_medical_access():
