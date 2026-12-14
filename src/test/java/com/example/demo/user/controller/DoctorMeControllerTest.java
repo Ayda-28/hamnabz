@@ -76,9 +76,9 @@ class DoctorMeControllerTest {
         when(currentUserProvider.currentUserId()).thenReturn(1L);
         when(doctorRepository.findByUserId(1L)).thenReturn(Optional.empty());
 
-        // RuntimeException → 5xx فعلاً؛ بعد از تبدیل به BusinessException برابر 404 می‌شود.
+        // نبود پروفایل پزشک: BusinessException با وضعیت 404.
         mockMvc.perform(get("/api/doctors/me"))
-                .andExpect(status().is5xxServerError());
+                .andExpect(status().isNotFound());
     }
 
     @Test
