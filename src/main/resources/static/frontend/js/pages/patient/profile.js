@@ -361,7 +361,13 @@ $('#save-account').addEventListener('click',async()=>{
     Object.assign(S.me,{n:r.firstName+' '+r.lastName,nc:r.nationalCode,ph:r.phone});
   }catch(e){return err(e.message)}
   say('تغییرات ذخیره شد.');R()});
-$('#delete-account').addEventListener('click',()=>M('درخواست حذف حساب',tpl('tpl-delete'),()=>{if(!chk(['pp']))return;if($('#pp').value!==S.me.pw){S.m=null;say('رمز عبور صحیح نیست؛ حساب حذف نشد.','e');return R()}S.me.on=0;S.m=null;S.role=null;say('درخواست حذف ثبت شد و حساب غیرفعال شد.');redirect('login')},'d'));
+$('#delete-account').addEventListener('click',()=>M('درخواست حذف حساب',tpl('tpl-delete'),async()=>{
+  if(!chk(['pp']))return;
+  try{
+    await api('/patients/me',{method:'DELETE',body:{password:$('#pp').value}});
+  }catch(e){S.m=null;say(e.message,'e');return R()}
+  setToken(null);S.m=null;S.role=null;S.me=null;
+  say('حساب شما غیرفعال شد.');redirect('login')},'d'));
 R();
 if (S.tab === 'a') {
   loadAccount();
