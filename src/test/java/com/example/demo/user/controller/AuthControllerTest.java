@@ -27,6 +27,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.demo.entity.Doctor;
+import com.example.demo.entity.Secretary;
+
 @WebMvcTest(AuthController.class)
 @Import({SecurityConfiguration.class, RestAuthenticationEntryPoint.class}) // استفاده از نسخه واقعی EntryPoint
 class AuthControllerTest {
@@ -86,5 +89,56 @@ class AuthControllerTest {
 
         mockMvc.perform(get("/api/auth/me"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser
+    void testGetMe_ForDoctor_ShouldReturnDoctorId() throws Exception {
+        User user = new User();
+        user.setId(2L);
+        user.setFirstName("Sara");
+        user.setLastName("Rahimi");
+        user.setRole(RoleName.DOCTOR);
+        Doctor doctor = new Doctor();
+        doctor.setId(7L);
+        doctor.setUser(user);
+
+        when(currentUserProvider.currentUserId()).thenReturn(2L);
+        when(userRepository.findById(2L)).thenReturn(Optional.of(user));
+        when(doctorRepository.findByUserId(2L)).thenReturn(Optional.of(doctor));
+
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("DOCTOR"))
+                .andExpect(jsonPath("$.doctorId").value(7));
+    }
+
+    @Test
+    @WithMockUser
+    void testGetMe_ForSecretary_ShouldReturnHerDoctorsId() throws Exception {
+        User doctorUser = new User();
+        doctorUser.setId(2L);
+        Doctor doctor = new Doctor();
+        doctor.setId(7L);
+        doctor.setUser(doctorUser);
+
+        User user = new User();
+        user.setId(4L);
+        user.setFirstName("Zahra");
+        user.setLastName("Karimi");
+        user.setRole(RoleName.SECRETARY);
+        Secretary secretary = new Secretary();
+        secretary.setId(3L);
+        secretary.setUser(user);
+        secretary.setDoctor(doctor);
+
+        when(currentUserProvider.currentUserId()).thenReturn(4L);
+        when(userRepository.findById(4L)).thenReturn(Optional.of(user));
+        when(secretaryRepository.findByUserId(4L)).thenReturn(Optional.of(secretary));
+
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("SECRETARY"))
+                .andExpect(jsonPath("$.doctorId").value(7));
     }
 }
