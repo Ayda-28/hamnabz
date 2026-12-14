@@ -2,17 +2,18 @@ package com.example.demo.user.controller;
 
 import com.example.demo.security.CurrentUserProvider;
 import com.example.demo.user.dto.AccessDoctorView;
+import com.example.demo.user.dto.PatientProfileRequest;
 import com.example.demo.user.dto.PatientProfileResponse;
 import com.example.demo.user.service.AccessDoctorService;
 import com.example.demo.user.service.AccessRevocationService;
 import com.example.demo.user.service.PatientService;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import io.swagger.v3.oas.annotations.Operation;
-
-/** بیمار پروفایل خود را می‌بیند، فهرست پزشکان مرتبط را می‌بیند و دسترسی هر پزشک را لغو یا بازگردانی می‌کند. */
+/** بیمار پروفایل خود را می‌بیند و ویرایش می‌کند، فهرست پزشکان مرتبط را می‌بیند و دسترسی هر پزشک را لغو یا بازگردانی می‌کند. */
 @RestController
 @RequestMapping("/api/patients/me")
 public class PatientAccessController {
@@ -36,6 +37,12 @@ public class PatientAccessController {
     @GetMapping
     public PatientProfileResponse me() {
         return patientService.getProfile(currentUser.currentUserId());
+    }
+
+    @Operation(summary = "ویرایش پروفایل بیمار جاری", description = "نام، نام خانوادگی، کد ملی و موبایل بیمار جاری را به‌روز می‌کند.")
+    @PutMapping
+    public PatientProfileResponse updateMe(@Valid @RequestBody PatientProfileRequest request) {
+        return patientService.updateProfile(currentUser.currentUserId(), request);
     }
 
     @Operation(summary = "فهرست پزشکان مرتبط", description = "پزشکان مرتبط با بیمار جاری و وضعیت دسترسی هر یک را برمی‌گرداند.")
