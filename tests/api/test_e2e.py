@@ -628,3 +628,57 @@ def test_nfr22_deactivation_keeps_booked_appointments_and_blocks_new_bookings():
     blocked = requests.post(f"{BASE}/patients/me/appointments", json={"slotId": slots[1]["id"]}, headers=h2)
     assert blocked.status_code == 409, blocked.text                     # رزرو جدید رد می‌شود
     assert "پزشک فعال نیست" in blocked.text
+
+
+# ---------- B1-11: حذف حساب بیمار ----------
+def test_b1_11_delete_patient_account():
+    body = new_patient()
+    headers = {"Authorization": "Bearer " + login(body["phone"], body["password"]).json()["token"]}
+
+    # رمز اشتباه → 400 با پیام «رمز عبور صحیح نیست»
+    r = requests.delete(f"{BASE}/patients/me", json={"password": "wrong"}, headers=headers)
+    assert r.status_code == 400
+    assert "رمز عبور صحیح نیست" in r.text
+
+    # رمز درست → 204
+    r = requests.delete(f"{BASE}/patients/me", json={"password": body["password"]}, headers=headers)
+    assert r.status_code == 204
+
+    # ورود بعد از حذف → 403 (کاربر غیرفعال)
+    r = login(body["phone"], body["password"])
+    assert r.status_code == 403, r.text
+
+    # توکن قبلی → 401
+    assert requests.get(f"{BASE}/auth/me", headers=headers).status_code == 401
+
+def test_patient_can_update_profile_on_patients_me_and_doctor_cannot():
+    body = new_patient()
+    h = auth(body["phone"], body["password"])
+    me = requests.get(f"{BASE}/patients/me", headers=h).json()
+    payload = {"firstName": "Updated", "lastName": me["lastName"],
+            "nationalCode": me["nationalCode"], "phone": me["phone"]}
+
+    r = requests.put(f"{BASE}/patients/me", headers=h, json=payload)
+    assert r.status_code == 200, r.text
+    assert r.json()["firstName"] == "Updated"
+
+    assert requests.put(f"{BASE}/patients/me", headers=auth("dr.rahimi"), json=payload).status_code == 403
+
+
+def test_auth_me_returns_session_info_per_role():
+    me = requests.get(f"{BASE}/auth/me", headers=auth("1234567891"))
+    assert me.status_code == 200
+    body = me.json()
+    assert body["role"] == "PATIENT" and body["fullName"] and body["doctorId"] is None
+
+    doctor = requests.get(f"{BASE}/auth/me", headers=auth("dr.rahimi")).json()
+    assert doctor["role"] == "DOCTOR" and doctor["doctorId"] is not None
+
+    secretary = requests.get(f"{BASE}/auth/me", headers=auth("sec.zahra")).json()
+    assert secretary["role"] == "SECRETARY" and secretary["doctorId"] is not None
+
+
+def test_auth_me_rejects_missing_and_invalid_token_with_401():
+    assert requests.get(f"{BASE}/auth/me").status_code == 401
+    bad = {"Authorization": "Bearer not-a-real-token"}
+    assert requests.get(f"{BASE}/auth/me", headers=bad).status_code == 401

@@ -13,7 +13,6 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-/** بیمار پروفایل خود را می‌بیند و ویرایش می‌کند، فهرست پزشکان مرتبط را می‌بیند و دسترسی هر پزشک را لغو یا بازگردانی می‌کند. */
 @RestController
 @RequestMapping("/api/patients/me")
 public class PatientAccessController {
@@ -63,5 +62,20 @@ public class PatientAccessController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void restore(@PathVariable Long doctorId) {
         revocationService.restore(currentUser.currentPatientId(), doctorId);
+    }
+
+    /**
+     * B1-11: حذف نرم حساب بیمار. بدنه‌ی درخواست باید {password} باشد.
+     * نکته: چون مسیر DELETE است، نیاز به احراز هویت و نقش PATIENT دارد (در SecurityConfiguration تامین شده).
+     */
+    public static class DeleteAccountRequest {
+        public String password;
+    }
+
+    @Operation(summary = "حذف حساب بیمار", description = "حساب بیمار جاری را نرم‌حذف می‌کند؛ نوبت‌های آینده لغو و اسلات‌ها آزاد می‌شوند.")
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMe(@RequestBody DeleteAccountRequest request) {
+        patientService.deleteAccount(currentUser.currentUserId(), request.password);
     }
 }

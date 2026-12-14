@@ -19,6 +19,13 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     List<Appointment> findBySlotDoctorIdAndStatusAndSlotStartAtAfter(
             Long doctorId, AppointmentStatus status, LocalDateTime after);
 
+    /**
+     * B1-11: یافتن نوبت‌های آینده‌ی یک بیمار با وضعیت مشخص.
+     * در حذف نرم حساب بیمار برای لغو نوبت‌های RESERVED آینده استفاده می‌شود.
+     */
+    List<Appointment> findByPatientIdAndStatusAndSlotStartAtAfter(
+            Long patientId, AppointmentStatus status, LocalDateTime after);
+
     long countByStatus(AppointmentStatus status);
 
     Page<Appointment> findAllByOrderBySlotStartAtDesc(Pageable pageable);
