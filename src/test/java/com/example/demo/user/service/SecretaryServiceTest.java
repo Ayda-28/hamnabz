@@ -3,6 +3,7 @@ package com.example.demo.user.service;
 import com.example.demo.entity.Doctor;
 import com.example.demo.entity.Secretary;
 import com.example.demo.entity.User;
+import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.entity.enums.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -56,6 +58,7 @@ class SecretaryServiceTest {
 
         Doctor doctor = new Doctor();
         doctor.setId(10L);
+        doctor.setApprovalStatus(ApprovalStatus.APPROVED);
 
         User user = new User();
         user.setId(20L);
@@ -131,5 +134,25 @@ class SecretaryServiceTest {
 
         assertThrows(ResponseStatusException.class, () ->
                 service.unlinkSecretary(secretaryId, doctorId, 1L));
+    }
+
+    @Test
+    void createSecretary_WhenDoctorNotApproved_ShouldBeForbidden() {
+        SecretaryCreateRequest request = new SecretaryCreateRequest();
+        request.firstName = "نیلوفر";
+        request.lastName = "احمدی";
+        request.username = "new.secretary";
+        request.password = "Pass@12345";
+
+        Doctor doctor = new Doctor();
+        doctor.setId(10L);
+        doctor.setApprovalStatus(ApprovalStatus.PENDING);
+
+        when(userRepository.existsByUsername(request.username)).thenReturn(false);
+        when(doctorRepository.findByUserId(1L)).thenReturn(Optional.of(doctor));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () ->
+                service.createSecretary(1L, 1L, request));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
     }
 }
