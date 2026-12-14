@@ -139,7 +139,7 @@ def test_nfr05_error_responses_hide_internals_and_audit_log_is_not_editable():
 
     # لاگ رویداد: برای هیچ نقش و هیچ مسیر رایجی امکان ویرایش یا حذف نیست
     tokens = [auth(u) for u in ("1234567891", "dr.rahimi", "sec.zahra")]
-    if ADMIN_USERNAME:
+    if ADMIN_USERNAME and ADMIN_PASSWORD:
         tokens.append(auth(ADMIN_USERNAME, ADMIN_PASSWORD))
     for headers in tokens:
         for path in ("/audit-logs/1", "/admin/audit-logs/1", "/audit/1"):
@@ -184,7 +184,7 @@ def test_nfr07_secretary_and_admin_have_no_path_to_medical_info():
         assert r.status_code in (403, 404), (path, r.status_code)
         assert "پنی‌سیلین" not in r.text
 
-    if ADMIN_USERNAME:
+    if ADMIN_USERNAME and ADMIN_PASSWORD:
         admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
         for path in (f"/doctors/me/patients/{patient_id}/medical-info",
                      f"/doctors/me/patients/{patient_id}/visits",
