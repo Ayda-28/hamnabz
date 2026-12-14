@@ -105,7 +105,8 @@ public class TimeSlotService {
     @Transactional
     public void addLeave(Long doctorId, Long actorUserId, LocalDate startDate, LocalDate endDate) {
         if (startDate.isBefore(LocalDate.now())) {
-            throw new RuntimeException("تاریخ شروع مرخصی نمی‌تواند در گذشته باشد");
+            throw new BusinessException(HttpStatus.BAD_REQUEST,
+                    "تاریخ شروع مرخصی نمی‌تواند در گذشته باشد");
         }
         if (endDate.isBefore(startDate)) {
             throw new BusinessException(HttpStatus.BAD_REQUEST,
