@@ -509,6 +509,7 @@
                   "pm.collectionVariables.set('randUserB', 'dr.testb' + n);",
                   "pm.collectionVariables.set('randLic', n.slice(-5));",
                   "pm.collectionVariables.set('randLicDup', '9' + n.slice(-4));",
+                  "pm.collectionVariables.set('randLicB', String((Number(n.slice(-5)) + 1) % 100000).padStart(5,'0'));",
                   "pm.collectionVariables.set('randDocPhone', '09' + n.slice(-9));",
                   "pm.collectionVariables.set('randDocPhoneB', '09' + String(Number(n.slice(-9)) + 1).padStart(9,'0'));"
                 ]
@@ -527,7 +528,7 @@
           ]
         },
         {
-          "name": "Register doctor - duplicate username - expect 400",
+          "name": "Register doctor - duplicate username - expect 409",
           "request": {
             "method": "POST",
             "header": [
@@ -567,7 +568,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 400', () => pm.response.to.have.status(400));"
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
                 ]
               }
             }
@@ -644,7 +645,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{randUserB}}\",\n  \"password\": \"Test@12345\",\n  \"firstName\": \"پزشک\",\n  \"lastName\": \"تست\",\n  \"phone\": \"{{randDocPhoneB}}\",\n  \"medicalLicenseNo\": \"{{randLic}}-B\",\n  \"specialty\": \"عمومی\",\n  \"clinicName\": \"مطب تست\",\n  \"clinicAddress\": \"تهران، خیابان آزمایش\",\n  \"experienceYears\": 5,\n  \"education\": \"دکتری عمومی\"\n}",
+              "raw": "{\n  \"username\": \"{{randUserB}}\",\n  \"password\": \"Test@12345\",\n  \"firstName\": \"پزشک\",\n  \"lastName\": \"تست\",\n  \"phone\": \"{{randDocPhoneB}}\",\n  \"medicalLicenseNo\": \"{{randLicB}}\",\n  \"specialty\": \"عمومی\",\n  \"clinicName\": \"مطب تست\",\n  \"clinicAddress\": \"تهران، خیابان آزمایش\",\n  \"experienceYears\": 5,\n  \"education\": \"دکتری عمومی\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -753,6 +754,96 @@
                   "if (j.length) pm.collectionVariables.set('doctorId', j[0].id);",
                   "const txt = pm.response.text();",
                   "pm.test('no secrets in public list', () => { pm.expect(txt.toLowerCase()).to.not.include('password'); pm.expect(txt).to.not.include('\"phone\"'); pm.expect(txt).to.not.include('\"username\"'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List approved doctors - page 0 size 1 (paginated)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/doctors?page=0&size=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "doctors"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "1"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('body is an array of exactly 1 doctor', () => { pm.expect(j).to.be.an('array'); pm.expect(j.length).to.eql(1); });",
+                  "const total = parseInt(pm.response.headers.get('X-Total-Count'), 10);",
+                  "pm.test('X-Total-Count header is a number >= 1', () => pm.expect(total).to.be.at.least(1));",
+                  "pm.collectionVariables.set('doctorsTotal', String(total));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List approved doctors - page beyond total (expect empty array)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/doctors?page=100000&size=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "doctors"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "100000"
+                },
+                {
+                  "key": "size",
+                  "value": "1"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('empty array', () => pm.expect(pm.response.json()).to.eql([]));"
                 ]
               }
             }
@@ -1680,6 +1771,294 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my leaves (doctor) - contains the new leave",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/leaves",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "leaves"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('is an array', () => pm.expect(j).to.be.an('array'));",
+                  "const day = pm.collectionVariables.get('leaveDate');",
+                  "pm.test('contains a leave starting on ' + day, () => pm.expect(j.some(l => l.startDate === day)).to.be.true);",
+                  "// توجه: endDate عمداً چک نمی‌شود؛ تا رفع باگ F2-4 یک روز دیرتر برمی‌گردد."
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patient lists leaves - expect 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/leaves",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "leaves"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pick a free slot on +11 day (to delete)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/doctor/{{myDoctorId}}/available",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "doctor",
+                "{{myDoctorId}}",
+                "available"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const day = pm.collectionVariables.get('futureDate2');",
+                  "const s = pm.response.json().filter(x => String(x.startAt).startsWith(day)).sort((a,b) => String(a.startAt).localeCompare(String(b.startAt)));",
+                  "pm.test('at least 1 free slot on ' + day + ' (rerun same day? reset DB)', () => pm.expect(s.length).to.be.at.least(1));",
+                  "if (s.length) pm.collectionVariables.set('slotDel', s[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patient tries to delete slot - expect 403",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/{{slotDel}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{slotDel}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete free slot (doctor) - expect 200",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/{{slotDel}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{slotDel}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleted slot is no longer available",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/doctor/{{myDoctorId}}/available",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "doctor",
+                "{{myDoctorId}}",
+                "available"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get('slotDel'));",
+                  "pm.test('slot is gone from available list', () => pm.expect(pm.response.json().some(s => s.id === id)).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the same slot again - expect 404",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/{{slotDel}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{slotDel}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404', () => pm.response.to.have.status(404));"
                 ]
               }
             }
@@ -3651,6 +4030,313 @@
               }
             }
           ]
+        },
+        {
+          "name": "Doctor deletes booked slot B - expect 409",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/{{slotB}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "{{slotB}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Secretary books slot A for patient (FR-28) - expect 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/secretaries/me/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "secretaries",
+                "me",
+                "appointments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotId\": \"{{slotA}}\",\n  \"nationalCode\": \"1234567891\",\n  \"phone\": \"09130000021\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secretaryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('status is RESERVED', () => pm.expect(j.status).to.eql('RESERVED'));",
+                  "pm.collectionVariables.set('apptS', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Secretary tries to mark COMPLETED (FR-29) - expect 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/secretaries/me/appointments/{{apptS}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "secretaries",
+                "me",
+                "appointments",
+                "{{apptS}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secretaryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Secretary cancels appointment (FR-29) - expect 204",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/secretaries/me/appointments/{{apptS}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "secretaries",
+                "me",
+                "appointments",
+                "{{apptS}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\",\n  \"reason\": \"درخواست بیمار\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secretaryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Secretary cancels again - expect 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/secretaries/me/appointments/{{apptS}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "secretaries",
+                "me",
+                "appointments",
+                "{{apptS}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secretaryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Slot A is free again after secretary cancel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/slots/doctor/{{myDoctorId}}/available",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "slots",
+                "doctor",
+                "{{myDoctorId}}",
+                "available"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get('slotA'));",
+                  "pm.test('slot A is available again', () => pm.expect(pm.response.json().some(s => s.id === id)).to.be.true);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -4917,6 +5603,22 @@
     },
     {
       "key": "randDocPhoneB",
+      "value": ""
+    },
+    {
+      "key": "slotDel",
+      "value": ""
+    },
+    {
+      "key": "apptS",
+      "value": ""
+    },
+    {
+      "key": "doctorsTotal",
+      "value": ""
+    },
+    {
+      "key": "randLicB",
       "value": ""
     }
   ]
