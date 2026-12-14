@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import io.swagger.v3.oas.annotations.Operation;
@@ -103,7 +104,10 @@ public class TimeSlotController {
 
     @GetMapping("/doctor/{doctorId}/available")
     public ResponseEntity<?> getAvailableSlots(@PathVariable Long doctorId) {
-        List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId);
+        LocalDateTime now = LocalDateTime.now();
+        List<TimeSlot> slots = timeSlotService.getAvailableSlotsForDoctor(doctorId).stream()
+                .filter(slot -> slot.getStartAt().isAfter(now))
+                .toList();
         List<com.example.demo.schedule.dto.AvailableSlotResponse> response = slots.stream()
                 .map(slot -> new com.example.demo.schedule.dto.AvailableSlotResponse(
                         slot.getId(), slot.getStartAt(), slot.getEndAt()))

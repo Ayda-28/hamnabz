@@ -1919,12 +1919,12 @@
           ]
         },
         {
-          "name": "Toggle doctor status (APPROVED <-> INACTIVE)",
+          "name": "Deactivate doctor with reason - expect 200",
           "request": {
-            "method": "PUT",
+            "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/doctors/{{pendingDoctorId}}/toggle-status",
+              "raw": "{{baseUrl}}/api/admin/doctors/{{pendingDoctorId}}/deactivate",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1933,7 +1933,7 @@
                 "admin",
                 "doctors",
                 "{{pendingDoctorId}}",
-                "toggle-status"
+                "deactivate"
               ]
             },
             "auth": {
@@ -1945,6 +1945,15 @@
                   "type": "string"
                 }
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"تست غیرفعال‌سازی\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "event": [
@@ -1999,12 +2008,12 @@
           ]
         },
         {
-          "name": "Toggle doctor status again (back to APPROVED)",
+          "name": "Activate doctor again - expect 200",
           "request": {
-            "method": "PUT",
+            "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/admin/doctors/{{pendingDoctorId}}/toggle-status",
+              "raw": "{{baseUrl}}/api/admin/doctors/{{pendingDoctorId}}/activate",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -2013,7 +2022,7 @@
                 "admin",
                 "doctors",
                 "{{pendingDoctorId}}",
-                "toggle-status"
+                "activate"
               ]
             },
             "auth": {
