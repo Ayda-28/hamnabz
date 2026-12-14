@@ -52,7 +52,7 @@ def test_public_doctors_only_approved_and_no_secrets():
     text = r.text
     assert "password" not in text.lower()
     assert '"phone"' not in text and '"username"' not in text      # بعد از DoctorPublicView
-    assert "LIC-1004" not in text                                  # پزشک در انتظار تأیید نباید دیده شود
+    assert '"medicalLicenseNo":"1004"' not in text                                  # پزشک در انتظار تأیید نباید دیده شود
 
 
 def test_register_duplicate_rejected():
@@ -62,7 +62,7 @@ def test_register_duplicate_rejected():
 
 
 def test_login_wrong_password_is_401():
-    assert login("pat.reza", "wrong-password").status_code == 401
+    assert login("1234567891", "wrong-password").status_code == 401
 
 
 def test_login_by_national_code_and_phone():
@@ -77,7 +77,7 @@ def test_no_token_rejected():
 
 
 def test_roles_are_separated():
-    patient = auth("pat.reza")
+    patient = auth("1234567891")
     assert requests.get(f"{BASE}/auth/me", headers=patient).status_code == 200
     assert requests.get(f"{BASE}/admin/doctors", headers=patient).status_code == 403
     assert requests.get(f"{BASE}/doctors/me", headers=patient).status_code == 403
@@ -124,7 +124,7 @@ def assert_no_internal_details(resp):
 
 def test_nfr05_error_responses_hide_internals_and_audit_log_is_not_editable():
     """NFR-05: پیام خطا ساختار داخلی را نشان ندهد و هیچ نقشی نتواند لاگ رویداد را ویرایش یا حذف کند."""
-    patient = auth("pat.reza")
+    patient = auth("1234567891")
     # ورودی خراب: JSON نامعتبر، شناسه‌ی غیرعددی و مسیر ناموجود
     bad_json = requests.post(f"{BASE}/auth/login", data="{not-json", headers={"Content-Type": "application/json"})
     assert bad_json.status_code in (400, 415)
@@ -139,7 +139,7 @@ def test_nfr05_error_responses_hide_internals_and_audit_log_is_not_editable():
     assert_no_internal_details(missing_slot)
 
     # لاگ رویداد: برای هیچ نقش و هیچ مسیر رایجی امکان ویرایش یا حذف نیست
-    tokens = [auth(u) for u in ("pat.reza", "dr.rahimi", "sec.zahra")]
+    tokens = [auth(u) for u in ("1234567891", "dr.rahimi", "sec.zahra")]
     if ADMIN_USERNAME:
         tokens.append(auth(ADMIN_USERNAME, ADMIN_PASSWORD))
     for headers in tokens:
@@ -163,7 +163,7 @@ def test_nfr06_medical_info_visible_only_to_owner_and_related_doctor():
     assert mine.status_code == 200 and "پنی‌سیلین" in mine.text
 
     # بیمار دیگر فقط اطلاعات خودش را می‌بیند
-    other = auth("pat.fatemeh")
+    other = auth("1234567892")
     theirs = requests.get(f"{BASE}/patients/me/medical-info", headers=other)
     assert theirs.status_code == 200 and "پنی‌سیلین" not in theirs.text
 
@@ -176,7 +176,7 @@ def test_nfr06_medical_info_visible_only_to_owner_and_related_doctor():
 
 def test_nfr07_secretary_and_admin_have_no_path_to_medical_info():
     """NFR-07: منشی و مدیر هیچ مسیر دسترسی به اطلاعات پزشکی ندارند و آمار مدیر هویت بیمار ندارد."""
-    patient_id = requests.get(f"{BASE}/patients/me", headers=auth("pat.reza")).json()["id"]
+    patient_id = requests.get(f"{BASE}/patients/me", headers=auth("1234567891")).json()["id"]
     sec = auth("sec.zahra")
     for path in (f"/doctors/me/patients/{patient_id}/medical-info",
                  f"/doctors/me/patients/{patient_id}/visits",
@@ -255,16 +255,20 @@ needs_admin = pytest.mark.skipif(not ADMIN_CREDS_SET,
 
 
 def register_pending_doctor():
-    """پزشک جدید با درخواست عضویت (PENDING) و شماره‌ی نظام یکتا."""
+    """پزشک جدید با درخواست عضویت (PENDING) و شماره‌ی نظام ۵ رقمی یکتا."""
     n = random.randint(10**6, 10**7 - 1)
-    body = {"username": f"dr.e2e{n}", "firstName": "تست", "lastName": "پزشک",
-            "phone": "09" + str(random.randint(10**8, 10**9 - 1)), "password": "Test@12345",
-            "medicalLicenseNo": f"E2E-{n}", "specialty": "متخصص قلب و عروق",
-            "clinicName": "مطب تست", "clinicAddress": "اصفهان", "experienceYears": 5,
-            "education": "دانشگاه علوم پزشکی اصفهان"}
-    r = requests.post(f"{BASE}/auth/register/doctor", json=body)
-    assert r.status_code == 201, r.text
-    return body
+    for _ in range(20):
+        body = {"username": f"dr.e2e{n}", "firstName": "تست", "lastName": "پزشک",
+                "phone": "09" + str(random.randint(10**8, 10**9 - 1)), "password": "Test@12345",
+                "medicalLicenseNo": str(random.randint(10000, 99999)), "specialty": "متخصص قلب و عروق",
+                "clinicName": "مطب تست", "clinicAddress": "اصفهان", "experienceYears": 5,
+                "education": "دانشگاه علوم پزشکی اصفهان"}
+        r = requests.post(f"{BASE}/auth/register/doctor", json=body)
+        if r.status_code == 201:
+            return body
+        if r.status_code != 409:  # 409 یعنی شماره نظام تکراری است؛ شماره‌ی دیگری امتحان کن
+            raise AssertionError(r.text)
+    raise AssertionError("شماره نظام یکتای ۵ رقمی پیدا نشد")
 
 
 def pending_doctor_id(admin_headers, license_no):
@@ -292,28 +296,35 @@ def generate_slots_on(day, headers):
 
 
 def free_day(headers):
-    """روزی در آینده‌ی دور که هنوز اسلات ندارد؛ تا با داده‌ی سایر تست‌ها برخورد نکند."""
-    for offset in range(400, 1500):
+    """روزی در آینده‌ی دور که اسلات تازه برایش ساخته می‌شود (نه روز مرخصی‌شده یا پر).
+
+    generateSlots برای روز مرخصی‌شده یا روز پر، بدون خطا صفر اسلات می‌سازد؛ پس فقط
+    وقتی روز را قبول می‌کنیم که count (تعداد ساخته‌شده) از ۲ کمتر نباشد.
+    روز به‌صورت تصادفی انتخاب می‌شود تا روز مرخصی‌شده‌ی اجراهای قبلی دوباره نیاید.
+    """
+    offsets = list(range(400, 3000))
+    random.shuffle(offsets)
+    for offset in offsets[:200]:
         day = date.today() + timedelta(days=offset)
-        if generate_slots_on(day, headers).status_code == 201:
+        r = generate_slots_on(day, headers)
+        if r.status_code == 201 and r.json().get("count", 0) >= 2:
             return day
-    raise AssertionError("روز آزادی برای تست پیدا نشد")
+    raise AssertionError("روز آزاد با اسلات تازه پیدا نشد")
 
 
 @needs_admin
 def test_admin_approves_pending_doctor_and_it_appears_publicly():
     admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
     reg = register_pending_doctor()
-    assert reg["medicalLicenseNo"] not in requests.get(f"{BASE}/public/doctors").text
+    assert f'"medicalLicenseNo":"{reg["medicalLicenseNo"]}"' not in requests.get(f"{BASE}/public/doctors").text
     doc_id = pending_doctor_id(admin, reg["medicalLicenseNo"])
     assert doc_id is not None
     r = requests.post(f"{BASE}/admin/doctors/{doc_id}/review", json={"approve": True}, headers=admin)
     assert r.status_code == 200, r.text
-    assert reg["medicalLicenseNo"] in requests.get(f"{BASE}/public/doctors").text
+    assert f'"medicalLicenseNo":"{reg["medicalLicenseNo"]}"' in requests.get(f"{BASE}/public/doctors").text
 
 
 @needs_admin
-@pytest.mark.xfail(strict=True, reason="B2-2: POST /admin/doctors/{id}/deactivate هنوز پیاده نشده")
 def test_deactivate_without_reason_is_400():
     d = approved_doctor()
     r = requests.post(f"{BASE}/admin/doctors/{d['id']}/deactivate", json={}, headers=d["admin"])
@@ -366,11 +377,10 @@ def test_leave_blocks_free_slots_but_keeps_booked_appointment():
 def test_patient_cannot_create_secretary():
     r = requests.post(f"{BASE}/doctors/me/secretaries",
                       json={"firstName": "x", "lastName": "y", "username": "sec.x", "password": "Test@12345"},
-                      headers=auth("pat.reza"))
+                      headers=auth("1234567891"))
     assert r.status_code == 403
 
 
-@pytest.mark.xfail(strict=True, reason="B2-9: POST /api/doctors/me/secretaries هنوز پیاده نشده")
 def test_doctor_creates_secretary_who_can_login_with_own_username():
     doc = auth("dr.karimi")
     username = f"sec.e2e{random.randint(10**6, 10**7 - 1)}"
@@ -380,3 +390,13 @@ def test_doctor_creates_secretary_who_can_login_with_own_username():
     assert r.status_code == 201, r.text
     r = login(username, "Test@12345")
     assert r.status_code == 200 and r.json()["role"] == "SECRETARY"
+
+
+@pytest.mark.parametrize("license_no", ["E2E-ABC", "1234", "123456", "12a45"])
+def test_doctor_license_number_must_be_five_digits(license_no):
+    body = register_pending_doctor()
+    body["medicalLicenseNo"] = license_no
+    body["username"] = body["username"] + "x"
+    body["phone"] = "09" + str(random.randint(10**8, 10**9 - 1))
+    r = requests.post(f"{BASE}/auth/register/doctor", json=body)
+    assert r.status_code == 400, r.text

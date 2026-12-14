@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 626feee9-029f-4c34-845d-fc447e547a20
+
+localResources:
+  collections:
+    - ../documents/postman/Tapesh-Hamnabz.postman_collection.json

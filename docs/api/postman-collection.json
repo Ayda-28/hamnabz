@@ -9,7 +9,7 @@
       "name": "1 - Auth (ورود/ثبت‌نام)",
       "item": [
         {
-          "name": "Login - patient (pat.reza)",
+          "name": "Login - patient (national code 1234567891)",
           "request": {
             "method": "POST",
             "header": [
@@ -34,7 +34,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"pat.reza\",\n  \"password\": \"Demo@12345\"\n}",
+              "raw": "{\n  \"username\": \"1234567891\",\n  \"password\": \"Demo@12345\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -61,7 +61,7 @@
           ]
         },
         {
-          "name": "Login - patient 2 (pat.fatemeh)",
+          "name": "Login - patient 2 (national code 1234567892)",
           "request": {
             "method": "POST",
             "header": [
@@ -86,7 +86,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"pat.fatemeh\",\n  \"password\": \"Demo@12345\"\n}",
+              "raw": "{\n  \"username\": \"1234567892\",\n  \"password\": \"Demo@12345\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -291,7 +291,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"pat.reza\",\n  \"password\": \"wrong-pass\"\n}",
+              "raw": "{\n  \"username\": \"1234567891\",\n  \"password\": \"wrong-pass\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -507,7 +507,8 @@
                   "const n = Date.now().toString();",
                   "pm.collectionVariables.set('randUser', 'dr.test' + n);",
                   "pm.collectionVariables.set('randUserB', 'dr.testb' + n);",
-                  "pm.collectionVariables.set('randLic', 'LIC-' + n);",
+                  "pm.collectionVariables.set('randLic', n.slice(-5));",
+                  "pm.collectionVariables.set('randLicDup', '9' + n.slice(-4));",
                   "pm.collectionVariables.set('randDocPhone', '09' + n.slice(-9));",
                   "pm.collectionVariables.set('randDocPhoneB', '09' + String(Number(n.slice(-9)) + 1).padStart(9,'0'));"
                 ]
@@ -549,7 +550,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{randUser}}\",\n  \"password\": \"Test@12345\",\n  \"firstName\": \"پزشک\",\n  \"lastName\": \"تست\",\n  \"phone\": \"09129999999\",\n  \"medicalLicenseNo\": \"LIC-DUP-{{randLic}}\",\n  \"specialty\": \"عمومی\",\n  \"clinicName\": \"مطب تست\",\n  \"clinicAddress\": \"تهران، خیابان آزمایش\",\n  \"experienceYears\": 5,\n  \"education\": \"دکتری عمومی\"\n}",
+              "raw": "{\n  \"username\": \"{{randUser}}\",\n  \"password\": \"Test@12345\",\n  \"firstName\": \"پزشک\",\n  \"lastName\": \"تست\",\n  \"phone\": \"09129999999\",\n  \"medicalLicenseNo\": \"{{randLicDup}}\",\n  \"specialty\": \"عمومی\",\n  \"clinicName\": \"مطب تست\",\n  \"clinicAddress\": \"تهران، خیابان آزمایش\",\n  \"experienceYears\": 5,\n  \"education\": \"دکتری عمومی\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
