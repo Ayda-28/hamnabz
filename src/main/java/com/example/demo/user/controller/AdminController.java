@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -31,7 +32,8 @@ public class AdminController {
 
     @Operation(summary = "تأیید یا رد درخواست پزشک")
     @PostMapping("/doctors/{doctorId}/review")
-    public ResponseEntity<?> reviewDoctor(@PathVariable Long doctorId, @RequestBody AdminReviewRequest request) {
+    public ResponseEntity<?> reviewDoctor(@PathVariable Long doctorId,
+                                          @Valid @RequestBody AdminReviewRequest request) {
         Long adminId = currentUserProvider.currentUserId();
         String result = adminService.reviewDoctor(doctorId, request, adminId);
         return ResponseEntity.ok(Map.of("message", result));
