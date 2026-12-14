@@ -234,8 +234,9 @@ class TimeSlotServiceTest {
         Long actorId = 2L;
         LocalDate pastDate = LocalDate.now().minusDays(1);
 
-        assertThrows(RuntimeException.class, () ->
+        var ex = assertThrows(BusinessException.class, () ->
                 service.addLeave(doctorId, actorId, pastDate, pastDate));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
     }
 
     @Test
