@@ -399,3 +399,28 @@ def test_doctor_license_number_must_be_five_digits(license_no):
     body["phone"] = "09" + str(random.randint(10**8, 10**9 - 1))
     r = requests.post(f"{BASE}/auth/register/doctor", json=body)
     assert r.status_code == 400, r.text
+
+
+# ---------- B2-7: جست‌وجو و صفحه‌بندی فهرست عمومی ----------
+def test_public_search_by_name():
+    r = requests.get(f"{BASE}/public/doctors", params={"query": "رحیمی"})
+    assert r.status_code == 200, r.text
+    last_names = [d.get("lastName") for d in r.json()]
+    assert "رحیمی" in last_names
+    assert all("رحیمی" in (d.get("lastName") or "") or "رحیمی" in (d.get("firstName") or "")
+               for d in r.json())
+
+
+def test_public_filter_by_city_returns_empty_for_unknown_city():
+    r = requests.get(f"{BASE}/public/doctors", params={"city": "شهر-بدون-پزشک"})
+    assert r.status_code == 200 and r.json() == []
+
+
+def test_public_list_paging_sets_total_header():
+    r = requests.get(f"{BASE}/public/doctors", params={"size": 1, "page": 0})
+    assert r.status_code == 200, r.text
+    assert len(r.json()) == 1
+    total = int(r.headers["X-Total-Count"])
+    assert total >= 2
+    beyond = requests.get(f"{BASE}/public/doctors", params={"size": 1, "page": total})
+    assert beyond.status_code == 200 and beyond.json() == []
