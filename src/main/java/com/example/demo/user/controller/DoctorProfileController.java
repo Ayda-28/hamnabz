@@ -1,5 +1,6 @@
 package com.example.demo.user.controller;
 
+import com.example.demo.common.BusinessException;
 import com.example.demo.entity.Doctor;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.security.CurrentUserProvider;
@@ -8,6 +9,7 @@ import com.example.demo.user.service.DoctorService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
 
 @RestController
 @RequestMapping("/api/doctor/profile")
@@ -28,7 +30,7 @@ public class DoctorProfileController {
         // GET برای همه باز است (حتی PENDING و REJECTED)
         Long userId = currentUserProvider.currentUserId();
         Doctor doctor = doctorRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("پزشک یافت نشد"));
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
         return ResponseEntity.ok(doctor);
     }
 
