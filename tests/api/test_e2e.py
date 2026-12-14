@@ -140,7 +140,7 @@ def test_nfr05_error_responses_hide_internals_and_audit_log_is_not_editable():
 
     # لاگ رویداد: برای هیچ نقش و هیچ مسیر رایجی امکان ویرایش یا حذف نیست
     tokens = [auth(u) for u in ("1234567891", "dr.rahimi", "sec.zahra")]
-    if ADMIN_USERNAME:
+    if ADMIN_USERNAME and ADMIN_PASSWORD:
         tokens.append(auth(ADMIN_USERNAME, ADMIN_PASSWORD))
     for headers in tokens:
         for path in ("/audit-logs/1", "/admin/audit-logs/1", "/audit/1"):
@@ -185,7 +185,7 @@ def test_nfr07_secretary_and_admin_have_no_path_to_medical_info():
         assert r.status_code in (401, 403, 404), (path, r.status_code)
         assert "پنی‌سیلین" not in r.text
 
-    if ADMIN_USERNAME:
+    if ADMIN_USERNAME and ADMIN_PASSWORD:
         admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
         for path in (f"/doctors/me/patients/{patient_id}/medical-info",
                      f"/doctors/me/patients/{patient_id}/visits",
@@ -400,3 +400,28 @@ def test_doctor_license_number_must_be_five_digits(license_no):
     body["phone"] = "09" + str(random.randint(10**8, 10**9 - 1))
     r = requests.post(f"{BASE}/auth/register/doctor", json=body)
     assert r.status_code == 400, r.text
+
+
+# ---------- B2-7: جست‌وجو و صفحه‌بندی فهرست عمومی ----------
+def test_public_search_by_name():
+    r = requests.get(f"{BASE}/public/doctors", params={"query": "رحیمی"})
+    assert r.status_code == 200, r.text
+    last_names = [d.get("lastName") for d in r.json()]
+    assert "رحیمی" in last_names
+    assert all("رحیمی" in (d.get("lastName") or "") or "رحیمی" in (d.get("firstName") or "")
+               for d in r.json())
+
+
+def test_public_filter_by_city_returns_empty_for_unknown_city():
+    r = requests.get(f"{BASE}/public/doctors", params={"city": "شهر-بدون-پزشک"})
+    assert r.status_code == 200 and r.json() == []
+
+
+def test_public_list_paging_sets_total_header():
+    r = requests.get(f"{BASE}/public/doctors", params={"size": 1, "page": 0})
+    assert r.status_code == 200, r.text
+    assert len(r.json()) == 1
+    total = int(r.headers["X-Total-Count"])
+    assert total >= 2
+    beyond = requests.get(f"{BASE}/public/doctors", params={"size": 1, "page": total})
+    assert beyond.status_code == 200 and beyond.json() == []

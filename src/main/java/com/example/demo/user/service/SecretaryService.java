@@ -1,6 +1,7 @@
 package com.example.demo.user.service;
 
 import com.example.demo.entity.Doctor;
+import com.example.demo.entity.enums.ApprovalStatus;
 import com.example.demo.entity.Secretary;
 import com.example.demo.entity.User;
 import com.example.demo.entity.enums.RoleName;
@@ -43,12 +44,15 @@ public class SecretaryService {
     public SecretaryView createSecretary(Long doctorUserId, Long actorUserId, SecretaryCreateRequest request) {
         // 1. بررسی تکراری نبودن نام کاربری
         if (userRepository.existsByUsername(request.username)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "نام کاربری تکراری است");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "نام کاربری تکراری است");
         }
 
         // 2. پیدا کردن پزشک
         Doctor doctor = doctorRepository.findByUserId(doctorUserId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "پزشک یافت نشد"));
+        if (doctor.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "حساب پزشک هنوز تأیید نشده است");
+        }
 
         // 3. ساخت کاربر جدید با نقش منشی
         User user = new User();

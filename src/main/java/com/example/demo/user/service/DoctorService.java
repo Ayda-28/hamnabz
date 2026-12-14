@@ -73,13 +73,13 @@ public class DoctorService {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "فرمت شماره موبایل صحیح نیست");
         }
         if (userRepository.existsByPhone(request.phone)) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "شماره موبایل تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
         }
         if (userRepository.existsByUsername(request.username)) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "نام کاربری تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "نام کاربری تکراری است");
         }
         if (doctorRepository.existsByMedicalLicenseNo(request.medicalLicenseNo)) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "شماره نظام پزشکی تکراری است");
+            throw new BusinessException(HttpStatus.CONFLICT, "شماره نظام پزشکی تکراری است");
         }
 
         User user = new User();
@@ -98,6 +98,9 @@ public class DoctorService {
         doctor.setSpecialty(request.specialty);
         doctor.setClinicName(request.clinicName);
         doctor.setClinicAddress(request.clinicAddress);
+        if (request.city != null && !request.city.isBlank()) {
+            doctor.setCity(request.city.trim());
+        }
         doctor.setExperienceYears(request.experienceYears.shortValue());
         doctor.setEducation(request.education);
         doctor.setApprovalStatus(ApprovalStatus.PENDING);

@@ -63,7 +63,7 @@ public class AuthController {
 
     @Operation(summary = "ورود به سامانه", description = "با نام کاربری و رمز عبور وارد می‌شود و توکن JWT برمی‌گرداند.")
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
         LoginResponse response = userService.login(request);
         return ResponseEntity.ok(response);
     }
@@ -72,12 +72,12 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser() {
         Long userId = currentUserProvider.currentUserId();
-        
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(HttpStatus.UNAUTHORIZED, "کاربر یافت نشد"));
 
         String fullName = (user.getFirstName() != null ? user.getFirstName() : "") + " " +
-                          (user.getLastName() != null ? user.getLastName() : "");
+                (user.getLastName() != null ? user.getLastName() : "");
         fullName = fullName.trim();
         if (fullName.isEmpty()) {
             fullName = user.getUsername() != null ? user.getUsername() : "کاربر";
@@ -88,7 +88,7 @@ public class AuthController {
             doctorId = doctorRepository.findByUserId(userId).map(Doctor::getId).orElse(null);
         } else if (user.getRole() == RoleName.SECRETARY) {
             doctorId = secretaryRepository.findByUserId(userId)
-                    .map(sec -> sec.getDoctor().getId()).orElse(null);
+                    .map(sec -> sec.getDoctor() != null ? sec.getDoctor().getId() : null).orElse(null);
         }
 
         return ResponseEntity.ok(new AuthMeResponse(user.getId(), user.getRole().name(), fullName, doctorId));

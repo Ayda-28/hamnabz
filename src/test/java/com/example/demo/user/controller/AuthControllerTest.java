@@ -1,13 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.example.demo.user.controller;
 
-/**
- *
- * @author Parand
- */
 import com.example.demo.config.RestAuthenticationEntryPoint;
 import com.example.demo.config.SecurityConfiguration;
 import com.example.demo.entity.User;
@@ -46,7 +38,7 @@ class AuthControllerTest {
     private UserService userService;
     @MockitoBean
     private DoctorService doctorService;
-    
+
     @MockitoBean
     private CurrentUserProvider currentUserProvider;
     @MockitoBean
