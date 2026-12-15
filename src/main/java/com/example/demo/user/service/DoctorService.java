@@ -48,27 +48,12 @@ public class DoctorService {
         return doctorRepository.save(doctor);
     }
 
+    /**
+     * B1-7: اعتبارسنجی ورودی به Bean Validation منتقل شد (روی DoctorRegisterRequest).
+     * اینجا فقط بررسی‌های یکتایی انجام می‌شود.
+     */
     @Transactional
     public String registerDoctor(DoctorRegisterRequest request) {
-        if (blank(request.username) || blank(request.password) || blank(request.firstName)
-                || blank(request.lastName) || blank(request.phone)
-                || blank(request.medicalLicenseNo) || blank(request.specialty)
-                || blank(request.clinicName) || blank(request.clinicAddress)
-                || blank(request.education) || request.experienceYears == null) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "فیلدهای الزامی را کامل کنید");
-        }
-        if (!request.medicalLicenseNo.matches("\\d{5}")) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "شماره نظام پزشکی باید ۵ رقم عددی باشد");
-        }
-        if (request.experienceYears < 0 || request.experienceYears > 80) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "سال‌های تجربه معتبر نیست");
-        }
-        if (request.password.length() < 8) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "رمز عبور باید حداقل ۸ کاراکتر باشد");
-        }
-        if (!request.phone.matches("^09\\d{9}$")) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "فرمت شماره موبایل صحیح نیست");
-        }
         if (userRepository.existsByPhone(request.phone)) {
             throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
         }
@@ -104,10 +89,6 @@ public class DoctorService {
         doctorRepository.save(doctor);
 
         return "درخواست عضویت پزشک ثبت شد و در انتظار تأیید مدیر است.";
-    }
-
-    private boolean blank(String s) {
-        return s == null || s.trim().isEmpty();
     }
 
     public List<Doctor> getApprovedDoctors() {

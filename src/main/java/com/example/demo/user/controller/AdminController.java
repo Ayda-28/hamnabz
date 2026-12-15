@@ -2,6 +2,7 @@ package com.example.demo.user.controller;
 
 import com.example.demo.user.dto.AdminDoctorView;
 import com.example.demo.user.dto.AdminReviewRequest;
+import com.example.demo.user.dto.DeactivateDoctorRequest;
 import com.example.demo.user.service.AdminService;
 import com.example.demo.shared.security.CurrentUserProvider;
 import org.springframework.http.ResponseEntity;
@@ -45,18 +46,18 @@ public class AdminController {
         return ResponseEntity.ok(adminService.getAllDoctors());
     }
 
-    // endpoint جدید: غیرفعال‌سازی پزشک
+    // endpoint غیرفعال‌سازی پزشک (B1-7: اعتبارسنجی دلیل با DTO)
     @Operation(summary = "غیرفعال‌سازی پزشک")
     @PostMapping("/doctors/{doctorId}/deactivate")
-    public ResponseEntity<?> deactivateDoctor(@PathVariable Long doctorId, @RequestBody Map<String, String> body) {
+    public ResponseEntity<?> deactivateDoctor(@PathVariable Long doctorId,
+                                              @Valid @RequestBody DeactivateDoctorRequest request) {
         Long adminId = currentUserProvider.currentUserId();
-        String reason = body.get("reason");
-        String result = adminService.deactivateDoctor(doctorId, reason, adminId);
+        String result = adminService.deactivateDoctor(doctorId, request.reason, adminId);
         long upcoming = adminService.countUpcomingReservedAppointments(doctorId);
         return ResponseEntity.ok(Map.of("message", result, "upcomingAppointmentsCount", upcoming));
     }
 
-    // endpoint جدید: فعال‌سازی مجدد پزشک
+    // endpoint فعال‌سازی مجدد پزشک
     @Operation(summary = "فعال‌سازی مجدد پزشک")
     @PostMapping("/doctors/{doctorId}/activate")
     public ResponseEntity<?> activateDoctor(@PathVariable Long doctorId) {
