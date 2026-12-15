@@ -350,7 +350,6 @@ def test_deactivate_without_reason_is_400():
 
 
 @needs_admin
-@pytest.mark.xfail(strict=True, reason="B2-2: deactivate و upcomingAppointmentsCount هنوز پیاده نشده")
 def test_deactivate_with_reason_hides_doctor_and_counts_upcoming_appointments():
     d = approved_doctor()
     day = free_day(d["headers"])

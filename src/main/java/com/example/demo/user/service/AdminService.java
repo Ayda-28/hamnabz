@@ -2,6 +2,8 @@ package com.example.demo.user.service;
 
 import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.ApprovalStatus;
+import com.example.demo.appointment.domain.AppointmentStatus;
+import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.AdminDoctorView;
@@ -21,12 +23,14 @@ public class AdminService {
     private final DoctorRepository doctorRepository;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final AppointmentRepository appointmentRepository;
 
     public AdminService(DoctorRepository doctorRepository, UserRepository userRepository,
-                        AuditLogService auditLogService) {
+                        AuditLogService auditLogService, AppointmentRepository appointmentRepository) {
         this.doctorRepository = doctorRepository;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
+        this.appointmentRepository = appointmentRepository;
     }
 
     public List<AdminDoctorView> getPendingDoctors() {
@@ -92,6 +96,17 @@ public class AdminService {
                 "doctor", doctor.getId(), "reason=" + reason);
 
         return "پزشک با موفقیت غیرفعال شد";
+    }
+
+    /**
+     * B2-2: تعداد نوبت‌های آینده‌ی RESERVED پزشک.
+     * بعد از غیرفعال‌سازی، مدیر را از تعداد نوبت‌هایی که باید دستی بررسی شوند آگاه می‌کند.
+     */
+    @Transactional(readOnly = true)
+    public long countUpcomingReservedAppointments(Long doctorId) {
+        return appointmentRepository
+                .findBySlotDoctorIdAndStatusAndSlotStartAtAfter(doctorId, AppointmentStatus.RESERVED, LocalDateTime.now())
+                .size();
     }
 
     @Transactional

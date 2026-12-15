@@ -5,11 +5,15 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.example.demo.TestData;
+import com.example.demo.appointment.domain.Appointment;
+import com.example.demo.appointment.domain.AppointmentStatus;
+import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.AdminReviewRequest;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +30,7 @@ class AdminServiceTest {
     private DoctorRepository doctors;
     private UserRepository users;
     private AuditLogService audit;
+    private AppointmentRepository appointments;
     private AdminService service;
     private Doctor doctor;
 
@@ -34,7 +39,8 @@ class AdminServiceTest {
         doctors = mock(DoctorRepository.class);
         users = mock(UserRepository.class);
         audit = mock(AuditLogService.class);
-        service = new AdminService(doctors, users, audit);
+        appointments = mock(AppointmentRepository.class);
+        service = new AdminService(doctors, users, audit, appointments);
 
         doctor = TestData.doctor(DOCTOR_ID, TestData.user(70L, "سارا", "رضایی", "09120000007"), "قلب");
         doctor.setApprovalStatus(ApprovalStatus.PENDING);
@@ -166,5 +172,25 @@ class AdminServiceTest {
         assertThrows(RuntimeException.class, () -> service.deactivateDoctor(99L, "دلیل", ADMIN_ID));
 
         verifyNoInteractions(audit);
+    }
+
+    // ---------------- B2-2: تعداد نوبت‌های آینده
+
+    @Test
+    void countUpcomingReservedAppointmentsReturnsFutureReservedCount() {
+        when(appointments.findBySlotDoctorIdAndStatusAndSlotStartAtAfter(
+                eq(DOCTOR_ID), eq(AppointmentStatus.RESERVED), any(LocalDateTime.class)))
+                .thenReturn(List.of(new Appointment(), new Appointment()));
+
+        assertEquals(2, service.countUpcomingReservedAppointments(DOCTOR_ID));
+    }
+
+    @Test
+    void countUpcomingReservedAppointmentsIsZeroWhenNone() {
+        when(appointments.findBySlotDoctorIdAndStatusAndSlotStartAtAfter(
+                eq(DOCTOR_ID), eq(AppointmentStatus.RESERVED), any(LocalDateTime.class)))
+                .thenReturn(List.of());
+
+        assertEquals(0, service.countUpcomingReservedAppointments(DOCTOR_ID));
     }
 }

@@ -52,7 +52,8 @@ public class AdminController {
         Long adminId = currentUserProvider.currentUserId();
         String reason = body.get("reason");
         String result = adminService.deactivateDoctor(doctorId, reason, adminId);
-        return ResponseEntity.ok(Map.of("message", result));
+        long upcoming = adminService.countUpcomingReservedAppointments(doctorId);
+        return ResponseEntity.ok(Map.of("message", result, "upcomingAppointmentsCount", upcoming));
     }
 
     // endpoint جدید: فعال‌سازی مجدد پزشک
