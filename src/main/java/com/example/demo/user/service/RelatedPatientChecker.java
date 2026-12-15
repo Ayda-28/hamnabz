@@ -1,7 +1,7 @@
 package com.example.demo.user.service;
 
 import com.example.demo.repository.AccessRevocationRepository;
-import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.appointment.repository.AppointmentRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

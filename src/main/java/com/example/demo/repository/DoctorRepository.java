@@ -1,7 +1,7 @@
 package com.example.demo.repository;
 
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.ApprovalStatus;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
 import org.springframework.data.domain.Page;

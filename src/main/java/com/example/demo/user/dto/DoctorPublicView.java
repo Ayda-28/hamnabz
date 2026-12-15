@@ -1,6 +1,6 @@
 package com.example.demo.user.dto;
 
-import com.example.demo.entity.Doctor;
+import com.example.demo.user.domain.Doctor;
 
 public record DoctorPublicView(Long id, String firstName, String lastName, String specialty,
                                String clinicName, String clinicAddress, String city,

@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.example.demo.TestData;
-import com.example.demo.entity.Appointment;
-import com.example.demo.entity.Notification;
-import com.example.demo.entity.User;
+import com.example.demo.appointment.domain.Appointment;
+import com.example.demo.user.domain.Notification;
+import com.example.demo.user.User;
 import com.example.demo.repository.NotificationRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.NotificationView;

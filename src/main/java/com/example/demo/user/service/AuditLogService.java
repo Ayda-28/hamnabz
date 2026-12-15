@@ -1,6 +1,6 @@
 package com.example.demo.user.service;
 
-import com.example.demo.entity.AuditLog;
+import com.example.demo.user.domain.AuditLog;
 import com.example.demo.repository.AuditLogRepository;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.repository.UserRepository;

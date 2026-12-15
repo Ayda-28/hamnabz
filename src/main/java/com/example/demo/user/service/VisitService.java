@@ -1,14 +1,14 @@
 package com.example.demo.user.service;
 
-import com.example.demo.entity.Appointment;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Prescription;
-import com.example.demo.entity.PrescriptionVersion;
-import com.example.demo.entity.User;
-import com.example.demo.entity.Visit;
-import com.example.demo.entity.VisitVersion;
-import com.example.demo.entity.enums.AppointmentStatus;
-import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.appointment.domain.Appointment;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.domain.Prescription;
+import com.example.demo.user.domain.PrescriptionVersion;
+import com.example.demo.user.User;
+import com.example.demo.user.Visit;
+import com.example.demo.user.VisitVersion;
+import com.example.demo.appointment.domain.AppointmentStatus;
+import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.repository.PrescriptionRepository;
 import com.example.demo.repository.PrescriptionVersionRepository;
 import com.example.demo.repository.UserRepository;

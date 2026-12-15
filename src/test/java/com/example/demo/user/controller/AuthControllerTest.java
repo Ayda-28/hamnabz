@@ -1,9 +1,9 @@
 package com.example.demo.user.controller;
 
-import com.example.demo.config.RestAuthenticationEntryPoint;
-import com.example.demo.config.SecurityConfiguration;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.RoleName;
+import com.example.demo.shared.security.RestAuthenticationEntryPoint;
+import com.example.demo.shared.security.SecurityConfiguration;
+import com.example.demo.user.User;
+import com.example.demo.user.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.repository.UserRepository;
@@ -27,8 +27,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Secretary;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.domain.Secretary;
 
 @WebMvcTest(AuthController.class)
 @Import({SecurityConfiguration.class, RestAuthenticationEntryPoint.class}) // استفاده از نسخه واقعی EntryPoint

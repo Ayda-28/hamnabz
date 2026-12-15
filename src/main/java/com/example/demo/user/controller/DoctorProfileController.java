@@ -1,7 +1,7 @@
 package com.example.demo.user.controller;
 
-import com.example.demo.common.BusinessException;
-import com.example.demo.entity.Doctor;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.user.domain.Doctor;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.security.CurrentUserProvider;
 import com.example.demo.user.dto.DoctorProfileUpdateRequest;

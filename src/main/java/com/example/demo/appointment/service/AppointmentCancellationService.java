@@ -2,12 +2,12 @@
 package com.example.demo.appointment.service;
 
 
-import com.example.demo.entity.Appointment;
-import com.example.demo.entity.TimeSlot;
-import com.example.demo.entity.enums.AppointmentStatus;
-import com.example.demo.entity.enums.SlotStatus;
-import com.example.demo.repository.AppointmentRepository;
-import com.example.demo.repository.TimeSlotRepository;
+import com.example.demo.appointment.domain.Appointment;
+import com.example.demo.schedule.domain.TimeSlot;
+import com.example.demo.appointment.domain.AppointmentStatus;
+import com.example.demo.schedule.domain.SlotStatus;
+import com.example.demo.appointment.repository.AppointmentRepository;
+import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.service.AuditLogService;
 import org.springframework.stereotype.Service;

@@ -1,11 +1,11 @@
 package com.example.demo.user.service;
 
-import com.example.demo.common.BusinessException;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Patient;
-import com.example.demo.entity.Secretary;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.RoleName;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.domain.Patient;
+import com.example.demo.user.domain.Secretary;
+import com.example.demo.user.User;
+import com.example.demo.user.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.repository.SecretaryRepository;

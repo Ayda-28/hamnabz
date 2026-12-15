@@ -1,15 +1,15 @@
 package com.example.demo.schedule.service;
 
-import com.example.demo.common.BusinessException;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.DoctorLeave;
-import com.example.demo.entity.TimeSlot;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.SlotStatus;
-import com.example.demo.repository.AppointmentRepository;
-import com.example.demo.repository.DoctorLeaveRepository;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.schedule.domain.DoctorLeave;
+import com.example.demo.schedule.domain.TimeSlot;
+import com.example.demo.user.User;
+import com.example.demo.schedule.domain.SlotStatus;
+import com.example.demo.appointment.repository.AppointmentRepository;
+import com.example.demo.schedule.repository.DoctorLeaveRepository;
 import com.example.demo.repository.DoctorRepository;
-import com.example.demo.repository.TimeSlotRepository;
+import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;

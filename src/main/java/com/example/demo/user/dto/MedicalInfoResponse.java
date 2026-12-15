@@ -1,7 +1,7 @@
 package com.example.demo.user.dto;
 
-import com.example.demo.entity.MedicalInfo;
-import com.example.demo.entity.enums.MedicalInfoType;
+import com.example.demo.user.domain.MedicalInfo;
+import com.example.demo.user.MedicalInfoType;
 import java.time.LocalDateTime;
 
 public record MedicalInfoResponse(

@@ -1,8 +1,8 @@
 package com.example.demo.user.controller;
 
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.User;
+import com.example.demo.user.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.security.CurrentUserProvider;
 import com.example.demo.security.CustomUserDetailsService;
