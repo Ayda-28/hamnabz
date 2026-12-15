@@ -23,6 +23,9 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 class SecretaryServiceTest {
@@ -119,21 +122,73 @@ class SecretaryServiceTest {
         assertEquals("mina.secretary", result.get(0).username());
     }
 
-    @Test
-    void unlinkSecretary_WhenNotOwner_ShouldThrow() {
-        Long secretaryId = 30L;
-        Long doctorId = 10L;
-        Doctor otherDoctor = new Doctor();
-        otherDoctor.setId(99L);
-
+    private Secretary secretaryOf(Long secretaryId, Long doctorId, boolean userActive) {
+        Doctor doctor = new Doctor();
+        doctor.setId(doctorId);
+        User user = new User();
+        user.setId(20L);
+        user.setActive(userActive);
         Secretary secretary = new Secretary();
         secretary.setId(secretaryId);
-        secretary.setDoctor(otherDoctor);
+        secretary.setDoctor(doctor);
+        secretary.setUser(user);
+        return secretary;
+    }
 
-        when(secretaryRepository.findById(secretaryId)).thenReturn(Optional.of(secretary));
+    @Test
+    void setSecretaryActive_Deactivate_SetsUserInactiveAndAudits() {
+        Secretary secretary = secretaryOf(30L, 10L, true);
+        when(secretaryRepository.findById(30L)).thenReturn(Optional.of(secretary));
 
-        assertThrows(ResponseStatusException.class, () ->
-                service.unlinkSecretary(secretaryId, doctorId, 1L));
+        service.setSecretaryActive(30L, 10L, 1L, false);
+
+        assertFalse(secretary.getUser().isActive());
+        verify(userRepository).save(secretary.getUser());
+        verify(auditLogService).log(eq(1L), isNull(), eq("DEACTIVATE_SECRETARY"),
+                eq("secretary"), eq(30L), anyString());
+    }
+
+    @Test
+    void setSecretaryActive_Activate_SetsUserActiveAndAudits() {
+        Secretary secretary = secretaryOf(30L, 10L, false);
+        when(secretaryRepository.findById(30L)).thenReturn(Optional.of(secretary));
+
+        service.setSecretaryActive(30L, 10L, 1L, true);
+
+        assertTrue(secretary.getUser().isActive());
+        verify(auditLogService).log(eq(1L), isNull(), eq("ACTIVATE_SECRETARY"),
+                eq("secretary"), eq(30L), anyString());
+    }
+
+    @Test
+    void setSecretaryActive_WhenAlreadyInRequestedState_DoesNothing() {
+        Secretary secretary = secretaryOf(30L, 10L, false);
+        when(secretaryRepository.findById(30L)).thenReturn(Optional.of(secretary));
+
+        service.setSecretaryActive(30L, 10L, 1L, false);
+
+        verify(userRepository, never()).save(any());
+        verifyNoInteractions(auditLogService);
+    }
+
+    @Test
+    void setSecretaryActive_WhenNotOwner_ShouldBeForbidden() {
+        Secretary secretary = secretaryOf(30L, 99L, true);
+        when(secretaryRepository.findById(30L)).thenReturn(Optional.of(secretary));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () ->
+                service.setSecretaryActive(30L, 10L, 1L, false));
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        assertTrue(secretary.getUser().isActive());
+    }
+
+    @Test
+    void setSecretaryActive_WhenNotFound_ShouldBeNotFound() {
+        when(secretaryRepository.findById(30L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () ->
+                service.setSecretaryActive(30L, 10L, 1L, false));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
 
     @Test

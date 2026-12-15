@@ -41,11 +41,20 @@ public class DoctorController {
         return ResponseEntity.ok(list);
     }
 
-    @DeleteMapping("/doctors/me/secretaries/{id}")
-    public ResponseEntity<?> unlinkSecretary(@PathVariable Long id) {
+    @PostMapping("/doctors/me/secretaries/{id}/deactivate")
+    public ResponseEntity<?> deactivateSecretary(@PathVariable Long id) {
+        return changeSecretaryStatus(id, false);
+    }
+
+    @PostMapping("/doctors/me/secretaries/{id}/activate")
+    public ResponseEntity<?> activateSecretary(@PathVariable Long id) {
+        return changeSecretaryStatus(id, true);
+    }
+
+    private ResponseEntity<?> changeSecretaryStatus(Long id, boolean active) {
         Long doctorId = currentUserProvider.currentDoctorId();
         Long actorUserId = currentUserProvider.currentUserId();
-        secretaryService.unlinkSecretary(id, doctorId, actorUserId);
-        return ResponseEntity.ok(Map.of("message", "منشی با موفقیت حذف شد"));
+        secretaryService.setSecretaryActive(id, doctorId, actorUserId, active);
+        return ResponseEntity.ok(Map.of("message", active ? "منشی فعال شد" : "منشی غیرفعال شد"));
     }
 }

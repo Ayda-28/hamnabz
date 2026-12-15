@@ -656,7 +656,7 @@ def test_patient_can_update_profile_on_patients_me_and_doctor_cannot():
     h = auth(body["phone"], body["password"])
     me = requests.get(f"{BASE}/patients/me", headers=h).json()
     payload = {"firstName": "Updated", "lastName": me["lastName"],
-            "nationalCode": me["nationalCode"], "phone": me["phone"]}
+               "nationalCode": me["nationalCode"], "phone": me["phone"]}
 
     r = requests.put(f"{BASE}/patients/me", headers=h, json=payload)
     assert r.status_code == 200, r.text
@@ -682,3 +682,27 @@ def test_auth_me_rejects_missing_and_invalid_token_with_401():
     assert requests.get(f"{BASE}/auth/me").status_code == 401
     bad = {"Authorization": "Bearer not-a-real-token"}
     assert requests.get(f"{BASE}/auth/me", headers=bad).status_code == 401
+
+
+# ---------- B3-5: فعال/غیرفعال کردن منشی توسط پزشک ----------
+def test_doctor_deactivates_secretary_and_login_is_blocked():
+    doc = auth("dr.karimi")
+    username = f"sec.off{random.randint(10**6, 10**7 - 1)}"
+    created = requests.post(f"{BASE}/doctors/me/secretaries",
+                            json={"firstName": "تست", "lastName": "منشی", "username": username,
+                                  "password": "Test@12345"}, headers=doc)
+    assert created.status_code == 201, created.text
+    sec_id = created.json()["id"]
+
+    assert requests.post(f"{BASE}/doctors/me/secretaries/{sec_id}/deactivate", headers=doc).status_code == 200
+    assert login(username, "Test@12345").status_code in (401, 403)
+
+    assert requests.post(f"{BASE}/doctors/me/secretaries/{sec_id}/activate", headers=doc).status_code == 200
+    assert login(username, "Test@12345").status_code == 200
+
+
+def test_delete_secretary_endpoint_is_removed():
+    doc = auth("dr.karimi")
+    r = requests.delete(f"{BASE}/doctors/me/secretaries/1", headers=doc)
+    assert r.status_code in (404, 405), r.status_code
+
