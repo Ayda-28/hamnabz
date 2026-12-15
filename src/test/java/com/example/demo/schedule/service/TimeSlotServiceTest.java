@@ -158,6 +158,50 @@ class TimeSlotServiceTest {
     }
 
     @Test
+    void generateSlots_ShouldStopAtCapacityWithinSameDay() {
+        TimeSlotGenerateRequest request = generateRequest();
+        request.endTime = LocalTime.of(12, 0); // ۶ نوبت ممکن
+        request.maxDailyCapacity = 4;
+        when(doctors.findById(1L)).thenReturn(Optional.of(approvedDoctor(1L)));
+        when(slots.save(any(TimeSlot.class))).thenAnswer(i -> i.getArgument(0));
+
+        List<TimeSlot> result = service.generateSlots(1L, 2L, request);
+
+        assertEquals(4, result.size());
+        verify(slots, times(4)).save(any(TimeSlot.class));
+    }
+
+    @Test
+    void generateSlots_ShouldCountExistingSlotsTowardCapacity() {
+        TimeSlotGenerateRequest request = generateRequest();
+        request.endTime = LocalTime.of(12, 0);
+        request.maxDailyCapacity = 3;
+        when(doctors.findById(1L)).thenReturn(Optional.of(approvedDoctor(1L)));
+        when(slots.countByDoctorIdAndStartAtBetween(eq(1L), any(), any())).thenReturn(2L);
+        when(slots.save(any(TimeSlot.class))).thenAnswer(i -> i.getArgument(0));
+
+        List<TimeSlot> result = service.generateSlots(1L, 2L, request);
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void generateSlots_ShouldApplyCapacityPerDay() {
+        TimeSlotGenerateRequest request = generateRequest();
+        LocalDate first = LocalDate.of(2026, 12, 1);
+        LocalDate second = first.plusDays(1);
+        request.dates = List.of(first, second);
+        request.maxDailyCapacity = 1;
+        when(doctors.findById(1L)).thenReturn(Optional.of(approvedDoctor(1L)));
+        when(slots.save(any(TimeSlot.class))).thenAnswer(i -> i.getArgument(0));
+
+        List<TimeSlot> result = service.generateSlots(1L, 2L, request);
+
+        assertEquals(List.of(first.atTime(9, 0), second.atTime(9, 0)),
+                result.stream().map(TimeSlot::getStartAt).toList());
+    }
+
+    @Test
     void generateSlots_SkipsAlreadyExistingStartTimes() {
         when(doctors.findById(1L)).thenReturn(Optional.of(approvedDoctor(1L)));
         when(leaves.countOverlapping(eq(1L), any(), any())).thenReturn(0L);
@@ -289,6 +333,45 @@ class TimeSlotServiceTest {
 
         assertEquals(1, result.size());
         assertEquals(10L, result.get(0).getId());
+    }
+
+    private LeaveResponse leaveResponseFor(LocalDateTime startAt, LocalDateTime endAt) {
+        DoctorLeave leave = new DoctorLeave();
+        leave.setStartAt(startAt);
+        leave.setEndAt(endAt);
+        leave.setCreatedBy(new User());
+        when(leaves.findByDoctorIdOrderByStartAtDesc(1L)).thenReturn(List.of(leave));
+        return service.getLeavesForDoctor(1L).get(0);
+    }
+
+    @Test
+    void getLeavesForDoctor_ShouldReturnLastLeaveDayAsEndDate() {
+        LocalDate start = LocalDate.of(2026, 12, 30);
+        LocalDate end = LocalDate.of(2027, 1, 1);
+
+        LeaveResponse response = leaveResponseFor(start.atStartOfDay(), end.plusDays(1).atStartOfDay());
+
+        assertEquals(start, response.getStartDate());
+        assertEquals(end, response.getEndDate());
+    }
+
+    @Test
+    void getLeavesForDoctor_ForSingleDayLeave_ShouldHaveSameStartAndEndDate() {
+        LocalDate day = LocalDate.of(2026, 12, 20);
+
+        LeaveResponse response = leaveResponseFor(day.atStartOfDay(), day.plusDays(1).atStartOfDay());
+
+        assertEquals(day, response.getEndDate());
+    }
+
+    @Test
+    void getLeavesForDoctor_WithEndOfDayTimestamp_ShouldKeepSameDay() {
+        // قالب دادهٔ نمونه در V5: پایان مرخصی ساعت ۲۳:۵۹:۵۹
+        LocalDate day = LocalDate.of(2026, 12, 20);
+
+        LeaveResponse response = leaveResponseFor(day.atStartOfDay(), day.atTime(23, 59, 59));
+
+        assertEquals(day, response.getEndDate());
     }
 
     @Test

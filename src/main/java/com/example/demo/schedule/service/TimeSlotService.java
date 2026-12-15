@@ -69,17 +69,19 @@ public class TimeSlotService {
                 continue;
             }
 
-            // بررسی ظرفیت روزانه
-            if (request.maxDailyCapacity != null && request.maxDailyCapacity > 0) {
-                long currentCount = timeSlotRepository.countByDoctorIdAndStartAtBetween(
-                        doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());
-                if (currentCount >= request.maxDailyCapacity) {
-                    continue;
-                }
-            }
+            // ظرفیت روزانه: نوبت‌های قبلی همان روز هم در سقف حساب می‌شوند
+            boolean hasCapacityLimit = request.maxDailyCapacity != null && request.maxDailyCapacity > 0;
+            long daySlotCount = hasCapacityLimit
+                    ? timeSlotRepository.countByDoctorIdAndStartAtBetween(
+                    doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay())
+                    : 0;
 
             LocalTime current = request.startTime;
             while (!current.plusMinutes(request.durationMinutes).isAfter(request.endTime)) {
+                if (hasCapacityLimit && daySlotCount >= request.maxDailyCapacity) {
+                    break;
+                }
+
                 LocalDateTime slotStartAt = LocalDateTime.of(date, current);
 
                 if (!timeSlotRepository.existsByDoctorIdAndStartAt(doctorId, slotStartAt)) {
@@ -89,6 +91,7 @@ public class TimeSlotService {
                     slot.setEndAt(slotStartAt.plusMinutes(request.durationMinutes));
                     slot.setStatus(SlotStatus.AVAILABLE);
                     createdSlots.add(timeSlotRepository.save(slot));
+                    daySlotCount++;
                 }
 
                 current = current.plusMinutes(request.durationMinutes);
@@ -146,7 +149,8 @@ public class TimeSlotService {
                 .map(leave -> new LeaveResponse(
                         leave.getId(),
                         leave.getStartAt().toLocalDate(),
-                        leave.getEndAt().toLocalDate(),
+                        // endAt مرز انحصاری است (۰۰:۰۰ روز بعد)؛ یک لحظه قبل از آن، آخرین روز مرخصی است
+                        leave.getEndAt().minusNanos(1).toLocalDate(),
                         leave.getCreatedBy().getFirstName() + " " + leave.getCreatedBy().getLastName()
                 ))
                 .collect(Collectors.toList());
