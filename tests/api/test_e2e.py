@@ -181,7 +181,7 @@ def test_nfr06_medical_info_visible_only_to_owner_and_related_doctor():
     assert mine.status_code == 200 and "پنی‌سیلین" in mine.text
 
     # بیمار دیگر فقط اطلاعات خودش را می‌بیند
-    other = auth("1234567892")
+    other = auth("2345678003")
     theirs = requests.get(f"{BASE}/patients/me/medical-info", headers=other)
     assert theirs.status_code == 200 and "پنی‌سیلین" not in theirs.text
 
