@@ -16,7 +16,7 @@ class RegisterRequestValidationTest {
     private RegisterRequest valid() {
         RegisterRequest r = new RegisterRequest();
         r.setPhone("09120000001");
-        r.setNationalCode("1234567890");
+        r.setNationalCode("1234567891");
         r.setFirstName("علی");
         r.setLastName("احمدی");
         r.setPassword("Password123");
@@ -44,12 +44,26 @@ class RegisterRequestValidationTest {
     void consentFieldMissingFromJsonDefaultsToNotAccepted() {
         RegisterRequest r = new RegisterRequest();
         r.setPhone("09120000001");
-        r.setNationalCode("1234567890");
+        r.setNationalCode("1234567891");
         r.setFirstName("علی");
         r.setLastName("احمدی");
         r.setPassword("Password123");
 
         assertFalse(r.isConsentAccepted());
         assertFalse(validator.validate(r).isEmpty());
+    }
+
+    @Test
+    void wrongNationalCodeChecksumIsInvalid() {
+        RegisterRequest r = valid();
+        r.setNationalCode("1234567890");
+        assertTrue(validator.validate(r).stream().anyMatch(v -> "کد ملی نامعتبر است".equals(v.getMessage())));
+    }
+
+    @Test
+    void repeatedDigitNationalCodeIsInvalid() {
+        RegisterRequest r = valid();
+        r.setNationalCode("1111111111");
+        assertTrue(validator.validate(r).stream().anyMatch(v -> "کد ملی نامعتبر است".equals(v.getMessage())));
     }
 }
