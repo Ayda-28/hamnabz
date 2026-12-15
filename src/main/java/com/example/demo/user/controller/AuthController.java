@@ -55,7 +55,7 @@ public class AuthController {
 
     @Operation(summary = "درخواست عضویت پزشک", description = "درخواست عضویت پزشک را ثبت می‌کند.")
     @PostMapping("/register/doctor")
-    public ResponseEntity<?> registerDoctor(@RequestBody DoctorRegisterRequest request) {
+    public ResponseEntity<?> registerDoctor(@Valid @RequestBody DoctorRegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of("message", doctorService.registerDoctor(request)));
     }

@@ -690,3 +690,31 @@ def test_register_rejects_invalid_national_code():
     r = requests.post(f"{BASE}/auth/register/patient", json=body)
     assert r.status_code == 400, r.text
 
+def test_register_patient_with_too_long_first_name_returns_400():
+    """B1-7: NFR-04 - نام بیش از ۶۰ کاراکتر باید ۴۰۰ بدهد."""
+    body = new_patient()
+    body["firstName"] = "ت" * 61   # ۶۱ کاراکتر، از سقف ۶۰ بیشتر
+    body["phone"] = random_phone()
+    body["nationalCode"] = valid_national_code()
+    r = requests.post(f"{BASE}/auth/register/patient", json=body)
+    assert r.status_code == 400, r.text
+
+
+def test_register_doctor_with_too_long_specialty_returns_400():
+    """B1-7: NFR-04 - تخصص بیش از ۸۰ کاراکتر باید ۴۰۰ بدهد."""
+    n = random.randint(10**6, 10**7 - 1)
+    body = {
+        "username": f"dr.e2e{n}",
+        "firstName": "تست",
+        "lastName": "پزشک",
+        "phone": random_phone(),
+        "password": "Test@12345",
+        "medicalLicenseNo": str(random.randint(10000, 99999)),
+        "specialty": "x" * 81,   # ۸۱ کاراکتر، از سقف ۸۰ بیشتر
+        "clinicName": "مطب تست",
+        "clinicAddress": "اصفهان",
+        "experienceYears": 5,
+        "education": "دانشگاه علوم پزشکی اصفهان",
+    }
+    r = requests.post(f"{BASE}/auth/register/doctor", json=body)
+    assert r.status_code == 400, r.text

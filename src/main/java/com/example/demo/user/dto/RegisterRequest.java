@@ -1,6 +1,4 @@
-
 package com.example.demo.user.dto;
-
 
 import jakarta.validation.constraints.AssertTrue;
 import com.example.demo.shared.validation.NationalCode;
@@ -24,12 +22,13 @@ public class RegisterRequest {
     private String nationalCode;
 
     @NotBlank(message = "نام الزامی است")
+    @Size(max = 60, message = "نام حداکثر ۶۰ کاراکتر است")
     private String firstName;
 
     @NotBlank(message = "نام خانوادگی الزامی است")
+    @Size(max = 60, message = "نام خانوادگی حداکثر ۶۰ کاراکتر است")
     private String lastName;
 
-    /** FR-02 / NFR-09: بدون پذیرش رضایت‌نامه ثبت‌نام انجام نمی‌شود. */
     @AssertTrue(message = "پذیرش رضایت‌نامه الزامی است")
     private boolean consentAccepted;
 

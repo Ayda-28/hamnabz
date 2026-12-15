@@ -87,6 +87,11 @@ public class AdminService {
         if (reason == null || reason.trim().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "دلیل غیرفعال‌سازی الزامی است");
         }
+        // B1-7: محدودیت طول دلیل غیرفعال‌سازی (بررسی دفاعی در سرویس)
+        if (reason.length() > 250) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "دلیل غیرفعال‌سازی حداکثر ۲۵۰ کاراکتر است");
+        }
 
         doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
         doctor.setDeactivationReason(reason);
