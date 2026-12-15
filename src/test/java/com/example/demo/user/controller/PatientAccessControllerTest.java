@@ -19,9 +19,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.example.demo.security.CurrentUserProvider;
-import com.example.demo.security.CustomUserDetailsService;
-import com.example.demo.security.JwtService;
+import com.example.demo.shared.security.CurrentUserProvider;
+import com.example.demo.shared.security.CustomUserDetailsService;
+import com.example.demo.shared.security.JwtService;
 import com.example.demo.user.dto.PatientProfileRequest;
 import com.example.demo.user.dto.PatientProfileResponse;
 import com.example.demo.user.service.AccessDoctorService;

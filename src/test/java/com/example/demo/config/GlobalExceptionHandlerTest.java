@@ -1,6 +1,7 @@
 package com.example.demo.config;
 
-import com.example.demo.common.BusinessException;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.shared.exception.GlobalExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;

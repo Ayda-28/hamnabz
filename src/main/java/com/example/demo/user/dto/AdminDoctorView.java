@@ -1,6 +1,6 @@
 package com.example.demo.user.dto;
 
-import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.user.ApprovalStatus;
 import java.time.LocalDateTime;
 
 public record AdminDoctorView(

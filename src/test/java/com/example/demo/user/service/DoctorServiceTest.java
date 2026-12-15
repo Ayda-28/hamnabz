@@ -1,12 +1,10 @@
 package com.example.demo.user.service;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import com.example.demo.common.BusinessException;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.user.domain.Doctor;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.DoctorProfileUpdateRequest;

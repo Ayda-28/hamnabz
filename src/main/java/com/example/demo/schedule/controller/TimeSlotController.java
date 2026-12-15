@@ -1,16 +1,15 @@
 package com.example.demo.schedule.controller;
 
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Secretary;
-import com.example.demo.entity.TimeSlot;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.domain.Secretary;
+import com.example.demo.schedule.domain.TimeSlot;
+import com.example.demo.user.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
 import com.example.demo.schedule.service.TimeSlotService;
-import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.shared.security.CurrentUserProvider;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;

@@ -1,6 +1,6 @@
 package com.example.demo.user.controller;
 
-import com.example.demo.entity.Doctor;
+import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.dto.DoctorPublicView;
 import com.example.demo.user.service.DoctorService;
 import org.springframework.data.domain.Page;

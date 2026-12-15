@@ -3,7 +3,7 @@ package com.example.demo.appointment.controller;
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.dto.CancelRequest;
 import com.example.demo.appointment.service.AppointmentQueryService;
-import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.shared.security.CurrentUserProvider;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;

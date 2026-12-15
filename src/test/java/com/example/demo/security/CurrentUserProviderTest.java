@@ -1,9 +1,9 @@
-package com.example.demo.security;
+package com.example.demo.shared.security;
 
 import com.example.demo.TestData;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Secretary;
-import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.domain.Secretary;
+import com.example.demo.user.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.repository.SecretaryRepository;

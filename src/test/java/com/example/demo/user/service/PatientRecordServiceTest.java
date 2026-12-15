@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import com.example.demo.entity.MedicalInfo;
-import com.example.demo.entity.enums.MedicalInfoType;
+import com.example.demo.user.domain.MedicalInfo;
+import com.example.demo.user.MedicalInfoType;
 import com.example.demo.repository.MedicalInfoRepository;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;

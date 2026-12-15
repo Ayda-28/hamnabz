@@ -3,7 +3,7 @@ package com.example.demo.user.dto;
 
 
 import jakarta.validation.constraints.AssertTrue;
-import com.example.demo.validation.NationalCode;
+import com.example.demo.shared.validation.NationalCode;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;

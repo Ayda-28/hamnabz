@@ -1,10 +1,10 @@
 package com.example.demo.user.service;
 
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.enums.ApprovalStatus;
-import com.example.demo.entity.Secretary;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.RoleName;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.ApprovalStatus;
+import com.example.demo.user.domain.Secretary;
+import com.example.demo.user.User;
+import com.example.demo.user.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.repository.UserRepository;

@@ -1,7 +1,7 @@
 package com.example.demo.appointment.dto;
 
-import com.example.demo.entity.Appointment;
-import com.example.demo.entity.TimeSlot;
+import com.example.demo.appointment.domain.Appointment;
+import com.example.demo.schedule.domain.TimeSlot;
 import java.time.LocalDateTime;
 
 public record AppointmentView(

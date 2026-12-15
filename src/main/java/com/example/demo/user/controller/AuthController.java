@@ -1,13 +1,12 @@
 package com.example.demo.user.controller;
 
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Secretary;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.RoleName;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.User;
+import com.example.demo.user.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.repository.UserRepository;
-import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.shared.security.CurrentUserProvider;
 import com.example.demo.user.dto.AuthMeResponse;
 import com.example.demo.user.dto.DoctorRegisterRequest;
 import com.example.demo.user.dto.LoginRequest;

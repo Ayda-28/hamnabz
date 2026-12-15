@@ -3,7 +3,7 @@ package com.example.demo.user.controller;
 import com.example.demo.user.dto.AdminDoctorView;
 import com.example.demo.user.dto.AdminReviewRequest;
 import com.example.demo.user.service.AdminService;
-import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.shared.security.CurrentUserProvider;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

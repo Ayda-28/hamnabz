@@ -1,7 +1,7 @@
 package com.example.demo.user.controller;
 
-import com.example.demo.config.GlobalExceptionHandler;
-import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.shared.exception.GlobalExceptionHandler;
+import com.example.demo.shared.security.CurrentUserProvider;
 import com.example.demo.user.service.AdminService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;

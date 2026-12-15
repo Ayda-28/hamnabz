@@ -1,6 +1,6 @@
 package com.example.demo.user.dto;
 
-import com.example.demo.entity.Secretary;
+import com.example.demo.user.domain.Secretary;
 import java.time.LocalDateTime;
 
 public record SecretaryView(Long id, String fullName, String username, boolean active, LocalDateTime createdAt) {

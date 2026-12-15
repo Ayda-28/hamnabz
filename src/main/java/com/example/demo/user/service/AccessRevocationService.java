@@ -1,8 +1,8 @@
 package com.example.demo.user.service;
 
-import com.example.demo.entity.AccessRevocation;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Patient;
+import com.example.demo.user.domain.AccessRevocation;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.domain.Patient;
 import com.example.demo.repository.AccessRevocationRepository;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.PatientRepository;

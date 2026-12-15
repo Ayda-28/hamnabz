@@ -1,11 +1,11 @@
 package com.example.demo.appointment.service;
 
 import com.example.demo.appointment.dto.AppointmentView;
-import com.example.demo.entity.Appointment;
-import com.example.demo.entity.TimeSlot;
-import com.example.demo.entity.enums.AppointmentStatus;
-import com.example.demo.entity.enums.SlotStatus;
-import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.appointment.domain.Appointment;
+import com.example.demo.schedule.domain.TimeSlot;
+import com.example.demo.appointment.domain.AppointmentStatus;
+import com.example.demo.schedule.domain.SlotStatus;
+import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.user.service.AuditLogService;
 import com.example.demo.user.service.NotificationService;
 import org.springframework.http.HttpStatus;

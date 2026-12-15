@@ -1,7 +1,7 @@
 package com.example.demo.repository;
 
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.RoleName;
+import com.example.demo.user.User;
+import com.example.demo.user.RoleName;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
