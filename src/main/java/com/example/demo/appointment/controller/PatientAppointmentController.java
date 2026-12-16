@@ -1,5 +1,9 @@
 package com.example.demo.appointment.controller;
 
+import com.example.demo.shared.web.Paging;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.dto.CancelRequest;
 import com.example.demo.appointment.service.AppointmentQueryService;
@@ -24,10 +28,16 @@ public class PatientAppointmentController {
         this.currentUser = currentUser;
     }
 
-    @Operation(summary = "فهرست نوبت‌های من", description = "نوبت‌های بیمار جاری را همراه با وضعیت هر نوبت برمی‌گرداند.")
+    @Operation(summary = "فهرست نوبت‌های من", description = "نوبت‌های بیمار جاری را همراه با وضعیت هر نوبت برمی‌گرداند. پارامترهای اختیاری page (از ۰) و size (پیش‌فرض ۲۰، حداکثر ۱۰۰)؛ تعداد کل در هدر X-Total-Count.")
     @GetMapping
-    public List<AppointmentView> list() {
-        return service.myAppointments(currentUser.currentPatientId());
+    public ResponseEntity<List<AppointmentView>> list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        Page<AppointmentView> result = service.myAppointments(currentUser.currentPatientId(),
+                Paging.of(page, size, Sort.by(Sort.Direction.DESC, "slot.startAt")));
+        return ResponseEntity.ok()
+                .header(Paging.TOTAL_COUNT_HEADER, String.valueOf(result.getTotalElements()))
+                .body(result.getContent());
     }
 
     @Operation(summary = "لغو نوبت توسط بیمار", description = "نوبت مشخص‌شده را لغو می‌کند. لغو تا ۲۴ ساعت قبل از زمان نوبت مجاز است.")

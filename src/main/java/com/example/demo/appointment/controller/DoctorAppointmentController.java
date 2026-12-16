@@ -1,5 +1,9 @@
 package com.example.demo.appointment.controller;
 
+import com.example.demo.shared.web.Paging;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.dto.StaffBookRequest;
 import com.example.demo.appointment.dto.StatusChangeRequest;
@@ -31,10 +35,16 @@ public class DoctorAppointmentController {
         this.currentUser = currentUser;
     }
 
-    @Operation(summary = "فهرست نوبت‌های من (پزشک)", description = "نوبت‌های پزشک جاری را برمی‌گرداند.")
+    @Operation(summary = "فهرست نوبت‌های من (پزشک)", description = "نوبت‌های پزشک جاری را برمی‌گرداند. پارامترهای اختیاری page (از ۰) و size (پیش‌فرض ۲۰، حداکثر ۱۰۰)؛ تعداد کل در هدر X-Total-Count.")
     @GetMapping
-    public List<AppointmentView> list() {
-        return service.doctorAppointments(currentUser.currentDoctorId());
+    public ResponseEntity<List<AppointmentView>> list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        Page<AppointmentView> result = service.doctorAppointments(currentUser.currentDoctorId(),
+                Paging.of(page, size, Sort.by(Sort.Direction.DESC, "slot.startAt")));
+        return ResponseEntity.ok()
+                .header(Paging.TOTAL_COUNT_HEADER, String.valueOf(result.getTotalElements()))
+                .body(result.getContent());
     }
 
     /**
