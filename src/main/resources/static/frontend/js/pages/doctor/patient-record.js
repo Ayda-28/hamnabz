@@ -72,7 +72,9 @@ function renderPage() {
 
   $('#pt-name').textContent = recordPatient.name;
   $('#pt-guest').hidden = true;
-
+  const cancelled = recordAppt && recordAppt.st === 'c';
+  $('#visit-form').hidden = cancelled;
+  $('#visit-cancelled').hidden = !cancelled;
   const byType = type => recordMedical
       .filter(m => m.type === type)
       .map(m => esc(m.title))
@@ -98,6 +100,7 @@ function renderPage() {
 $('#save-visit').addEventListener('click', () => {
   const condition = $('#vr').value.trim();
   const rx = $('#vx').value.trim();
+  const vt = $('#vt').value.trim();
 
   if (!condition) {
     say('نتیجه ویزیت را وارد کنید.', 'e');
@@ -106,11 +109,12 @@ $('#save-visit').addEventListener('click', () => {
 
   submitVisit(
       recordAppt.id,
-      { patientCondition: condition, prescriptionText: rx || null },
+      { patientCondition: condition, treatmentActions: vt || null, prescriptionText: rx || null },
       'ویزیت و نسخه ثبت شد. وضعیت نوبت: انجام‌شده'
   ).then(() => {
     $('#vr').value = '';
     $('#vx').value = '';
+    $('#vt').value = '';
   });
 });
 
@@ -125,13 +129,16 @@ on('click', '[data-vedit]', t => {
       async () => {
         const condition = $('#ev1').value.trim();
         const rx = $('#ev2').value.trim();
+        const vt = $('#ev3').value.trim();
 
         if (!condition) {
           say('نتیجه ویزیت را وارد کنید.', 'e');
           return renderAlert();
         }
 
-        if (condition === v.patientCondition && rx === (v.prescriptionText || '')) {
+        if (condition === v.patientCondition &&
+            vt === (v.treatmentActions || '') &&
+            rx === (v.prescriptionText || '')) {
           S.m = null;
           say('تغییری ایجاد نشد.', 'w');
           return R();
@@ -141,8 +148,7 @@ on('click', '[data-vedit]', t => {
             v.appointmentId,
             {
               patientCondition: condition,
-              // اقدامات درمانی را نگه می‌داریم، چون هر نسخه‌ی جدید همه‌ی فیلدها را از نو ذخیره می‌کند
-              treatmentActions: v.treatmentActions || null,
+              treatmentActions: vt || null,
               prescriptionText: rx || null
             },
             'ویزیت و نسخه ویرایش شد.'
@@ -152,6 +158,7 @@ on('click', '[data-vedit]', t => {
 
   $('#ev1').value = v.patientCondition;
   $('#ev2').value = v.prescriptionText || '';
+  $('#ev3').value = v.treatmentActions || '';
 });
 
 R();

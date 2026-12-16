@@ -26,7 +26,7 @@
   <main class="mn">
     <div class="al" data-alert hidden><span data-alert-text></span><a data-close-alert>✕</a></div>
     <h1>حساب پزشکان</h1>
-    <div class="c"><div class="tw"><table><thead><tr><th>پزشک</th><th>وضعیت حساب</th><th>عملیات</th></tr></thead><tbody id="docs"></tbody></table></div></div>
+    <div class="c"><div class="tw"><table><thead><tr><thead><tr><th>پزشک</th><th>وضعیت حساب</th><th>دلیل</th><th>عملیات</th></tr></thead></tr></thead><tbody id="docs"></tbody></table></div></div>
   </main>
 </div>
 <div class="md" id="modal" hidden>
@@ -36,7 +36,7 @@
     <div class="ac"><button id="modal-ok">تأیید</button><button class="o" id="modal-cancel">انصراف</button></div>
   </div>
 </div>
-<template id="tpl-deact-reason"><label for="why">دلیل (اجباری)</label><input id="why"></template>
+<template id="tpl-deact-reason"><label for="why">دلیل (اجباری)</label><input id="why" maxlength="250"></template>
 <script src="../../js/core/utils.js"></script>
 <script src="../../js/core/ui.js"></script>
 <script src="../../js/core/layout.js"></script>
