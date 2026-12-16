@@ -1,5 +1,60 @@
-function renderPage(){fill('docs',[...D.docs.map(d=>[d.n,d.st,d.id]),...D.reqs.filter(q=>q.st!='a').map(q=>[q.n,q.st])].map(x=>`<tr><td>${esc(x[0])}</td><td>${tg(x[1])}</td><td>${x[1]=='a'?`<button class="od sm" data-deact="${x[2]}">غیرفعال‌سازی</button>`:''}</td></tr>`).join(''))}
+const faD = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const STM = { PENDING: 'w', APPROVED: 'a', REJECTED: 'j', INACTIVE: 'x' };
+let list = [];
 
-function deact(id){M('غیرفعال‌سازی حساب پزشک','نوبت‌های آینده این پزشک لغو می‌شود و بیماران اعلان دریافت می‌کنند.'+tpl('tpl-deact-reason'),()=>{if(!chk(['why']))return;const d=D.docs.find(x=>x.id==id);d.st='x';d.why=$('#why').value;d.by='مدیر سامانه';d.at=now();let n=0;D.appts.forEach(a=>{if(a.doc==id&&a.st=='r'&&hoursLeft(a)>0){a.st='c';n++;D.notes.unshift(['نوبت شما با '+d.n+' به‌دلیل غیرفعال‌شدن حساب پزشک لغو شد.',a.day,a.pid])}});S.m=null;say('حساب غیرفعال شد؛ '+n+' نوبت آینده لغو و به بیماران اعلان داده شد.');R()},'d')}
-on('click','[data-deact]',t=>deact(Number(t.dataset.deact)));
-R();
+async function loadDoctors() {
+  const l = await api('/admin/doctors');
+  list = l.map(d => ({
+    id: d.id,
+    n: d.fullName,
+    st: STM[d.approvalStatus] || 'w',
+    why: d.approvalStatus === 'INACTIVE' ? (d.deactivationReason || '') : ''
+  }));
+}
+
+function renderPage() {
+  fill('docs', list.map(x => `<tr>
+    <td>${esc(x.n)}</td>
+    <td>${tg(x.st)}</td>
+    <td>${esc(x.why || '—')}</td>
+    <td>${
+      x.st == 'a' ? `<button class="od sm" data-deact="${x.id}">غیرفعال‌سازی</button>`
+      : x.st == 'x' ? `<button class="sm" data-act="${x.id}">فعال‌سازی مجدد</button>`
+      : ''
+    }</td></tr>`).join(''));
+}
+
+function deact(id) {
+  M('غیرفعال‌سازی حساب پزشک',
+    'نوبت‌های رزروشده لغو نمی‌شوند و رزرو جدید بسته می‌شود. پزشک و منشی تا فعال‌سازی مجدد به آن‌ها دسترسی ندارند.' + tpl('tpl-deact-reason'),
+    async () => {
+      if (!chk(['why'])) return;
+      try {
+        const res = await api('/admin/doctors/' + id + '/deactivate', {
+          method: 'POST',
+          body: { reason: $('#why').value.trim() }
+        });
+        await loadDoctors();
+        const n = Number(res.upcomingAppointmentsCount) || 0;
+        say('حساب غیرفعال شد.' + (n ? ' ' + faD(n) + ' نوبت آینده رزروشده باقی است و باید توسط بیماران یا کادر پزشک مدیریت شود.' : ''), n ? 'w' : '');
+      } catch (e) { say(e.message, 'e'); }
+      S.m = null; R();
+    }, 'd');
+}
+
+async function activate(id) {
+  try {
+    await api('/admin/doctors/' + id + '/activate', { method: 'POST' });
+    await loadDoctors();
+    say('حساب پزشک دوباره فعال شد.');
+  } catch (e) { say(e.message, 'e'); }
+  R();
+}
+
+on('click', '[data-deact]', t => deact(Number(t.dataset.deact)));
+on('click', '[data-act]', t => activate(Number(t.dataset.act)));
+
+(async function () {
+  try { await loadDoctors(); } catch (e) { say(e.message, 'e'); }
+  R();
+})();
