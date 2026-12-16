@@ -21,7 +21,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -52,6 +51,9 @@ public class TimeSlotService {
 
     @Transactional
     public List<TimeSlot> generateSlots(Long doctorId, Long actorUserId, TimeSlotGenerateRequest request) {
+        // @Min روی DTO فقط در ورودی کنترلر (@Valid) اعمال می‌شود. این بررسی برای فراخوانی مستقیم سرویس
+        // لازم است، چون با مدت صفر یا منفی حلقه‌ی ساخت زمان‌ها درست تمام نمی‌شود.
+        //noinspection ConstantValue
         if (request.durationMinutes <= 0) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "مدت زمان هر نوبت باید بزرگتر از صفر باشد");
         }
@@ -76,13 +78,13 @@ public class TimeSlotService {
                     doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay())
                     : 0;
 
-            LocalTime current = request.startTime;
-            while (!current.plusMinutes(request.durationMinutes).isAfter(request.endTime)) {
+            // مقایسه با تاریخ و ساعت انجام می‌شود، چون LocalTime بعد از نیمه‌شب به ۰۰:۰۰ برمی‌گردد
+            LocalDateTime slotStartAt = date.atTime(request.startTime);
+            LocalDateTime dayEndAt = date.atTime(request.endTime);
+            while (!slotStartAt.plusMinutes(request.durationMinutes).isAfter(dayEndAt)) {
                 if (hasCapacityLimit && daySlotCount >= request.maxDailyCapacity) {
                     break;
                 }
-
-                LocalDateTime slotStartAt = LocalDateTime.of(date, current);
 
                 if (!timeSlotRepository.existsByDoctorIdAndStartAt(doctorId, slotStartAt)) {
                     TimeSlot slot = new TimeSlot();
@@ -94,7 +96,7 @@ public class TimeSlotService {
                     daySlotCount++;
                 }
 
-                current = current.plusMinutes(request.durationMinutes);
+                slotStartAt = slotStartAt.plusMinutes(request.durationMinutes);
             }
         }
 
