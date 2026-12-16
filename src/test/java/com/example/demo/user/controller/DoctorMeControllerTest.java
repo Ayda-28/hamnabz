@@ -1,12 +1,12 @@
 package com.example.demo.user.controller;
 
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.User;
+import com.example.demo.user.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
-import com.example.demo.security.CurrentUserProvider;
-import com.example.demo.security.CustomUserDetailsService;
-import com.example.demo.security.JwtService;
+import com.example.demo.shared.security.CurrentUserProvider;
+import com.example.demo.shared.security.CustomUserDetailsService;
+import com.example.demo.shared.security.JwtService;
 import com.example.demo.user.service.DoctorService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,9 +76,9 @@ class DoctorMeControllerTest {
         when(currentUserProvider.currentUserId()).thenReturn(1L);
         when(doctorRepository.findByUserId(1L)).thenReturn(Optional.empty());
 
-        // RuntimeException → 5xx فعلاً؛ بعد از تبدیل به BusinessException برابر 404 می‌شود.
+        // نبود پروفایل پزشک: BusinessException با وضعیت 404.
         mockMvc.perform(get("/api/doctors/me"))
-                .andExpect(status().is5xxServerError());
+                .andExpect(status().isNotFound());
     }
 
     @Test

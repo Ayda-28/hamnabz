@@ -1,4 +1,3 @@
-
 // اطلاعات پزشکی دریافت‌شده از بک‌اند
 let medicalInfo = [];
 
@@ -18,6 +17,18 @@ const medicalLabels = {
   dis: 'بیماری قبلی',
   drg: 'داروی مصرفی'
 };
+
+// دریافت اطلاعات حساب بیمار از سرور و پر کردن فرم
+async function loadAccount() {
+  try {
+    const me = await api('/patients/me');
+    Object.assign(S.me, { n: me.firstName + ' ' + me.lastName, nc: me.nationalCode, ph: me.phone });
+    R();
+  } catch (error) {
+    say(error.message || 'دریافت اطلاعات حساب ناموفق بود.', 'e');
+    renderAlert();
+  }
+}
 
 // دریافت اطلاعات پزشکی بیمار
 async function loadMedicalInfo() {
@@ -267,6 +278,10 @@ on('click', '[data-tab]', t => {
 
   R();
 
+  if (S.tab === 'a') {
+    loadAccount();
+  }
+
   if (S.tab === 'm') {
     loadMedicalInfo();
   }
@@ -335,23 +350,28 @@ on('click', '[data-grant]', t => {
 });
 
 const err=m=>{say(m,'e');renderAlert()};
-$('#save-account').addEventListener('click',()=>{
+$('#save-account').addEventListener('click',async()=>{
   if(!chk(['n1','n2','n3']))return err('نام، شماره تماس و کد ملی الزامی است.');
-  const n=$('#n1').value.trim().replace(/\s+/g,' '),ph=en($('#n2').value.trim()),nc=en($('#n3').value.trim()),m=vMsg.ph(ph)||vMsg.nc(nc);
-  if(m)return err(m);
-  {const dup=uq.nc(nc,{pt:S.me.id})||uq.ph(ph,{pt:S.me.id});if(dup)return err(dup)}
-  Object.assign(S.me,{n,ph,nc});
-
-  D.appts.forEach(a=>{if(a.pid===S.me.id){a.pt=n;a.ph=ph;a.nc=nc}});
+  const full=$('#n1').value.trim().replace(/\s+/g,' '),ph=en($('#n2').value.trim()),nc=en($('#n3').value.trim());
+  const m=vMsg.ph(ph)||vMsg.nc(nc);if(m)return err(m);
+  const parts=full.split(' '),firstName=parts[0],lastName=parts.slice(1).join(' ');
+  if(!lastName)return err('نام و نام خانوادگی را کامل وارد کنید.');
+  try{
+    const r=await api('/patients/me',{method:'PUT',body:{firstName,lastName,nationalCode:nc,phone:ph}});
+    Object.assign(S.me,{n:r.firstName+' '+r.lastName,nc:r.nationalCode,ph:r.phone});
+  }catch(e){return err(e.message)}
   say('تغییرات ذخیره شد.');R()});
-$('#save-pw').addEventListener('click',()=>{
-  if(!chk(['pw0','pw1','pw2']))return err('رمز فعلی، رمز جدید و تکرار آن را وارد کنید.');
-  if($('#pw0').value!==S.me.pw)return err('رمز عبور فعلی صحیح نیست.');
-  const m=vMsg.pw($('#pw1').value);if(m)return err(m);
-  if($('#pw1').value!==$('#pw2').value)return err('رمز جدید و تکرار آن یکسان نیست.');
-  S.me.pw=$('#pw1').value;['pw0','pw1','pw2'].forEach(i=>{$('#'+i).value=''});say('رمز عبور تغییر کرد.');R()});
-$('#delete-account').addEventListener('click',()=>M('درخواست حذف حساب',tpl('tpl-delete'),()=>{if(!chk(['pp']))return;if($('#pp').value!==S.me.pw){S.m=null;say('رمز عبور صحیح نیست؛ حساب حذف نشد.','e');return R()}S.me.on=0;S.m=null;S.role=null;say('درخواست حذف ثبت شد و حساب غیرفعال شد.');redirect('login')},'d'));
+$('#delete-account').addEventListener('click',()=>M('درخواست حذف حساب',tpl('tpl-delete'),async()=>{
+  if(!chk(['pp']))return;
+  try{
+    await api('/patients/me',{method:'DELETE',body:{password:$('#pp').value}});
+  }catch(e){S.m=null;say(e.message,'e');return R()}
+  setToken(null);S.m=null;S.role=null;S.me=null;
+  say('حساب شما غیرفعال شد.');redirect('login')},'d'));
 R();
+if (S.tab === 'a') {
+  loadAccount();
+}
 if (S.tab === 'm') {
   loadMedicalInfo();
 }

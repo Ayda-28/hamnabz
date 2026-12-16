@@ -1,9 +1,12 @@
-
 package com.example.demo.user.dto;
+
+import jakarta.validation.constraints.NotBlank;
 
 
 public class LoginRequest {
+    @NotBlank(message = "نام کاربری یا شماره یا کد ملی الزامی است")
     private String username;
+    @NotBlank(message = "رمز عبور الزامی است")
     private String password;
 
     // Getters and Setters

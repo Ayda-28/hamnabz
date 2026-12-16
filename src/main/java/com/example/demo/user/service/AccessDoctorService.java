@@ -1,12 +1,12 @@
 package com.example.demo.user.service;
 
-import com.example.demo.entity.AccessRevocation;
-import com.example.demo.entity.Appointment;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Visit;
-import com.example.demo.entity.enums.AppointmentStatus;
+import com.example.demo.user.domain.AccessRevocation;
+import com.example.demo.appointment.domain.Appointment;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.Visit;
+import com.example.demo.appointment.domain.AppointmentStatus;
 import com.example.demo.repository.AccessRevocationRepository;
-import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.repository.VisitRepository;
 import com.example.demo.user.dto.AccessDoctorView;
 import org.springframework.stereotype.Service;

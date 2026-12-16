@@ -1,9 +1,10 @@
 package com.example.demo.user.service;
 
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Secretary;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.RoleName;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.ApprovalStatus;
+import com.example.demo.user.domain.Secretary;
+import com.example.demo.user.User;
+import com.example.demo.user.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.repository.UserRepository;
@@ -43,12 +44,15 @@ public class SecretaryService {
     public SecretaryView createSecretary(Long doctorUserId, Long actorUserId, SecretaryCreateRequest request) {
         // 1. بررسی تکراری نبودن نام کاربری
         if (userRepository.existsByUsername(request.username)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "نام کاربری تکراری است");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "نام کاربری تکراری است");
         }
 
         // 2. پیدا کردن پزشک
         Doctor doctor = doctorRepository.findByUserId(doctorUserId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "پزشک یافت نشد"));
+        if (doctor.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "حساب پزشک هنوز تأیید نشده است");
+        }
 
         // 3. ساخت کاربر جدید با نقش منشی
         User user = new User();
@@ -80,24 +84,30 @@ public class SecretaryService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * فعال یا غیرفعال کردن حساب منشی توسط پزشک مالک (B3-5).
+     * پیوند منشی با پزشک حفظ می‌شود؛ فقط user.active تغییر می‌کند و ورود و توکن منشی رد می‌شود.
+     */
     @Transactional
-    public void unlinkSecretary(Long secretaryId, Long doctorId, Long actorUserId) {
+    public void setSecretaryActive(Long secretaryId, Long doctorId, Long actorUserId, boolean active) {
         Secretary secretary = secretaryRepository.findById(secretaryId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "منشی یافت نشد"));
 
-        // بررسی مالکیت: آیا این منشی به این پزشک متصل است؟
+        // بررسی مالکیت: فقط پزشک متصل به این منشی می‌تواند وضعیت او را تغییر دهد
         if (!secretary.getDoctor().getId().equals(doctorId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "شما مجاز به حذف این منشی نیستید");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "شما مجاز به تغییر وضعیت این منشی نیستید");
         }
 
-        // غیرفعال کردن کاربر منشی (به جای حذف فیزیکی)
         User user = secretary.getUser();
-        user.setActive(false);
+        if (user.isActive() == active) {
+            return; // وضعیت از قبل همین است؛ تغییری لازم نیست
+        }
+
+        user.setActive(active);
         userRepository.save(user);
 
-        secretaryRepository.delete(secretary);
-
-        auditLogService.log(actorUserId, null, "UNLINK_SECRETARY", "secretary", secretaryId,
-                "doctorId=" + doctorId);
+        auditLogService.log(actorUserId, null,
+                active ? "ACTIVATE_SECRETARY" : "DEACTIVATE_SECRETARY",
+                "secretary", secretaryId, "doctorId=" + doctorId);
     }
 }

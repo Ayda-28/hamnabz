@@ -1,7 +1,7 @@
 package com.example.demo.repository;
 
-import com.example.demo.entity.MedicalInfo;
-import com.example.demo.entity.enums.MedicalInfoType;
+import com.example.demo.user.domain.MedicalInfo;
+import com.example.demo.user.MedicalInfoType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,6 +1,6 @@
 package com.example.demo.user.service;
 
-import com.example.demo.entity.AuditLog;
+import com.example.demo.user.domain.AuditLog;
 import com.example.demo.repository.AuditLogRepository;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.repository.UserRepository;
@@ -30,6 +30,8 @@ public class AuditLogService {
     public static final String ACTIVATE_DOCTOR = "ACTIVATE_DOCTOR";
     public static final String DELETE_SLOT = "DELETE_SLOT";
     public static final String CREATE_SECRETARY = "CREATE_SECRETARY";
+    /** B1-11: حذف نرم حساب بیمار. */
+    public static final String DELETE_ACCOUNT = "DELETE_ACCOUNT";
 
     private final AuditLogRepository auditLogRepository;
     private final UserRepository userRepository;

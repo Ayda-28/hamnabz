@@ -43,19 +43,21 @@ const tpl=id=>$('#'+id).innerHTML;
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// کد ملی معتبر: ۱۰ رقم، رقم کنترلی درست، و نه همه‌ی ارقام یکسان (همان قانون بک‌اند)
+const validNc=v=>{const s=en(v);if(!/^\d{10}$/.test(s)||new Set(s).size===1)return false;let t=0;for(let i=0;i<9;i++)t+=+s[i]*(10-i);const r=t%11;return +s[9]===(r<2?r:11-r)};
 const vMsg={
-nc:v=>/^\d{10}$/.test(en(v))?'':'کد ملی باید ۱۰ رقم و فقط عدد باشد.',
-ph:v=>/^09\d{9}$/.test(en(v))?'':'شماره تماس باید ۱۱ رقم باشد و با ۰۹ شروع شود.',
-pw:v=>v.length<8?'رمز عبور باید حداقل ۸ کاراکتر باشد.':''
+    nc:v=>validNc(v)?'':(/^\d{10}$/.test(en(v))?'کد ملی نامعتبر است.':'کد ملی باید ۱۰ رقم و فقط عدد باشد.'),
+    ph:v=>/^09\d{9}$/.test(en(v))?'':'شماره تماس باید ۱۱ رقم باشد و با ۰۹ شروع شود.',
+    pw:v=>v.length<8?'رمز عبور باید حداقل ۸ کاراکتر باشد.':''
 };
 
 
 
 const uq={
-nc:(v,skip={})=>D.pts.some(p=>p.id!=skip.pt&&en(p.nc)==en(v))?'این کد ملی برای حساب دیگری ثبت شده است.':'',
-ph:(v,skip={})=>D.pts.some(p=>p.id!=skip.pt&&en(p.ph)==en(v))||D.docs.some(d=>d.id!=skip.doc&&en(d.tel||'')==en(v))||D.reqs.some(q=>q.st=='w'&&q.id!=skip.req&&en(q.ph)==en(v))?'این شماره تماس برای حساب دیگری ثبت شده است.':'',
+    nc:(v,skip={})=>D.pts.some(p=>p.id!=skip.pt&&en(p.nc)==en(v))?'این کد ملی برای حساب دیگری ثبت شده است.':'',
+    ph:(v,skip={})=>D.pts.some(p=>p.id!=skip.pt&&en(p.ph)==en(v))||D.docs.some(d=>d.id!=skip.doc&&en(d.tel||'')==en(v))||D.reqs.some(q=>q.st=='w'&&q.id!=skip.req&&en(q.ph)==en(v))?'این شماره تماس برای حساب دیگری ثبت شده است.':'',
 
 
-un:(v,self)=>{const k=en(v).trim().toLowerCase(),is=u=>en(u||'').trim().toLowerCase()==k;return is(D.admin.u)&&self!==D.admin||D.secs.some(z=>z!==self&&is(z.u))||D.reqs.some(q=>q!==self&&is(q.u))?'این نام کاربری قبلاً استفاده شده است.':''},
-no:(v,skip={})=>D.docs.some(d=>d.id!=skip.doc&&en(d.no||'')==en(v))||D.reqs.some(q=>q.st=='w'&&q.id!=skip.req&&en(q.no)==en(v))?'این شماره نظام پزشکی قبلاً ثبت شده است.':''
+    un:(v,self)=>{const k=en(v).trim().toLowerCase(),is=u=>en(u||'').trim().toLowerCase()==k;return is(D.admin.u)&&self!==D.admin||D.secs.some(z=>z!==self&&is(z.u))||D.reqs.some(q=>q!==self&&is(q.u))?'این نام کاربری قبلاً استفاده شده است.':''},
+    no:(v,skip={})=>D.docs.some(d=>d.id!=skip.doc&&en(d.no||'')==en(v))||D.reqs.some(q=>q.st=='w'&&q.id!=skip.req&&en(q.no)==en(v))?'این شماره نظام پزشکی قبلاً ثبت شده است.':''
 };

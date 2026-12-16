@@ -1,8 +1,12 @@
-
 package com.example.demo.user.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public class AdminReviewRequest {
-    public boolean approve; // true برای تأیید، false برای رد
-    public String rejectionReason; // در صورت رد شدن
+    @NotNull(message = "وضعیت تأیید الزامی است")
+    public Boolean approve;
+
+    @Size(max = 250, message = "دلیل رد حداکثر ۲۵۰ کاراکتر است")
+    public String rejectionReason;
 }

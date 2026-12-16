@@ -3,7 +3,7 @@ package com.example.demo.user.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import com.example.demo.validation.NationalCode;
+import com.example.demo.shared.validation.NationalCode;
 
 public class PatientProfileRequest {
 

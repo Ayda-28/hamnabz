@@ -1,13 +1,13 @@
 package com.example.demo;
 
-import com.example.demo.entity.Appointment;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.Patient;
-import com.example.demo.entity.TimeSlot;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.AppointmentStatus;
-import com.example.demo.entity.enums.ApprovalStatus;
-import com.example.demo.entity.enums.SlotStatus;
+import com.example.demo.appointment.domain.Appointment;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.domain.Patient;
+import com.example.demo.schedule.domain.TimeSlot;
+import com.example.demo.user.User;
+import com.example.demo.appointment.domain.AppointmentStatus;
+import com.example.demo.user.ApprovalStatus;
+import com.example.demo.schedule.domain.SlotStatus;
 import java.time.LocalDateTime;
 
 /** ساخت سریع entityها برای تست‌های واحد (بدون دیتابیس). */

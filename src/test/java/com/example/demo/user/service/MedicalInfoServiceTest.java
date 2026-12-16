@@ -5,9 +5,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.example.demo.TestData;
-import com.example.demo.entity.MedicalInfo;
-import com.example.demo.entity.Patient;
-import com.example.demo.entity.enums.MedicalInfoType;
+import com.example.demo.user.domain.MedicalInfo;
+import com.example.demo.user.domain.Patient;
+import com.example.demo.user.MedicalInfoType;
 import com.example.demo.repository.MedicalInfoRepository;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.user.dto.MedicalInfoRequest;

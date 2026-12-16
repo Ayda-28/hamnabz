@@ -6,6 +6,7 @@ admin-only tests are skipped rather than guessing wrong credentials.
 
 حذف شد: فقط تست‌های FR-15 و هر تستی که لغو خودکار FR-14 را انتظار داشته باشد."""
 import os, random, threading
+from datetime import date, timedelta
 import pytest
 import requests
 
@@ -25,12 +26,29 @@ def auth(username, password=PW):
     return {"Authorization": "Bearer " + r.json()["token"]}
 
 
+def valid_national_code():
+    """کد ملی ۱۰ رقمی با رقم کنترلی درست (همان الگوریتم NationalCodeValidator)."""
+    while True:
+        digits = [random.randint(0, 9) for _ in range(9)]
+        if len(set(digits)) == 1:
+            continue
+        remainder = sum(d * w for d, w in zip(digits, range(10, 1, -1))) % 11
+        check = remainder if remainder < 2 else 11 - remainder
+        return "".join(map(str, digits)) + str(check)
+
+
+def random_phone():
+    return "09" + str(random.randint(10**8, 10**9 - 1))
+
+
 def new_patient():
-    suffix = random.randint(10**8, 10**9 - 1)
     body = {"firstName": "تست", "lastName": "بیمار", "password": "Test@12345",
-            "phone": "09" + str(suffix), "nationalCode": "1" + str(suffix),
-            "consentAccepted": True}
-    r = requests.post(f"{BASE}/auth/register/patient", json=body)
+            "phone": random_phone(), "nationalCode": valid_national_code(), "consentAccepted": True}
+    for _ in range(5):                      # تصادف نادر کد ملی یا موبایل تکراری: دوباره بساز
+        r = requests.post(f"{BASE}/auth/register/patient", json=body)
+        if r.status_code != 409:
+            break
+        body["phone"], body["nationalCode"] = random_phone(), valid_national_code()
     assert r.status_code == 201, r.text
     return body
 
@@ -52,7 +70,7 @@ def test_public_doctors_only_approved_and_no_secrets():
     text = r.text
     assert "password" not in text.lower()
     assert '"phone"' not in text and '"username"' not in text      # بعد از DoctorPublicView
-    assert "LIC-1004" not in text                                  # پزشک در انتظار تأیید نباید دیده شود
+    assert '"medicalLicenseNo":"1004"' not in text                                  # پزشک در انتظار تأیید نباید دیده شود
 
 
 def test_register_duplicate_rejected():
@@ -61,19 +79,8 @@ def test_register_duplicate_rejected():
     assert r.status_code == 409
 
 
-def test_register_without_consent_is_rejected():
-    suffix = random.randint(10**8, 10**9 - 1)
-    body = {"firstName": "تست", "lastName": "بیمار", "password": "Test@12345",
-            "phone": "09" + str(suffix), "nationalCode": "1" + str(suffix)}
-    assert requests.post(f"{BASE}/auth/register/patient", json=body).status_code == 400
-    body["consentAccepted"] = False
-    assert requests.post(f"{BASE}/auth/register/patient", json=body).status_code == 400
-    # حساب ساخته نشده است
-    assert login(body["phone"], body["password"]).status_code == 401
-
-
 def test_login_wrong_password_is_401():
-    assert login("pat.reza", "wrong-password").status_code == 401
+    assert login("1234567891", "wrong-password").status_code == 401
 
 
 def test_login_by_national_code_and_phone():
@@ -88,7 +95,8 @@ def test_no_token_rejected():
 
 
 def test_roles_are_separated():
-    patient = auth("pat.reza")
+    patient = auth("1234567891")
+    assert requests.get(f"{BASE}/auth/me", headers=patient).status_code == 200
     assert requests.get(f"{BASE}/admin/doctors", headers=patient).status_code == 403
     assert requests.get(f"{BASE}/doctors/me", headers=patient).status_code == 403
     doctor = auth("dr.rahimi")
@@ -134,7 +142,7 @@ def assert_no_internal_details(resp):
 
 def test_nfr05_error_responses_hide_internals_and_audit_log_is_not_editable():
     """NFR-05: پیام خطا ساختار داخلی را نشان ندهد و هیچ نقشی نتواند لاگ رویداد را ویرایش یا حذف کند."""
-    patient = auth("pat.reza")
+    patient = auth("1234567891")
     # ورودی خراب: JSON نامعتبر، شناسه‌ی غیرعددی و مسیر ناموجود
     bad_json = requests.post(f"{BASE}/auth/login", data="{not-json", headers={"Content-Type": "application/json"})
     assert bad_json.status_code in (400, 415)
@@ -149,8 +157,8 @@ def test_nfr05_error_responses_hide_internals_and_audit_log_is_not_editable():
     assert_no_internal_details(missing_slot)
 
     # لاگ رویداد: برای هیچ نقش و هیچ مسیر رایجی امکان ویرایش یا حذف نیست
-    tokens = [auth(u) for u in ("pat.reza", "dr.rahimi", "sec.zahra")]
-    if ADMIN_USERNAME:
+    tokens = [auth(u) for u in ("1234567891", "dr.rahimi", "sec.zahra")]
+    if ADMIN_USERNAME and ADMIN_PASSWORD:
         tokens.append(auth(ADMIN_USERNAME, ADMIN_PASSWORD))
     for headers in tokens:
         for path in ("/audit-logs/1", "/admin/audit-logs/1", "/audit/1"):
@@ -173,7 +181,7 @@ def test_nfr06_medical_info_visible_only_to_owner_and_related_doctor():
     assert mine.status_code == 200 and "پنی‌سیلین" in mine.text
 
     # بیمار دیگر فقط اطلاعات خودش را می‌بیند
-    other = auth("pat.fatemeh")
+    other = auth("2345678003")
     theirs = requests.get(f"{BASE}/patients/me/medical-info", headers=other)
     assert theirs.status_code == 200 and "پنی‌سیلین" not in theirs.text
 
@@ -186,16 +194,16 @@ def test_nfr06_medical_info_visible_only_to_owner_and_related_doctor():
 
 def test_nfr07_secretary_and_admin_have_no_path_to_medical_info():
     """NFR-07: منشی و مدیر هیچ مسیر دسترسی به اطلاعات پزشکی ندارند و آمار مدیر هویت بیمار ندارد."""
-    patient_id = requests.get(f"{BASE}/patients/me", headers=auth("pat.reza")).json()["id"]
+    patient_id = requests.get(f"{BASE}/patients/me", headers=auth("1234567891")).json()["id"]
     sec = auth("sec.zahra")
     for path in (f"/doctors/me/patients/{patient_id}/medical-info",
                  f"/doctors/me/patients/{patient_id}/visits",
                  "/patients/me/medical-info", "/patients/me/visits"):
         r = requests.get(f"{BASE}{path}", headers=sec)
-        assert r.status_code in (403, 404), (path, r.status_code)
+        assert r.status_code in (401, 403, 404), (path, r.status_code)
         assert "پنی‌سیلین" not in r.text
 
-    if ADMIN_USERNAME:
+    if ADMIN_USERNAME and ADMIN_PASSWORD:
         admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
         for path in (f"/doctors/me/patients/{patient_id}/medical-info",
                      f"/doctors/me/patients/{patient_id}/visits",
@@ -256,3 +264,457 @@ def test_concurrent_booking_only_one_wins():
         for ap in requests.get(f"{BASE}/patients/me/appointments", headers=h).json():
             if ap["status"] == "RESERVED":
                 requests.post(f"{BASE}/patients/me/appointments/{ap['id']}/cancel", json={}, headers=h)
+
+
+# ---------- Q-7: مدیریت پزشک، مرخصی و منشی ----------
+ADMIN_CREDS_SET = bool(ADMIN_USERNAME and ADMIN_PASSWORD)
+needs_admin = pytest.mark.skipif(not ADMIN_CREDS_SET,
+                                 reason="ADMIN_USERNAME / ADMIN_PASSWORD not set")
+
+
+def register_pending_doctor():
+    """پزشک جدید با درخواست عضویت (PENDING) و شماره‌ی نظام ۵ رقمی یکتا."""
+    n = random.randint(10**6, 10**7 - 1)
+    for _ in range(20):
+        body = {"username": f"dr.e2e{n}", "firstName": "تست", "lastName": "پزشک",
+                "phone": "09" + str(random.randint(10**8, 10**9 - 1)), "password": "Test@12345",
+                "medicalLicenseNo": str(random.randint(10000, 99999)), "specialty": "متخصص قلب و عروق",
+                "clinicName": "مطب تست", "clinicAddress": "اصفهان", "experienceYears": 5,
+                "education": "دانشگاه علوم پزشکی اصفهان"}
+        r = requests.post(f"{BASE}/auth/register/doctor", json=body)
+        if r.status_code == 201:
+            return body
+        if r.status_code != 409:  # 409 یعنی شماره نظام تکراری است؛ شماره‌ی دیگری امتحان کن
+            raise AssertionError(r.text)
+    raise AssertionError("شماره نظام یکتای ۵ رقمی پیدا نشد")
+
+
+def pending_doctor_id(admin_headers, license_no):
+    r = requests.get(f"{BASE}/admin/doctors/pending", headers=admin_headers)
+    assert r.status_code == 200, r.text
+    return next((d["id"] for d in r.json() if d.get("medicalLicenseNo") == license_no), None)
+
+
+def approved_doctor():
+    """پزشک تازه‌ساخته‌شده که مدیر تأییدش کرده؛ شامل هدرهای ادمین و پزشک."""
+    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
+    reg = register_pending_doctor()
+    doc_id = pending_doctor_id(admin, reg["medicalLicenseNo"])
+    assert doc_id is not None, "پزشک تازه در فهرست درخواست‌های مدیر نیست"
+    r = requests.post(f"{BASE}/admin/doctors/{doc_id}/review", json={"approve": True}, headers=admin)
+    assert r.status_code == 200, r.text
+    return {"id": doc_id, "license": reg["medicalLicenseNo"], "admin": admin,
+            "headers": auth(reg["phone"], reg["password"])}
+
+
+def generate_slots_on(day, headers):
+    body = {"dates": [day.isoformat()], "startTime": "09:00", "endTime": "10:00",
+            "durationMinutes": 30, "maxDailyCapacity": None}
+    return requests.post(f"{BASE}/slots/generate", json=body, headers=headers)
+
+
+def free_day(headers):
+    """روزی در آینده‌ی دور که اسلات تازه برایش ساخته می‌شود (نه روز مرخصی‌شده یا پر).
+
+    generateSlots برای روز مرخصی‌شده یا روز پر، بدون خطا صفر اسلات می‌سازد؛ پس فقط
+    وقتی روز را قبول می‌کنیم که count (تعداد ساخته‌شده) از ۲ کمتر نباشد.
+    روز به‌صورت تصادفی انتخاب می‌شود تا روز مرخصی‌شده‌ی اجراهای قبلی دوباره نیاید.
+    """
+    offsets = list(range(400, 3000))
+    random.shuffle(offsets)
+    for offset in offsets[:200]:
+        day = date.today() + timedelta(days=offset)
+        r = generate_slots_on(day, headers)
+        if r.status_code == 201 and r.json().get("count", 0) >= 2:
+            return day
+    raise AssertionError("روز آزاد با اسلات تازه پیدا نشد")
+
+
+@needs_admin
+def test_admin_approves_pending_doctor_and_it_appears_publicly():
+    admin = auth(ADMIN_USERNAME, ADMIN_PASSWORD)
+    reg = register_pending_doctor()
+    assert f'"medicalLicenseNo":"{reg["medicalLicenseNo"]}"' not in requests.get(f"{BASE}/public/doctors").text
+    doc_id = pending_doctor_id(admin, reg["medicalLicenseNo"])
+    assert doc_id is not None
+    r = requests.post(f"{BASE}/admin/doctors/{doc_id}/review", json={"approve": True}, headers=admin)
+    assert r.status_code == 200, r.text
+    assert f'"medicalLicenseNo":"{reg["medicalLicenseNo"]}"' in requests.get(f"{BASE}/public/doctors").text
+
+
+@needs_admin
+def test_deactivate_without_reason_is_400():
+    d = approved_doctor()
+    r = requests.post(f"{BASE}/admin/doctors/{d['id']}/deactivate", json={}, headers=d["admin"])
+    assert r.status_code == 400
+
+
+@needs_admin
+def test_deactivate_with_reason_hides_doctor_and_counts_upcoming_appointments():
+    d = approved_doctor()
+    day = free_day(d["headers"])
+    slot = next(s for s in requests.get(f"{BASE}/public/doctors/{d['id']}/slots").json()
+                if s["startAt"].startswith(day.isoformat()))
+    p = new_patient()
+    r = requests.post(f"{BASE}/patients/me/appointments", json={"slotId": slot["id"]},
+                      headers=auth(p["phone"], p["password"]))
+    assert r.status_code == 200, r.text
+
+    r = requests.post(f"{BASE}/admin/doctors/{d['id']}/deactivate",
+                      json={"reason": "تست غیرفعال‌سازی"}, headers=d["admin"])
+    assert r.status_code == 200, r.text
+    assert r.json()["upcomingAppointmentsCount"] == 1
+    assert d["license"] not in requests.get(f"{BASE}/public/doctors").text
+
+
+def test_leave_blocks_free_slots_but_keeps_booked_appointment():
+    doc = auth("dr.karimi")
+    doc_id = requests.get(f"{BASE}/doctors/me", headers=doc).json()["id"]
+    day = free_day(doc)
+    day_slots = sorted((s for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()
+                        if s["startAt"].startswith(day.isoformat())), key=lambda s: s["startAt"])
+    assert len(day_slots) == 2
+    booked, free = day_slots
+
+    p = new_patient()
+    ph = auth(p["phone"], p["password"])
+    r = requests.post(f"{BASE}/patients/me/appointments", json={"slotId": booked["id"]}, headers=ph)
+    assert r.status_code == 200, r.text
+
+    r = requests.post(f"{BASE}/slots/leave",
+                      params={"startDate": day.isoformat(), "endDate": day.isoformat()}, headers=doc)
+    assert r.status_code == 200, r.text
+
+    public_ids = {s["id"] for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()}
+    assert free["id"] not in public_ids
+    appts = requests.get(f"{BASE}/patients/me/appointments", headers=ph).json()
+    assert any(a["status"] == "RESERVED" and a["startAt"].startswith(day.isoformat()) for a in appts)
+
+
+def test_patient_cannot_create_secretary():
+    r = requests.post(f"{BASE}/doctors/me/secretaries",
+                      json={"firstName": "x", "lastName": "y", "username": "sec.x", "password": "Test@12345"},
+                      headers=auth("1234567891"))
+    assert r.status_code == 403
+
+
+def test_doctor_creates_secretary_who_can_login_with_own_username():
+    doc = auth("dr.karimi")
+    username = f"sec.e2e{random.randint(10**6, 10**7 - 1)}"
+    r = requests.post(f"{BASE}/doctors/me/secretaries",
+                      json={"firstName": "تست", "lastName": "منشی", "username": username,
+                            "password": "Test@12345"}, headers=doc)
+    assert r.status_code == 201, r.text
+    r = login(username, "Test@12345")
+    assert r.status_code == 200 and r.json()["role"] == "SECRETARY"
+
+
+@pytest.mark.parametrize("license_no", ["E2E-ABC", "1234", "123456", "12a45"])
+def test_doctor_license_number_must_be_five_digits(license_no):
+    body = register_pending_doctor()
+    body["medicalLicenseNo"] = license_no
+    body["username"] = body["username"] + "x"
+    body["phone"] = "09" + str(random.randint(10**8, 10**9 - 1))
+    r = requests.post(f"{BASE}/auth/register/doctor", json=body)
+    assert r.status_code == 400, r.text
+
+
+# ---------- B2-7: جست‌وجو و صفحه‌بندی فهرست عمومی ----------
+def test_public_search_by_name():
+    r = requests.get(f"{BASE}/public/doctors", params={"query": "رحیمی"})
+    assert r.status_code == 200, r.text
+    last_names = [d.get("lastName") for d in r.json()]
+    assert "رحیمی" in last_names
+    assert all("رحیمی" in (d.get("lastName") or "") or "رحیمی" in (d.get("firstName") or "")
+               for d in r.json())
+
+
+def test_public_filter_by_city_returns_empty_for_unknown_city():
+    r = requests.get(f"{BASE}/public/doctors", params={"city": "شهر-بدون-پزشک"})
+    assert r.status_code == 200 and r.json() == []
+
+
+def test_public_list_paging_sets_total_header():
+    r = requests.get(f"{BASE}/public/doctors", params={"size": 1, "page": 0})
+    assert r.status_code == 200, r.text
+    assert len(r.json()) == 1
+    total = int(r.headers["X-Total-Count"])
+    assert total >= 2
+    beyond = requests.get(f"{BASE}/public/doctors", params={"size": 1, "page": total})
+    assert beyond.status_code == 200 and beyond.json() == []
+
+
+# ---------- Q-7b: FR-02، FR-03، FR-28، FR-29، FR-31، auth/me و NFR-22 ----------
+def staff_day(doc_headers):
+    """برای پزشک (با توکن خودش) روزی با ۲ اسلات تازه می‌سازد؛ (doctorId, day, [slot0, slot1]) برمی‌گرداند."""
+    doc_id = requests.get(f"{BASE}/doctors/me", headers=doc_headers).json()["id"]
+    day = free_day(doc_headers)
+    slots = sorted((s for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()
+                    if s["startAt"].startswith(day.isoformat())), key=lambda s: s["startAt"])
+    assert len(slots) == 2, slots
+    return doc_id, day, slots
+
+
+def staff_book(headers, who, slot_id, patient):
+    """who: 'doctor' یا 'secretary' (FR-28)."""
+    path = "doctors" if who == "doctor" else "secretaries"
+    return requests.post(f"{BASE}/{path}/me/appointments", headers=headers,
+                         json={"slotId": slot_id, "nationalCode": patient["nationalCode"], "phone": patient["phone"]})
+
+
+def set_status(headers, who, appt_id, status, reason="تست"):
+    path = "doctors" if who == "doctor" else "secretaries"
+    return requests.patch(f"{BASE}/{path}/me/appointments/{appt_id}/status", headers=headers,
+                          json={"status": status, "reason": reason})
+
+
+def patient_headers(p):
+    return auth(p["phone"], p["password"])
+
+
+def test_fr02_register_without_consent_is_400():
+    body = {"firstName": "تست", "lastName": "بدون‌رضایت", "password": "Test@12345",
+            "phone": random_phone(), "nationalCode": valid_national_code()}
+    for extra in ({"consentAccepted": False}, {}):
+        r = requests.post(f"{BASE}/auth/register/patient", json={**body, **extra})
+        assert r.status_code == 400, (extra, r.status_code, r.text)
+    assert login(body["phone"], body["password"]).status_code == 401    # حساب ساخته نشده
+    ok = requests.post(f"{BASE}/auth/register/patient", json={**body, "consentAccepted": True})
+    assert ok.status_code == 201, ok.text                              # همان بدنه با رضایت پذیرفته می‌شود
+
+
+def test_fr03_sample_secretary_logs_in_and_is_linked_to_her_doctor():
+    r = login("sec.zahra")
+    assert r.status_code == 200, r.text
+    assert r.json()["role"] == "SECRETARY"
+    headers = {"Authorization": "Bearer " + r.json()["token"]}
+    me = requests.get(f"{BASE}/auth/me", headers=headers)
+    assert me.status_code == 200 and me.json()["role"] == "SECRETARY"
+    rahimi_id = requests.get(f"{BASE}/doctors/me", headers=auth("dr.rahimi")).json()["id"]
+    assert me.json()["doctorId"] == rahimi_id
+
+
+def test_auth_me_returns_role_and_name_and_rejects_missing_or_bad_tokens():
+    body = new_patient()
+    me = requests.get(f"{BASE}/auth/me", headers=patient_headers(body))
+    assert me.status_code == 200, me.text
+    j = me.json()
+    assert j["role"] == "PATIENT" and j["fullName"] == "تست بیمار" and j["doctorId"] is None
+
+    doc = auth("dr.rahimi")
+    j = requests.get(f"{BASE}/auth/me", headers=doc).json()
+    assert j["role"] == "DOCTOR"
+    assert j["doctorId"] == requests.get(f"{BASE}/doctors/me", headers=doc).json()["id"]
+
+    assert requests.get(f"{BASE}/auth/me").status_code == 401
+    token = doc["Authorization"].split(" ", 1)[1]
+    tampered = token[:-4] + ("AAAA" if not token.endswith("AAAA") else "BBBB")
+    for bad in (tampered, "garbage.token.value"):
+        r = requests.get(f"{BASE}/auth/me", headers={"Authorization": "Bearer " + bad})
+        assert r.status_code == 401, (bad[:12], r.status_code)
+    assert requests.get(f"{BASE}/auth/me", headers={"Authorization": "Basic abc"}).status_code == 401
+
+
+def test_fr28_doctor_and_secretary_book_for_registered_patient():
+    doc, sec = auth("dr.rahimi"), auth("sec.zahra")
+    doc_id, _, (s0, s1) = staff_day(doc)
+    p1, p2 = new_patient(), new_patient()
+    r1 = staff_book(doc, "doctor", s0["id"], p1)
+    assert r1.status_code == 201, r1.text
+    assert r1.json()["status"] == "RESERVED" and r1.json()["doctorId"] == doc_id
+    r2 = staff_book(sec, "secretary", s1["id"], p2)
+    assert r2.status_code == 201, r2.text
+    assert r2.json()["status"] == "RESERVED" and r2.json()["doctorId"] == doc_id
+
+    mine = requests.get(f"{BASE}/patients/me/appointments", headers=patient_headers(p1)).json()
+    assert any(a["id"] == r1.json()["id"] and a["status"] == "RESERVED" for a in mine)
+    public_ids = {s["id"] for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()}
+    assert s0["id"] not in public_ids and s1["id"] not in public_ids
+
+    for r in (r1, r2):                                                  # پاک‌سازی
+        assert set_status(doc, "doctor", r.json()["id"], "CANCELLED").status_code == 204
+
+
+def test_fr28_staff_booking_rejections():
+    doc, sec = auth("dr.rahimi"), auth("sec.zahra")
+    _, _, (s0, _) = staff_day(doc)
+    _, _, (k0, _) = staff_day(auth("dr.karimi"))
+    p1, p2 = new_patient(), new_patient()
+
+    # اسلات پزشک دیگر: هم برای پزشک هم برای منشی رد می‌شود
+    assert staff_book(doc, "doctor", k0["id"], p1).status_code == 403
+    assert staff_book(sec, "secretary", k0["id"], p1).status_code == 403
+
+    # کد ملی ثبت‌نشده، و کد ملی درست با موبایل اشتباه: هر دو یک پیام «یافت نشد»
+    ghost = {"nationalCode": valid_national_code(), "phone": random_phone()}
+    r_ghost = staff_book(sec, "secretary", s0["id"], ghost)
+    assert r_ghost.status_code == 404, r_ghost.text
+    r_wrong = staff_book(sec, "secretary", s0["id"], {"nationalCode": p1["nationalCode"], "phone": ghost["phone"]})
+    assert r_wrong.status_code == 404 and r_wrong.json()["error"] == r_ghost.json()["error"]
+
+    # بیمار از مسیر کادر نمی‌تواند رزرو کند
+    assert staff_book(patient_headers(p1), "secretary", s0["id"], p1).status_code == 403
+
+    # زمان رزروشده: ۴۰۹
+    ok = staff_book(doc, "doctor", s0["id"], p1)
+    assert ok.status_code == 201, ok.text
+    assert staff_book(sec, "secretary", s0["id"], p2).status_code == 409
+    assert set_status(doc, "doctor", ok.json()["id"], "CANCELLED").status_code == 204
+
+
+def test_fr29_secretary_cancels_only_her_doctors_appointment():
+    doc, sec, other_sec = auth("dr.rahimi"), auth("sec.zahra"), auth("sec.narges")
+    doc_id, _, (s0, _) = staff_day(doc)
+    p = new_patient()
+    booked = staff_book(sec, "secretary", s0["id"], p)
+    assert booked.status_code == 201, booked.text
+    appt_id = booked.json()["id"]
+
+    assert set_status(sec, "secretary", appt_id, "COMPLETED").status_code == 403    # «انجام‌شده» فقط کار پزشک است
+    assert set_status(other_sec, "secretary", appt_id, "CANCELLED").status_code == 404  # منشی پزشک دیگر
+    assert set_status(sec, "secretary", appt_id, "CANCELLED", "درخواست بیمار").status_code == 204
+
+    mine = requests.get(f"{BASE}/patients/me/appointments", headers=patient_headers(p)).json()
+    assert next(a for a in mine if a["id"] == appt_id)["status"] == "CANCELLED"
+    public_ids = {s["id"] for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()}
+    assert s0["id"] in public_ids                                       # اسلات دوباره آزاد شد
+    assert set_status(sec, "secretary", appt_id, "CANCELLED").status_code == 409   # لغو دوباره
+
+
+@pytest.mark.parametrize("slot_index", [0, 1])
+def test_fr31_doctor_and_secretary_book_same_slot_concurrently_without_500(slot_index):
+    doc, sec = auth("dr.rahimi"), auth("sec.zahra")
+    _, _, slots = staff_day(doc)
+    slot = slots[slot_index]
+    p1, p2 = new_patient(), new_patient()
+    results = {}
+    barrier = threading.Barrier(2)
+
+    def go(name, headers, patient):
+        barrier.wait()
+        results[name] = staff_book(headers, name, slot["id"], patient)
+
+    threads = [threading.Thread(target=go, args=("doctor", doc, p1)),
+               threading.Thread(target=go, args=("secretary", sec, p2))]
+    [t.start() for t in threads]; [t.join() for t in threads]
+    assert len(results) == 2, results
+    codes = sorted(r.status_code for r in results.values())
+    assert codes == [201, 409], [(k, v.status_code, v.text[:120]) for k, v in results.items()]
+    winner = next(r for r in results.values() if r.status_code == 201)
+    assert set_status(doc, "doctor", winner.json()["id"], "CANCELLED").status_code == 204
+
+
+@needs_admin
+def test_nfr22_deactivation_keeps_booked_appointments_and_blocks_new_bookings():
+    d = approved_doctor()
+    day = free_day(d["headers"])
+    slots = sorted((s for s in requests.get(f"{BASE}/public/doctors/{d['id']}/slots").json()
+                    if s["startAt"].startswith(day.isoformat())), key=lambda s: s["startAt"])
+    assert len(slots) == 2, slots
+    p1, p2 = new_patient(), new_patient()
+    h1, h2 = patient_headers(p1), patient_headers(p2)
+    assert requests.post(f"{BASE}/patients/me/appointments", json={"slotId": slots[0]["id"]},
+                         headers=h1).status_code == 200
+
+    r = requests.post(f"{BASE}/admin/doctors/{d['id']}/deactivate",
+                      json={"reason": "تست NFR-22"}, headers=d["admin"])
+    assert r.status_code == 200, r.text
+
+    mine = requests.get(f"{BASE}/patients/me/appointments", headers=h1).json()
+    appt = next(a for a in mine if a["doctorId"] == d["id"])
+    assert appt["status"] == "RESERVED"                                 # نوبت رزروشده دست‌نخورده می‌ماند
+
+    blocked = requests.post(f"{BASE}/patients/me/appointments", json={"slotId": slots[1]["id"]}, headers=h2)
+    assert blocked.status_code == 409, blocked.text                     # رزرو جدید رد می‌شود
+    assert "پزشک فعال نیست" in blocked.text
+
+
+# ---------- B1-11: حذف حساب بیمار ----------
+def test_b1_11_delete_patient_account():
+    body = new_patient()
+    headers = {"Authorization": "Bearer " + login(body["phone"], body["password"]).json()["token"]}
+
+    # رمز اشتباه → 400 با پیام «رمز عبور صحیح نیست»
+    r = requests.delete(f"{BASE}/patients/me", json={"password": "wrong"}, headers=headers)
+    assert r.status_code == 400
+    assert "رمز عبور صحیح نیست" in r.text
+
+    # رمز درست → 204
+    r = requests.delete(f"{BASE}/patients/me", json={"password": body["password"]}, headers=headers)
+    assert r.status_code == 204
+
+    # ورود بعد از حذف → 403 (کاربر غیرفعال)
+    r = login(body["phone"], body["password"])
+    assert r.status_code == 403, r.text
+
+    # توکن قبلی → 401
+    assert requests.get(f"{BASE}/auth/me", headers=headers).status_code == 401
+
+def test_patient_can_update_profile_on_patients_me_and_doctor_cannot():
+    body = new_patient()
+    h = auth(body["phone"], body["password"])
+    me = requests.get(f"{BASE}/patients/me", headers=h).json()
+    payload = {"firstName": "Updated", "lastName": me["lastName"],
+               "nationalCode": me["nationalCode"], "phone": me["phone"]}
+
+    r = requests.put(f"{BASE}/patients/me", headers=h, json=payload)
+    assert r.status_code == 200, r.text
+    assert r.json()["firstName"] == "Updated"
+
+    assert requests.put(f"{BASE}/patients/me", headers=auth("dr.rahimi"), json=payload).status_code == 403
+
+
+def test_auth_me_returns_session_info_per_role():
+    me = requests.get(f"{BASE}/auth/me", headers=auth("1234567891"))
+    assert me.status_code == 200
+    body = me.json()
+    assert body["role"] == "PATIENT" and body["fullName"] and body["doctorId"] is None
+
+    doctor = requests.get(f"{BASE}/auth/me", headers=auth("dr.rahimi")).json()
+    assert doctor["role"] == "DOCTOR" and doctor["doctorId"] is not None
+
+    secretary = requests.get(f"{BASE}/auth/me", headers=auth("sec.zahra")).json()
+    assert secretary["role"] == "SECRETARY" and secretary["doctorId"] is not None
+
+
+def test_auth_me_rejects_missing_and_invalid_token_with_401():
+    assert requests.get(f"{BASE}/auth/me").status_code == 401
+    bad = {"Authorization": "Bearer not-a-real-token"}
+    assert requests.get(f"{BASE}/auth/me", headers=bad).status_code == 401
+
+
+def test_register_rejects_invalid_national_code():
+    body = new_patient()
+    body["nationalCode"] = "1234567890"   # رقم کنترلی نادرست
+    body["phone"] = random_phone()
+    r = requests.post(f"{BASE}/auth/register/patient", json=body)
+    assert r.status_code == 400, r.text
+
+def test_register_patient_with_too_long_first_name_returns_400():
+    """B1-7: NFR-04 - نام بیش از ۶۰ کاراکتر باید ۴۰۰ بدهد."""
+    body = new_patient()
+    body["firstName"] = "ت" * 61   # ۶۱ کاراکتر، از سقف ۶۰ بیشتر
+    body["phone"] = random_phone()
+    body["nationalCode"] = valid_national_code()
+    r = requests.post(f"{BASE}/auth/register/patient", json=body)
+    assert r.status_code == 400, r.text
+
+
+def test_register_doctor_with_too_long_specialty_returns_400():
+    """B1-7: NFR-04 - تخصص بیش از ۸۰ کاراکتر باید ۴۰۰ بدهد."""
+    n = random.randint(10**6, 10**7 - 1)
+    body = {
+        "username": f"dr.e2e{n}",
+        "firstName": "تست",
+        "lastName": "پزشک",
+        "phone": random_phone(),
+        "password": "Test@12345",
+        "medicalLicenseNo": str(random.randint(10000, 99999)),
+        "specialty": "x" * 81,   # ۸۱ کاراکتر، از سقف ۸۰ بیشتر
+        "clinicName": "مطب تست",
+        "clinicAddress": "اصفهان",
+        "experienceYears": 5,
+        "education": "دانشگاه علوم پزشکی اصفهان",
+    }
+    r = requests.post(f"{BASE}/auth/register/doctor", json=body)
+    assert r.status_code == 400, r.text

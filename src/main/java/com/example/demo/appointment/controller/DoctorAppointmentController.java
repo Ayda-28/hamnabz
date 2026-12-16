@@ -5,7 +5,7 @@ import com.example.demo.appointment.dto.StaffBookRequest;
 import com.example.demo.appointment.dto.StatusChangeRequest;
 import com.example.demo.appointment.service.AppointmentQueryService;
 import com.example.demo.appointment.service.AppointmentService;
-import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.shared.security.CurrentUserProvider;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;

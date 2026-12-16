@@ -5,9 +5,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.example.demo.TestData;
-import com.example.demo.common.BusinessException;
-import com.example.demo.entity.Consent;
-import com.example.demo.entity.Patient;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.user.domain.Consent;
+import com.example.demo.user.domain.Patient;
 import com.example.demo.repository.ConsentRepository;
 import com.example.demo.repository.PatientRepository;
 import java.util.Optional;

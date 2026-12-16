@@ -6,18 +6,21 @@ function cx(id, m) {
         m == 'p' ? 'نوبت لغو شود؟ لغو فقط تا ۲۴ ساعت قبل از زمان نوبت امکان‌پذیر است.'
             : 'نوبت لغو شود؟ بیمار با اعلان درون‌سیستمی مطلع می‌شود.',
         async () => {
-            if (m == 'p') {                                   // بیمار: از طریق API
-                try {
+            try {
+                if (m == 'p') {
                     await api('/patients/me/appointments/' + id + '/cancel', { method: 'POST', body: {} });
                     await loadMyAppointments();
-                    S.m = null; say('نوبت لغو شد.');
-                } catch (e) { S.m = null; say(e.message, 'e'); }
-                return R();
-            }
-            const q = D.appts.find(a => a.id == id);          // پزشک/منشی: فعلاً دادهٔ محلی
-            q.st = 'c';
-            D.notes.unshift(['نوبت شما با ' + dn(q.doc).n + ' توسط مرکز لغو شد.', q.day, q.pid]);
-            S.m = null; say('نوبت لغو شد.'); R();
+                } else {
+                    const base = S.role === 's' ? '/secretaries/me/appointments/' : '/doctors/me/appointments/';
+                    await api(base + id + '/status', {
+                        method: 'PATCH',
+                        body: { status: 'CANCELLED', reason: '' }
+                    });
+                    await loadDoctorAppointments();
+                }
+                S.m = null; say('نوبت لغو شد.');
+            } catch (e) { S.m = null; say(e.message, 'e'); }
+            return R();
         }, 'd');
 }
 on('click','[data-cancel]',t=>cx(Number(t.dataset.cancel),t.dataset.mode));

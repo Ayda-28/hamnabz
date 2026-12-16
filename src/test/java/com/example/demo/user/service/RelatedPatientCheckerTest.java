@@ -5,7 +5,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.example.demo.repository.AccessRevocationRepository;
-import com.example.demo.repository.AppointmentRepository;
+import com.example.demo.appointment.repository.AppointmentRepository;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

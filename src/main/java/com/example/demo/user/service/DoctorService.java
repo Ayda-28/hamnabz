@@ -3,13 +3,14 @@ package com.example.demo.user.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import com.example.demo.common.BusinessException;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.ApprovalStatus;
-import com.example.demo.entity.enums.RoleName;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.User;
+import com.example.demo.user.ApprovalStatus;
+import com.example.demo.user.RoleName;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.user.dto.DoctorProfileUpdateRequest;
 import com.example.demo.user.dto.DoctorRegisterRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,7 @@ public class DoctorService {
     }
 
     @Transactional
-    public Doctor updateProfile(Long userId, com.example.demo.user.dto.DoctorProfileUpdateRequest request) {
+    public Doctor updateProfile(Long userId, DoctorProfileUpdateRequest request) {
         Doctor doctor = doctorRepository.findByUserId(userId)
                 .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
@@ -47,24 +48,12 @@ public class DoctorService {
         return doctorRepository.save(doctor);
     }
 
+    /**
+     * B1-7: اعتبارسنجی ورودی به Bean Validation منتقل شد (روی DoctorRegisterRequest).
+     * اینجا فقط بررسی‌های یکتایی انجام می‌شود.
+     */
     @Transactional
     public String registerDoctor(DoctorRegisterRequest request) {
-        if (blank(request.username) || blank(request.password) || blank(request.firstName)
-                || blank(request.lastName) || blank(request.phone)
-                || blank(request.medicalLicenseNo) || blank(request.specialty)
-                || blank(request.clinicName) || blank(request.clinicAddress)
-                || blank(request.education) || request.experienceYears == null) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "فیلدهای الزامی را کامل کنید");
-        }
-        if (request.experienceYears < 0 || request.experienceYears > 80) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "سال‌های تجربه معتبر نیست");
-        }
-        if (request.password.length() < 8) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "رمز عبور باید حداقل ۸ کاراکتر باشد");
-        }
-        if (!request.phone.matches("^09\\d{9}$")) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST, "فرمت شماره موبایل صحیح نیست");
-        }
         if (userRepository.existsByPhone(request.phone)) {
             throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
         }
@@ -91,6 +80,9 @@ public class DoctorService {
         doctor.setSpecialty(request.specialty);
         doctor.setClinicName(request.clinicName);
         doctor.setClinicAddress(request.clinicAddress);
+        if (request.city != null && !request.city.isBlank()) {
+            doctor.setCity(request.city.trim());
+        }
         doctor.setExperienceYears(request.experienceYears.shortValue());
         doctor.setEducation(request.education);
         doctor.setApprovalStatus(ApprovalStatus.PENDING);
@@ -99,16 +91,11 @@ public class DoctorService {
         return "درخواست عضویت پزشک ثبت شد و در انتظار تأیید مدیر است.";
     }
 
-    private boolean blank(String s) {
-        return s == null || s.trim().isEmpty();
-    }
-
     public List<Doctor> getApprovedDoctors() {
         return doctorRepository.findByApprovalStatus(ApprovalStatus.APPROVED);
     }
 
-    // متد جدید برای جست‌وجوی صفحه‌بندی شده
-    public Page<Doctor> searchApproved(String query, Pageable pageable) {
-        return doctorRepository.searchApproved(query, pageable);
+    public Page<Doctor> searchApproved(String query, String city, Pageable pageable) {
+        return doctorRepository.searchApproved(query, city, pageable);
     }
 }

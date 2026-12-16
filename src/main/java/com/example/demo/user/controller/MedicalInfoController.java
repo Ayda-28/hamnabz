@@ -1,6 +1,6 @@
 package com.example.demo.user.controller;
 
-import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.shared.security.CurrentUserProvider;
 import com.example.demo.user.dto.MedicalInfoRequest;
 import com.example.demo.user.dto.MedicalInfoResponse;
 import com.example.demo.user.service.MedicalInfoService;

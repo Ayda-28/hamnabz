@@ -1,7 +1,7 @@
 package com.example.demo.schedule.controller;
 
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.schedule.dto.SlotResponse;
 import com.example.demo.schedule.service.TimeSlotService;

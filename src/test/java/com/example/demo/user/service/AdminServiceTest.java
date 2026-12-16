@@ -5,11 +5,15 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.example.demo.TestData;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.enums.ApprovalStatus;
+import com.example.demo.appointment.domain.Appointment;
+import com.example.demo.appointment.domain.AppointmentStatus;
+import com.example.demo.appointment.repository.AppointmentRepository;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.ApprovalStatus;
 import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.user.dto.AdminReviewRequest;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-/** FR-09 تا FR-13 و FR-47: بررسی، تأیید، رد و غیرفعال‌سازی پزشک و ثبت آن‌ها در لاگ حسابرسی. */
+/** FR-47: تأیید، رد و غیرفعال‌سازی پزشک در لاگ حسابرسی ثبت می‌شود. */
 class AdminServiceTest {
 
     private static final Long ADMIN_ID = 1L;
@@ -26,6 +30,7 @@ class AdminServiceTest {
     private DoctorRepository doctors;
     private UserRepository users;
     private AuditLogService audit;
+    private AppointmentRepository appointments;
     private AdminService service;
     private Doctor doctor;
 
@@ -34,7 +39,8 @@ class AdminServiceTest {
         doctors = mock(DoctorRepository.class);
         users = mock(UserRepository.class);
         audit = mock(AuditLogService.class);
-        service = new AdminService(doctors, users, audit);
+        appointments = mock(AppointmentRepository.class);
+        service = new AdminService(doctors, users, audit, appointments);
 
         doctor = TestData.doctor(DOCTOR_ID, TestData.user(70L, "سارا", "رضایی", "09120000007"), "قلب");
         doctor.setApprovalStatus(ApprovalStatus.PENDING);
@@ -145,17 +151,17 @@ class AdminServiceTest {
     void deactivatingApprovedDoctorIsAuditLogged() {
         doctor.setApprovalStatus(ApprovalStatus.APPROVED);
 
-        service.toggleDoctorStatus(DOCTOR_ID, ADMIN_ID);
+        service.deactivateDoctor(DOCTOR_ID, "دلیل تست", ADMIN_ID);
 
         assertEquals(ApprovalStatus.INACTIVE, doctor.getApprovalStatus());
-        verify(audit).log(eq(ADMIN_ID), isNull(), eq("DEACTIVATE_DOCTOR"), eq("doctor"), eq(DOCTOR_ID), isNull());
+        verify(audit).log(eq(ADMIN_ID), isNull(), eq("DEACTIVATE_DOCTOR"), eq("doctor"), eq(DOCTOR_ID), anyString());
     }
 
     @Test
     void reactivatingInactiveDoctorIsAuditLogged() {
         doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
 
-        service.toggleDoctorStatus(DOCTOR_ID, ADMIN_ID);
+        service.activateDoctor(DOCTOR_ID, ADMIN_ID);
 
         assertEquals(ApprovalStatus.APPROVED, doctor.getApprovalStatus());
         verify(audit).log(eq(ADMIN_ID), isNull(), eq("ACTIVATE_DOCTOR"), eq("doctor"), eq(DOCTOR_ID), isNull());
@@ -163,8 +169,28 @@ class AdminServiceTest {
 
     @Test
     void unknownDoctorIsNotAuditLogged() {
-        assertThrows(RuntimeException.class, () -> service.toggleDoctorStatus(99L, ADMIN_ID));
+        assertThrows(RuntimeException.class, () -> service.deactivateDoctor(99L, "دلیل", ADMIN_ID));
 
         verifyNoInteractions(audit);
+    }
+
+    // ---------------- B2-2: تعداد نوبت‌های آینده
+
+    @Test
+    void countUpcomingReservedAppointmentsReturnsFutureReservedCount() {
+        when(appointments.findBySlotDoctorIdAndStatusAndSlotStartAtAfter(
+                eq(DOCTOR_ID), eq(AppointmentStatus.RESERVED), any(LocalDateTime.class)))
+                .thenReturn(List.of(new Appointment(), new Appointment()));
+
+        assertEquals(2, service.countUpcomingReservedAppointments(DOCTOR_ID));
+    }
+
+    @Test
+    void countUpcomingReservedAppointmentsIsZeroWhenNone() {
+        when(appointments.findBySlotDoctorIdAndStatusAndSlotStartAtAfter(
+                eq(DOCTOR_ID), eq(AppointmentStatus.RESERVED), any(LocalDateTime.class)))
+                .thenReturn(List.of());
+
+        assertEquals(0, service.countUpcomingReservedAppointments(DOCTOR_ID));
     }
 }

@@ -1,15 +1,15 @@
 package com.example.demo.schedule.service;
 
-import com.example.demo.common.BusinessException;
-import com.example.demo.entity.Doctor;
-import com.example.demo.entity.DoctorLeave;
-import com.example.demo.entity.TimeSlot;
-import com.example.demo.entity.User;
-import com.example.demo.entity.enums.SlotStatus;
-import com.example.demo.repository.AppointmentRepository;
-import com.example.demo.repository.DoctorLeaveRepository;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.schedule.domain.DoctorLeave;
+import com.example.demo.schedule.domain.TimeSlot;
+import com.example.demo.user.User;
+import com.example.demo.schedule.domain.SlotStatus;
+import com.example.demo.appointment.repository.AppointmentRepository;
+import com.example.demo.schedule.repository.DoctorLeaveRepository;
 import com.example.demo.repository.DoctorRepository;
-import com.example.demo.repository.TimeSlotRepository;
+import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
@@ -69,17 +69,19 @@ public class TimeSlotService {
                 continue;
             }
 
-            // بررسی ظرفیت روزانه
-            if (request.maxDailyCapacity != null && request.maxDailyCapacity > 0) {
-                long currentCount = timeSlotRepository.countByDoctorIdAndStartAtBetween(
-                        doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());
-                if (currentCount >= request.maxDailyCapacity) {
-                    continue;
-                }
-            }
+            // ظرفیت روزانه: نوبت‌های قبلی همان روز هم در سقف حساب می‌شوند
+            boolean hasCapacityLimit = request.maxDailyCapacity != null && request.maxDailyCapacity > 0;
+            long daySlotCount = hasCapacityLimit
+                    ? timeSlotRepository.countByDoctorIdAndStartAtBetween(
+                    doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay())
+                    : 0;
 
             LocalTime current = request.startTime;
             while (!current.plusMinutes(request.durationMinutes).isAfter(request.endTime)) {
+                if (hasCapacityLimit && daySlotCount >= request.maxDailyCapacity) {
+                    break;
+                }
+
                 LocalDateTime slotStartAt = LocalDateTime.of(date, current);
 
                 if (!timeSlotRepository.existsByDoctorIdAndStartAt(doctorId, slotStartAt)) {
@@ -89,6 +91,7 @@ public class TimeSlotService {
                     slot.setEndAt(slotStartAt.plusMinutes(request.durationMinutes));
                     slot.setStatus(SlotStatus.AVAILABLE);
                     createdSlots.add(timeSlotRepository.save(slot));
+                    daySlotCount++;
                 }
 
                 current = current.plusMinutes(request.durationMinutes);
@@ -105,7 +108,8 @@ public class TimeSlotService {
     @Transactional
     public void addLeave(Long doctorId, Long actorUserId, LocalDate startDate, LocalDate endDate) {
         if (startDate.isBefore(LocalDate.now())) {
-            throw new RuntimeException("تاریخ شروع مرخصی نمی‌تواند در گذشته باشد");
+            throw new BusinessException(HttpStatus.BAD_REQUEST,
+                    "تاریخ شروع مرخصی نمی‌تواند در گذشته باشد");
         }
         if (endDate.isBefore(startDate)) {
             throw new BusinessException(HttpStatus.BAD_REQUEST,
@@ -145,7 +149,8 @@ public class TimeSlotService {
                 .map(leave -> new LeaveResponse(
                         leave.getId(),
                         leave.getStartAt().toLocalDate(),
-                        leave.getEndAt().toLocalDate(),
+                        // endAt مرز انحصاری است (۰۰:۰۰ روز بعد)؛ یک لحظه قبل از آن، آخرین روز مرخصی است
+                        leave.getEndAt().minusNanos(1).toLocalDate(),
                         leave.getCreatedBy().getFirstName() + " " + leave.getCreatedBy().getLastName()
                 ))
                 .collect(Collectors.toList());

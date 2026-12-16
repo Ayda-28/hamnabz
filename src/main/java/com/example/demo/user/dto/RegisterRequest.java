@@ -1,8 +1,7 @@
-
 package com.example.demo.user.dto;
 
-
 import jakarta.validation.constraints.AssertTrue;
+import com.example.demo.shared.validation.NationalCode;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -13,21 +12,23 @@ public class RegisterRequest {
     @Size(min = 8, message = "رمز عبور باید حداقل ۸ کاراکتر باشد")
     private String password;
 
-        @NotBlank(message = "شماره موبایل الزامی است")
+    @NotBlank(message = "شماره موبایل الزامی است")
     @Pattern(regexp = "^09\\d{9}$", message = "فرمت شماره موبایل صحیح نیست")
     private String phone;
 
     @NotBlank(message = "کد ملی الزامی است")
     @Pattern(regexp = "^\\d{10}$", message = "کد ملی باید ۱۰ رقم باشد")
+    @NationalCode
     private String nationalCode;
 
     @NotBlank(message = "نام الزامی است")
+    @Size(max = 60, message = "نام حداکثر ۶۰ کاراکتر است")
     private String firstName;
 
     @NotBlank(message = "نام خانوادگی الزامی است")
+    @Size(max = 60, message = "نام خانوادگی حداکثر ۶۰ کاراکتر است")
     private String lastName;
 
-    /** FR-02 / NFR-09: بدون پذیرش رضایت‌نامه ثبت‌نام انجام نمی‌شود. */
     @AssertTrue(message = "پذیرش رضایت‌نامه الزامی است")
     private boolean consentAccepted;
 

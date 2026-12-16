@@ -1,6 +1,6 @@
 function renderPage(){
   renderPicker();
-  fill('avail-rows',dates(S.did,true).map(x=>`<tr><td>${x.day}${onVac(S.did,x.day)?' <span class="tg w">مرخصی</span>':''}</td><td>${x.slots.join('، ')}</td><td><button class="od sm" data-remove="${x.day}">حذف تاریخ</button></td></tr>`).join(''));
+  fill('avail-rows',D.avail.filter(x=>Number(x.doc)===Number(S.did)&&x.items&&x.items.length).sort((a,b)=>nd(a.day).localeCompare(nd(b.day))).map(x=>`<tr><td>${x.day}${onVac(S.did,x.day)?' <span class="tg w">مرخصی</span>':''}</td><td>${x.items.map(i=>`<button type="button" class="o sm" data-del-slot="${i.id}">${i.time} ✕</button>`).join(' ')}</td><td><button class="od sm" data-remove="${x.day}">حذف تاریخ</button></td></tr>`).join(''));
   fill('vac-rows',D.vac.filter(v=>v[2]==S.did).map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td></tr>`).join(''));
 }
 
@@ -40,25 +40,14 @@ async function loadServerAvailability() {
 
   rows.forEach(slot => {
     const day = faDate(slot.startAt);
-    const time = hhmm(slot.startAt);
-
-    if (!grouped[day]) {
-      grouped[day] = [];
-
-    }
-
-    grouped[day].push(time);
+    (grouped[day] = grouped[day] || []).push({ time: hhmm(slot.startAt), id: slot.id });
   });
 
-  // اطلاعات قبلی همین پزشک را با اطلاعات سرور جایگزین می‌کنیم
   D.avail = D.avail.filter(x => Number(x.doc) !== Number(S.did));
 
   Object.keys(grouped).forEach(day => {
-    D.avail.push({
-      doc: S.did,
-      day,
-      slots: [...new Set(grouped[day])].sort()
-    });
+    const items = grouped[day].sort((p, q) => p.time.localeCompare(q.time));
+    D.avail.push({ doc: S.did, day, slots: items.map(i => i.time), items });
   });
 }
 
@@ -142,11 +131,13 @@ async function addAvailability() {
 
     const datesISO = [...new Set(days)].map(jalaliToGregorianISO);
 
+    const cap = Number(en($('#max-cap').value));
     const requestBody = {
       dates: datesISO,
       startTime,
       endTime,
-      durationMinutes
+      durationMinutes,
+      ...(cap > 0 ? { maxDailyCapacity: cap } : {})
     };
 
     // ارسال برنامه کاری به Spring Boot
@@ -174,13 +165,30 @@ async function addAvailability() {
   }
 }
 
-function removeAvailability(day){const x=D.avail.find(x=>x.doc==S.did&&x.day==day);if(x)x.slots=[];say('این تاریخ از فهرست نوبت‌های قابل رزرو حذف شد.','w');R()}
+async function removeSlot(id) {
+  try {
+    await api('/slots/' + id, { method: 'DELETE' });
+    await loadServerAvailability();
+    say('زمان حذف شد.');
+  } catch (e) { say(e.message || 'حذف انجام نشد.', 'e'); }
+  R();
+}
+
+async function removeDay(day) {
+  try {
+    await api('/slots?date=' + jalaliToGregorianISO(day), { method: 'DELETE' });
+    await loadServerAvailability();
+    say('زمان‌های آزاد این تاریخ حذف شد.');
+  } catch (e) { say(e.message || 'حذف انجام نشد.', 'e'); }
+  R();
+}
 function vac(){M('ثبت مرخصی',tpl('tpl-vac'),()=>{if(!chk(['v1','v2']))return;const a=nd($('#v1').value),b=nd($('#v2').value),re=/^\d{4}\/\d{2}\/\d{2}$/;if(!re.test(a)||!re.test(b)){say('قالب تاریخ مرخصی باید سال/ماه/روز باشد؛ مثلاً ۱۴۰۵/۰۸/۲۵.','e');S.m=null;return R()}if(a>b){say('تاریخ شروع مرخصی نباید بعد از تاریخ پایان باشد.','e');S.m=null;return R()}D.vac.push([a,b,S.did]);const n=D.appts.filter(q=>q.doc==S.did&&q.st=='r'&&nd(q.day)>=a&&nd(q.day)<=b).length;S.m=null;say('مرخصی ثبت شد و در این بازه دیگر نوبت جدیدی قابل رزرو نیست.'+(n?' '+n+' نوبت رزروشده در این بازه حذف نشده و باید دستی لغو شود.':''),n?'w':'');R()})}
 $('#add-avail').addEventListener('click',addAvailability);
 $('#gen-slots').addEventListener('click',genSlots);
 on('click','[data-pday]',t=>{const k=t.dataset.pday;picked.has(k)?picked.delete(k):picked.add(k);R()});
 $('#add-vac').addEventListener('click',vac);
-on('click','[data-remove]',t=>removeAvailability(t.dataset.remove));
+on('click','[data-remove]',t=>removeDay(t.dataset.remove));
+on('click','[data-del-slot]',t=>removeSlot(t.dataset.delSlot));
 
 (async function initSchedule() {
   try {

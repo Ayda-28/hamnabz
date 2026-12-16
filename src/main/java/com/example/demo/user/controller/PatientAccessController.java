@@ -1,18 +1,18 @@
 package com.example.demo.user.controller;
 
-import com.example.demo.security.CurrentUserProvider;
+import com.example.demo.shared.security.CurrentUserProvider;
 import com.example.demo.user.dto.AccessDoctorView;
+import com.example.demo.user.dto.PatientProfileRequest;
 import com.example.demo.user.dto.PatientProfileResponse;
 import com.example.demo.user.service.AccessDoctorService;
 import com.example.demo.user.service.AccessRevocationService;
 import com.example.demo.user.service.PatientService;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import io.swagger.v3.oas.annotations.Operation;
-
-/** بیمار پروفایل خود را می‌بیند، فهرست پزشکان مرتبط را می‌بیند و دسترسی هر پزشک را لغو یا بازگردانی می‌کند. */
 @RestController
 @RequestMapping("/api/patients/me")
 public class PatientAccessController {
@@ -38,6 +38,12 @@ public class PatientAccessController {
         return patientService.getProfile(currentUser.currentUserId());
     }
 
+    @Operation(summary = "ویرایش پروفایل بیمار جاری", description = "نام، نام خانوادگی، کد ملی و موبایل بیمار جاری را به‌روز می‌کند.")
+    @PutMapping
+    public PatientProfileResponse updateMe(@Valid @RequestBody PatientProfileRequest request) {
+        return patientService.updateProfile(currentUser.currentUserId(), request);
+    }
+
     @Operation(summary = "فهرست پزشکان مرتبط", description = "پزشکان مرتبط با بیمار جاری و وضعیت دسترسی هر یک را برمی‌گرداند.")
     @GetMapping("/access-doctors")
     public List<AccessDoctorView> accessDoctors() {
@@ -56,5 +62,20 @@ public class PatientAccessController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void restore(@PathVariable Long doctorId) {
         revocationService.restore(currentUser.currentPatientId(), doctorId);
+    }
+
+    /**
+     * B1-11: حذف نرم حساب بیمار. بدنه‌ی درخواست باید {password} باشد.
+     * نکته: چون مسیر DELETE است، نیاز به احراز هویت و نقش PATIENT دارد (در SecurityConfiguration تامین شده).
+     */
+    public static class DeleteAccountRequest {
+        public String password;
+    }
+
+    @Operation(summary = "حذف حساب بیمار", description = "حساب بیمار جاری را نرم‌حذف می‌کند؛ نوبت‌های آینده لغو و اسلات‌ها آزاد می‌شوند.")
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMe(@RequestBody DeleteAccountRequest request) {
+        patientService.deleteAccount(currentUser.currentUserId(), request.password);
     }
 }
