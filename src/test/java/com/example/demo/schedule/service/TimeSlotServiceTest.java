@@ -18,6 +18,7 @@ import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
 import com.example.demo.user.service.AuditLogService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
@@ -94,6 +95,24 @@ class TimeSlotServiceTest {
         verify(slots, times(2)).save(any(TimeSlot.class));
         verify(audit).log(eq(actorId), isNull(), eq(AuditLogService.GENERATE_SLOTS), eq("doctor"),
                 eq(doctorId), eq("slots=2"));
+    }
+
+    @Test
+    @Timeout(value = 5, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+    void generateSlots_NearMidnight_ShouldStopAtEndTime() {
+        TimeSlotGenerateRequest request = generateRequest();
+        request.startTime = LocalTime.of(22, 0);
+        request.endTime = LocalTime.of(23, 50);
+        request.durationMinutes = 60;
+
+        when(doctors.findById(1L)).thenReturn(Optional.of(approvedDoctor(1L)));
+        when(slots.save(any(TimeSlot.class))).thenAnswer(i -> i.getArgument(0));
+
+        List<TimeSlot> result = service.generateSlots(1L, 2L, request);
+
+        assertEquals(1, result.size());
+        assertEquals(request.dates.get(0).atTime(22, 0), result.get(0).getStartAt());
+        assertEquals(request.dates.get(0).atTime(23, 0), result.get(0).getEndAt());
     }
 
     @Test
