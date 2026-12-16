@@ -1,7 +1,7 @@
 function renderPage(){
   renderPicker();
   fill('avail-rows',D.avail.filter(x=>Number(x.doc)===Number(S.did)&&x.items&&x.items.length).sort((a,b)=>nd(a.day).localeCompare(nd(b.day))).map(x=>`<tr><td>${x.day}${onVac(S.did,x.day)?' <span class="tg w">مرخصی</span>':''}</td><td>${x.items.map(i=>`<button type="button" class="o sm" data-del-slot="${i.id}">${i.time} ✕</button>`).join(' ')}</td><td><button class="od sm" data-remove="${x.day}">حذف تاریخ</button></td></tr>`).join(''));
-  fill('vac-rows',D.vac.filter(v=>v[2]==S.did).map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td></tr>`).join(''));
+  fill('vac-rows',D.vac.filter(v=>v[2]==S.did).map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td><td>${esc(v[3]||'')}</td></tr>`).join(''));
 }
 
 const picked=new Set(),faD=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
@@ -182,7 +182,57 @@ async function removeDay(day) {
   } catch (e) { say(e.message || 'حذف انجام نشد.', 'e'); }
   R();
 }
-function vac(){M('ثبت مرخصی',tpl('tpl-vac'),()=>{if(!chk(['v1','v2']))return;const a=nd($('#v1').value),b=nd($('#v2').value),re=/^\d{4}\/\d{2}\/\d{2}$/;if(!re.test(a)||!re.test(b)){say('قالب تاریخ مرخصی باید سال/ماه/روز باشد؛ مثلاً ۱۴۰۵/۰۸/۲۵.','e');S.m=null;return R()}if(a>b){say('تاریخ شروع مرخصی نباید بعد از تاریخ پایان باشد.','e');S.m=null;return R()}D.vac.push([a,b,S.did]);const n=D.appts.filter(q=>q.doc==S.did&&q.st=='r'&&nd(q.day)>=a&&nd(q.day)<=b).length;S.m=null;say('مرخصی ثبت شد و در این بازه دیگر نوبت جدیدی قابل رزرو نیست.'+(n?' '+n+' نوبت رزروشده در این بازه حذف نشده و باید دستی لغو شود.':''),n?'w':'');R()})}
+let savingLeave = false;
+
+// دریافت مرخصی‌ها از سرور
+async function loadLeaves() {
+  const leaves = await api('/slots/leaves');
+  D.vac = D.vac.filter(v => Number(v[2]) !== Number(S.did));
+  leaves.forEach(l => D.vac.push([
+    faDate(l.startDate), faDate(l.endDate), S.did, l.createdByName || ''
+  ]));
+}
+
+function vac() {
+  M('ثبت مرخصی', tpl('tpl-vac'), async () => {
+    if (savingLeave) return;
+    if (!chk(['v1', 'v2'])) return;
+
+    const a = nd($('#v1').value), b = nd($('#v2').value);
+
+    if (!validDay(a) || !validDay(b)) {
+      say('قالب تاریخ مرخصی باید سال/ماه/روز باشد؛ مثلاً ۱۴۰۵/۰۸/۲۵.', 'e');
+      S.m = null; return R();
+    }
+    if (a > b) {
+      say('تاریخ شروع مرخصی نباید بعد از تاریخ پایان باشد.', 'e');
+      S.m = null; return R();
+    }
+
+    savingLeave = true;
+    try {
+      const res = await api(
+        '/slots/leave?startDate=' + jalaliToGregorianISO(a) +
+        '&endDate=' + jalaliToGregorianISO(b),
+        { method: 'POST' }
+      );
+      await loadLeaves();
+      await loadServerAvailability(); // زمان‌ها BLOCKED شدند
+
+      const n = Number(res.bookedAppointmentsInRange) || 0;
+      say(
+        'مرخصی ثبت شد و زمان‌های این بازه مسدود شدند.' +
+        (n ? ' ' + faD(n) + ' نوبت رزروشده در این بازه حذف نشده و باید دستی لغو شود.' : ''),
+        n ? 'w' : ''
+      );
+    } catch (e) {
+      say(e.message || 'ثبت مرخصی انجام نشد.', 'e'); // مثلاً «تاریخ شروع مرخصی نمی‌تواند در گذشته باشد»
+    }
+    savingLeave = false;
+    S.m = null;
+    R();
+  });
+}
 $('#add-avail').addEventListener('click',addAvailability);
 $('#gen-slots').addEventListener('click',genSlots);
 on('click','[data-pday]',t=>{const k=t.dataset.pday;picked.has(k)?picked.delete(k):picked.add(k);R()});
@@ -191,11 +241,11 @@ on('click','[data-remove]',t=>removeDay(t.dataset.remove));
 on('click','[data-del-slot]',t=>removeSlot(t.dataset.delSlot));
 
 (async function initSchedule() {
-  try {
-    await loadServerAvailability();
-  } catch (error) {
-    say(error.message || 'دریافت برنامه کاری ناموفق بود.', 'e');
-  }
+  try { await loadLeaves(); }
+  catch (error) { say(error.message || 'دریافت مرخصی‌ها ناموفق بود.', 'e'); }
+
+  try { await loadServerAvailability(); }
+  catch (error) { say(error.message || 'دریافت برنامه کاری ناموفق بود.', 'e'); }
 
   R();
 })();
