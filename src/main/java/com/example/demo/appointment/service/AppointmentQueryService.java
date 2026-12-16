@@ -8,6 +8,8 @@ import com.example.demo.schedule.domain.SlotStatus;
 import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.user.service.AuditLogService;
 import com.example.demo.user.service.NotificationService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,7 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * مشاهده و لغو نوبت‌ها توسط بیمار، و فهرست نوبت‌ها و تغییر وضعیت توسط پزشک.
@@ -43,9 +44,8 @@ public class AppointmentQueryService {
 
     // ---------------- بیمار
     @Transactional(readOnly = true)
-    public List<AppointmentView> myAppointments(Long patientId) {
-        return appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(patientId).stream()
-                .map(this::toView).toList();
+    public Page<AppointmentView> myAppointments(Long patientId, Pageable pageable) {
+        return appointmentRepository.findByPatientId(patientId, pageable).map(this::toView);
     }
 
     @Transactional
@@ -68,9 +68,8 @@ public class AppointmentQueryService {
 
     // ---------------- پزشک / منشی
     @Transactional(readOnly = true)
-    public List<AppointmentView> doctorAppointments(Long doctorId) {
-        return appointmentRepository.findBySlotDoctorIdOrderBySlotStartAtDesc(doctorId).stream()
-                .map(this::toView).toList();
+    public Page<AppointmentView> doctorAppointments(Long doctorId, Pageable pageable) {
+        return appointmentRepository.findBySlotDoctorId(doctorId, pageable).map(this::toView);
     }
 
     @Transactional

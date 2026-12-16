@@ -234,6 +234,19 @@ def test_book_list_and_cancel_flow():
     assert slot["id"] in ids
 
 
+def test_nfr14_appointment_list_is_paged_with_total_count_header():
+    p = new_patient()
+    h = auth(p["phone"], p["password"])
+    r = requests.get(f"{BASE}/patients/me/appointments", headers=h)
+    assert r.status_code == 200
+    assert isinstance(r.json(), list)  # بدنه همان فهرست ساده می‌ماند
+    assert r.headers["X-Total-Count"] == "0"
+    # size نامعتبر خطا نمی‌دهد و اصلاح می‌شود
+    r = requests.get(f"{BASE}/patients/me/appointments", headers=h, params={"page": -1, "size": 0})
+    assert r.status_code == 200
+    assert "X-Total-Count" in r.headers
+
+
 def test_other_patient_cannot_cancel_my_appointment():
     a, b = new_patient(), new_patient()
     ha = {"Authorization": "Bearer " + login(a["phone"], a["password"]).json()["token"]}

@@ -23,6 +23,10 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -190,12 +194,14 @@ class AppointmentQueryServiceTest {
     @Test
     void appointmentViewContainsNamesAndPatientPhone() {
         Appointment a = appointment(LocalDateTime.now().plusDays(1), AppointmentStatus.RESERVED);
-        when(appointmentRepository.findBySlotDoctorIdOrderBySlotStartAtDesc(DOCTOR_ID)).thenReturn(List.of(a));
+        Pageable pageable = PageRequest.of(0, 20);
+        when(appointmentRepository.findBySlotDoctorId(DOCTOR_ID, pageable))
+                .thenReturn(new PageImpl<>(List.of(a), pageable, 1));
 
-        List<AppointmentView> views = service.doctorAppointments(DOCTOR_ID);
+        Page<AppointmentView> views = service.doctorAppointments(DOCTOR_ID, pageable);
 
-        assertEquals(1, views.size());
-        AppointmentView v = views.get(0);
+        assertEquals(1, views.getTotalElements());
+        AppointmentView v = views.getContent().get(0);
         assertEquals(50L, v.id());
         assertEquals("سارا رضایی", v.doctorName());
         assertEquals("علی احمدی", v.patientName());
@@ -286,5 +292,32 @@ class AppointmentQueryServiceTest {
                 () -> service.cancelBySecretary(50L, DOCTOR_ID, USER_ID, null));
 
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+    }
+
+    @Test
+    void myAppointmentsIsPagedAndKeepsTotalCount() {
+        Appointment a = appointment(LocalDateTime.now().plusDays(3), AppointmentStatus.RESERVED);
+        Pageable pageable = PageRequest.of(1, 1);
+        // کل ۳ نوبت وجود دارد؛ صفحهٔ دوم (اندازهٔ ۱) فقط یکی را برمی‌گرداند
+        when(appointmentRepository.findByPatientId(PATIENT_ID, pageable))
+                .thenReturn(new PageImpl<>(List.of(a), pageable, 3));
+
+        Page<AppointmentView> page = service.myAppointments(PATIENT_ID, pageable);
+
+        assertEquals(3, page.getTotalElements());
+        assertEquals(1, page.getContent().size());
+        assertEquals("علی احمدی", page.getContent().get(0).patientName());
+    }
+
+    @Test
+    void myAppointmentsWithNoAppointmentsIsEmptyPage() {
+        Pageable pageable = PageRequest.of(0, 20);
+        when(appointmentRepository.findByPatientId(PATIENT_ID, pageable))
+                .thenReturn(Page.empty(pageable));
+
+        Page<AppointmentView> page = service.myAppointments(PATIENT_ID, pageable);
+
+        assertEquals(0, page.getTotalElements());
+        assertTrue(page.getContent().isEmpty());
     }
 }

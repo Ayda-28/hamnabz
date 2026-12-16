@@ -16,6 +16,11 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     List<Appointment> findBySlotDoctorIdOrderBySlotStartAtDesc(Long doctorId);
 
+    /** NFR-14: نسخهٔ صفحه‌بندی‌شده؛ ترتیب از Pageable (معمولاً slot.startAt نزولی) می‌آید. */
+    Page<Appointment> findByPatientId(Long patientId, Pageable pageable);
+
+    Page<Appointment> findBySlotDoctorId(Long doctorId, Pageable pageable);
+
     List<Appointment> findBySlotDoctorIdAndStatusAndSlotStartAtAfter(
             Long doctorId, AppointmentStatus status, LocalDateTime after);
 
