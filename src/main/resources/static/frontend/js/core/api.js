@@ -1,4 +1,3 @@
-/* js/core/api.js — لایهٔ ارتباط با بک‌اند (Spring Boot). باید بعد از config.js و قبل از storage.js لود شود. */
 const API_BASE = '/api';
 const TOKEN_KEY = 'hn_token';
 const ROLE_CODE = { PATIENT: 'p', DOCTOR: 'd', SECRETARY: 's', ADMIN: 'm' };
@@ -11,7 +10,7 @@ class ApiError extends Error {
 const getToken = () => sessionStorage.getItem(TOKEN_KEY);
 const setToken = t => { if (t) sessionStorage.setItem(TOKEN_KEY, t); else sessionStorage.removeItem(TOKEN_KEY); };
 
-async function api(path, { method = 'GET', body, auth = true } = {}) {
+async function api(path, { method = 'GET', body, auth = true, withTotal = false } = {}) {
     const headers = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (auth && getToken()) headers.Authorization = 'Bearer ' + getToken();
@@ -33,7 +32,27 @@ async function api(path, { method = 'GET', body, auth = true } = {}) {
         }
         throw new ApiError((data && data.error) || 'خطای ناشناخته (' + res.status + ')', res.status);
     }
+    if (withTotal) return { data, total: Number(res.headers.get('X-Total-Count')) || 0 };   // صفحه‌بندی: تعداد کل از هدر
     return data;
+}
+
+
+const PAGE_MAX = 100;   
+
+function apiPage(path, params, opts = {}) {
+    const qs = new URLSearchParams(params).toString();
+    return api(path + (path.includes('?') ? '&' : '?') + qs, { ...opts, withTotal: true });
+}
+
+
+async function apiAll(path, opts = {}) {
+    const all = [];
+    for (let page = 0; ; page++) {
+        const r = await apiPage(path, { page, size: PAGE_MAX }, opts);
+        all.push(...r.data);
+        if (r.data.length < PAGE_MAX || all.length >= r.total) break;
+    }
+    return all;
 }
 
 /* ---------- تبدیل تاریخ: ISO میلادی بدون منطقهٔ زمانی -> شمسی (به‌صورت رشته، بدون Date) ---------- */
@@ -58,9 +77,14 @@ function mapAppt(a) {
 }
 
 /* ---------- بارگذاری داده‌ها در D (همان ساختاری که صفحه‌ها می‌خوانند) ---------- */
+// یک صفحه از جست‌وجوی پزشکان (سمت سرور): { list, total }
+async function fetchDoctors({ query = '', city = '', page = 0, size = 12 } = {}) {
+    const r = await apiPage('/public/doctors', { query, city, page, size }, { auth: false });
+    return { list: r.data.map(mapDoctor), total: r.total };
+}
+
 async function loadDoctors() {
-    const l = await api('/public/doctors', { auth: false });
-    D.docs = l.map(mapDoctor);
+    D.docs = (await apiAll('/public/doctors', { auth: false })).map(mapDoctor);
 }
 async function loadSlots(docId) {
     const l = await api('/public/doctors/' + docId + '/slots', { auth: false });
@@ -74,7 +98,7 @@ async function loadSlots(docId) {
         .concat(Object.keys(by).map(day => ({ doc: docId, day, slots: by[day].sort() })));
 }
 async function loadMyAppointments() {
-    const l = await api('/patients/me/appointments');
+    const l = await apiAll('/patients/me/appointments');
     D.appts = l.map(mapAppt);
     l.forEach(a => {   // نام پزشک برای جدول‌ها
         if (!D.docs.some(d => d.id === a.doctorId))
@@ -88,5 +112,5 @@ async function loadNotes() {
 }
 async function loadDoctorAppointments() {
     const p = S.role === 's' ? '/secretaries/me/appointments' : '/doctors/me/appointments';
-    D.appts = (await api(p)).map(mapAppt);
+    D.appts = (await apiAll(p)).map(mapAppt);
 }
