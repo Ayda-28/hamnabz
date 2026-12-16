@@ -410,6 +410,45 @@ def test_leave_blocks_free_slots_but_keeps_booked_appointment():
     assert any(a["status"] == "RESERVED" and a["startAt"].startswith(day.isoformat()) for a in appts)
 
 
+def test_fr30_leaves_list_returns_inclusive_end_date_and_booked_count():
+    """FR-30: POST /slots/leave تعداد نوبت‌های رزروشده‌ی داخل بازه را می‌دهد و
+    GET /slots/leaves آخرین روز مرخصی را برمی‌گرداند (نه یک روز بعد از آن)."""
+    doc = auth("dr.karimi")
+    doc_id = requests.get(f"{BASE}/doctors/me", headers=doc).json()["id"]
+
+    # مرخصی دو روزه (day تا day+1) که یک نوبت رزروشده در آن است
+    day = free_day(doc)
+    end = day + timedelta(days=1)
+    booked = sorted((s for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()
+                     if s["startAt"].startswith(day.isoformat())), key=lambda s: s["startAt"])[0]
+    p = new_patient()
+    r = requests.post(f"{BASE}/patients/me/appointments", json={"slotId": booked["id"]},
+                      headers=auth(p["phone"], p["password"]))
+    assert r.status_code == 200, r.text
+
+    r = requests.post(f"{BASE}/slots/leave",
+                      params={"startDate": day.isoformat(), "endDate": end.isoformat()}, headers=doc)
+    assert r.status_code == 200, r.text
+    assert r.json()["bookedAppointmentsInRange"] == 1
+
+    r = requests.get(f"{BASE}/slots/leaves", headers=doc)
+    assert r.status_code == 200, r.text
+    mine = [x for x in r.json() if x["startDate"] == day.isoformat()]
+    assert len(mine) == 1
+    assert mine[0]["endDate"] == end.isoformat()          # باگ قبلی: یک روز دیرتر برمی‌گشت
+    assert mine[0]["createdByName"]
+
+    # مرخصی یک‌روزه بدون نوبت رزروشده: شروع و پایان یکی است و تعداد صفر
+    day2 = free_day(doc)
+    r = requests.post(f"{BASE}/slots/leave",
+                      params={"startDate": day2.isoformat(), "endDate": day2.isoformat()}, headers=doc)
+    assert r.status_code == 200, r.text
+    assert r.json()["bookedAppointmentsInRange"] == 0
+    one = [x for x in requests.get(f"{BASE}/slots/leaves", headers=doc).json()
+           if x["startDate"] == day2.isoformat()]
+    assert len(one) == 1 and one[0]["endDate"] == day2.isoformat()
+
+
 def test_patient_cannot_create_secretary():
     r = requests.post(f"{BASE}/doctors/me/secretaries",
                       json={"firstName": "x", "lastName": "y", "username": "sec.x", "password": "Test@12345"},
