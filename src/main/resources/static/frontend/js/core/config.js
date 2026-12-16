@@ -26,10 +26,8 @@ const PAGES={
   sw:'pages/secretary/schedule.html',
   sp:'pages/secretary/profile.html',
 
-  md:'pages/admin/dashboard.html',
   mr:'pages/admin/requests.html',
   ma:'pages/admin/doctors.html',
-  mn:'pages/admin/stats.html',
   mp:'pages/admin/profile.html'
 };
 const ROOT=document.documentElement.dataset.root||'';
@@ -37,9 +35,9 @@ const PAGE=document.documentElement.dataset.page;
 
 const PUB=['home','login','reg','dreg','dst'];
 
-const OKV={p:['pd','ps','pk','pa','pn','pp'],d:['dd','da','dn','dt','dw','dpf','dm'],s:['sd','sa','sn','sw','sp'],m:['md','mr','ma','mn','mp']};
+const OKV={p:['pd','ps','pk','pa','pn','pp'],d:['dd','da','dn','dt','dw','dpf','dm'],s:['sd','sa','sn','sw','sp'],m:['mr','ma','mp']};
 
-const HOME_OF={p:'pd',d:'dd',s:'sd',m:'md'};
+const HOME_OF={p:'pd',d:'dd',s:'sd',m:'mr'};
 
 const ST={r:['رزروشده',''],d:['انجام‌شده','ok'],c:['لغوشده','e'],w:['در انتظار','w'],a:['فعال','ok'],x:['غیرفعال','n'],j:['ردشده','e']};
 
