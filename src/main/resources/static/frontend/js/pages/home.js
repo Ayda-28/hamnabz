@@ -1,4 +1,4 @@
 function renderPage() { renderCards(); }
-bindSearch();
-$('#search-go').addEventListener('click', () => $('#docs').scrollIntoView({ behavior: 'smooth' }));
-loadDoctors().catch(e => say(e.message, 'e')).finally(R);
+$('#search').value = S.q; bindSearch();
+$('#search-go').addEventListener('click', () => { clearTimeout(docTimer); searchDocs(true); $('#docs').scrollIntoView({ behavior: 'smooth' }); });
+searchDocs(true);
