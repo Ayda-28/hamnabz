@@ -247,6 +247,12 @@ def test_nfr14_appointment_list_is_paged_with_total_count_header():
     assert "X-Total-Count" in r.headers
 
 
+def test_nfr24_public_config_exposes_cancel_window_without_login():
+    r = requests.get(f"{BASE}/public/config")  # بدون توکن
+    assert r.status_code == 200
+    assert isinstance(r.json()["cancelMinHours"], int)
+
+
 def test_other_patient_cannot_cancel_my_appointment():
     a, b = new_patient(), new_patient()
     ha = {"Authorization": "Bearer " + login(a["phone"], a["password"]).json()["token"]}
