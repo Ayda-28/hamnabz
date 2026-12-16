@@ -1,5 +1,6 @@
 package com.example.demo.appointment.service;
 
+import com.example.demo.appointment.config.AppointmentRules;
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.domain.Appointment;
 import com.example.demo.schedule.domain.TimeSlot;
@@ -24,22 +25,22 @@ import java.time.LocalDateTime;
 @Service
 public class AppointmentQueryService {
 
-    /** FR-22: لغو توسط بیمار تا ۲۴ ساعت پیش از زمان نوبت. */
-    public static final long PATIENT_CANCEL_MIN_HOURS = 24;
-
     private final AppointmentRepository appointmentRepository;
     private final NotificationService notificationService;
     private final AuditLogService auditLogService;
     private final AppointmentCancellationService cancellationService;
+    private final AppointmentRules rules;
 
     public AppointmentQueryService(AppointmentRepository appointmentRepository,
             NotificationService notificationService,
             AuditLogService auditLogService,
-            AppointmentCancellationService cancellationService) {
+            AppointmentCancellationService cancellationService,
+            AppointmentRules rules) {
         this.appointmentRepository = appointmentRepository;
         this.notificationService = notificationService;
         this.auditLogService = auditLogService;
         this.cancellationService = cancellationService;
+        this.rules = rules;
     }
 
     // ---------------- بیمار
@@ -56,9 +57,9 @@ public class AppointmentQueryService {
         requireReserved(appointment);
 
         if (Duration.between(LocalDateTime.now(), appointment.getSlot().getStartAt()).toHours()
-                < PATIENT_CANCEL_MIN_HOURS) {
+                < rules.getPatientCancelMinHours()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "لغو نوبت فقط تا " + PATIENT_CANCEL_MIN_HOURS + " ساعت پیش از زمان آن ممکن است");
+                    "لغو نوبت فقط تا " + rules.getPatientCancelMinHours() + " ساعت پیش از زمان آن ممکن است");
         }
         cancellationService.cancel(appointment, userId, reason, SlotStatus.AVAILABLE, "PATIENT");
 

@@ -1,5 +1,6 @@
 package com.example.demo.appointment.service;
 
+import com.example.demo.appointment.config.AppointmentRules;
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.dto.StaffBookRequest;
 import com.example.demo.shared.exception.BusinessException;
@@ -25,9 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AppointmentService {
 
-    /** حداقل فاصله‌ی دو نوبت یک بیمار در یک روز (دقیقه). در مرحله‌ی NFR-24 به تنظیمات منتقل می‌شود. */
-    private static final long MIN_GAP_MINUTES = 60;
-
     /** پیام یکسان برای «کد ملی ناشناخته» و «موبایل ناهماهنگ» تا وجود بیماران فاش نشود. */
     private static final String PATIENT_NOT_FOUND =
             "بیماری با این مشخصات یافت نشد. بیمار باید ابتدا در سامانه ثبت‌نام کند.";
@@ -41,17 +39,20 @@ public class AppointmentService {
     private final PatientRepository patientRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final AppointmentRules rules;
 
     public AppointmentService(AppointmentRepository appointmentRepository,
                               TimeSlotRepository timeSlotRepository,
                               PatientRepository patientRepository,
                               UserRepository userRepository,
-                              NotificationService notificationService) {
+                              NotificationService notificationService,
+                              AppointmentRules rules) {
         this.appointmentRepository = appointmentRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.patientRepository = patientRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
+        this.rules = rules;
     }
 
     // ---------------- رزرو توسط خود بیمار
@@ -165,7 +166,7 @@ public class AppointmentService {
             }
             LocalDateTime other = existing.getSlot().getStartAt();
             boolean sameDay = other.toLocalDate().equals(slot.getStartAt().toLocalDate());
-            if (sameDay && Math.abs(Duration.between(other, slot.getStartAt()).toMinutes()) < MIN_GAP_MINUTES) {
+            if (sameDay && Math.abs(Duration.between(other, slot.getStartAt()).toMinutes()) < rules.getPatientConflictMinutes()) {
                 throw new BusinessException(HttpStatus.CONFLICT, clashMessage);
             }
         }

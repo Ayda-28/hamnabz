@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.example.demo.TestData;
+import com.example.demo.appointment.config.AppointmentRules;
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.dto.StaffBookRequest;
 import com.example.demo.shared.exception.BusinessException;
@@ -44,6 +45,7 @@ class AppointmentServiceTest {
     private UserRepository userRepository;
     private NotificationService notificationService;
     private AppointmentService service;
+    private AppointmentRules rules;
 
     private User doctorUser;
     private User patientUser;
@@ -58,8 +60,9 @@ class AppointmentServiceTest {
         patientRepository = mock(PatientRepository.class);
         userRepository = mock(UserRepository.class);
         notificationService = mock(NotificationService.class);
+        rules = new AppointmentRules(); // مقدارهای پیش‌فرض: ۲۴ ساعت و ۶۰ دقیقه
         service = new AppointmentService(appointmentRepository, timeSlotRepository,
-                patientRepository, userRepository, notificationService);
+                patientRepository, userRepository, notificationService, rules);
 
         doctorUser = TestData.user(70L, "سارا", "رضایی", "09120000007");
         patientUser = TestData.user(200L, "علی", "احمدی", PHONE);
@@ -312,7 +315,7 @@ class AppointmentServiceTest {
         assertEquals(HttpStatus.CONFLICT, ex.getStatus());
     }
 
-    // ---------------- مرز قانون فاصلهٔ یک‌ساعته (MIN_GAP_MINUTES = 60)
+    // ---------------- مرز قانون فاصلهٔ یک‌ساعته (patientConflictMinutes = 60)
 
     private void patientHasReservedAppointmentAt(LocalDateTime time) {
         TimeSlot other = TestData.slot(11L, doctor, time, SlotStatus.BOOKED);
@@ -358,5 +361,32 @@ class AppointmentServiceTest {
 
         assertEquals("RESERVED", view.status());
         assertEquals(SlotStatus.BOOKED, s.getStatus());
+    }
+
+    // ---------------- NFR-24: فاصلهٔ مجاز دو نوبت از تنظیمات می‌آید
+
+    @Test
+    void conflictGapComesFromRules_largerGapRejectsWhatDefaultAllows() {
+        rules.setPatientConflictMinutes(120);
+        LocalDateTime start = futureSlotTime();
+        slot(start, SlotStatus.AVAILABLE);
+        patientHasReservedAppointmentAt(start.minusMinutes(90)); // با ۶۰ دقیقه مجاز بود
+
+        var ex = assertThrows(BusinessException.class,
+                () -> service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE)));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+    }
+
+    @Test
+    void conflictGapComesFromRules_smallerGapAllowsWhatDefaultRejects() {
+        rules.setPatientConflictMinutes(30);
+        LocalDateTime start = futureSlotTime();
+        slot(start, SlotStatus.AVAILABLE);
+        patientHasReservedAppointmentAt(start.minusMinutes(45)); // با ۶۰ دقیقه رد می‌شد
+
+        AppointmentView view = service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE));
+
+        assertEquals("RESERVED", view.status());
     }
 }

@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.example.demo.TestData;
+import com.example.demo.appointment.config.AppointmentRules;
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.domain.Appointment;
 import com.example.demo.user.domain.Doctor;
@@ -43,6 +44,7 @@ class AppointmentQueryServiceTest {
     private AuditLogService audit;
     private AppointmentCancellationService cancellationService;
     private AppointmentQueryService service;
+    private AppointmentRules rules;
 
     private User doctorUser;
     private User patientUser;
@@ -61,8 +63,9 @@ class AppointmentQueryServiceTest {
         cancellationService = new AppointmentCancellationService(
                 appointmentRepository, timeSlotRepository, userRepository, audit);
 
+        rules = new AppointmentRules(); // مقدارهای پیش‌فرض: ۲۴ ساعت و ۶۰ دقیقه
         service = new AppointmentQueryService(
-                appointmentRepository, notificationService, audit, cancellationService);
+                appointmentRepository, notificationService, audit, cancellationService, rules);
 
         doctorUser = TestData.user(70L, "سارا", "رضایی", "09120000007");
         patientUser = TestData.user(200L, "علی", "احمدی", "09120000001");
@@ -319,5 +322,32 @@ class AppointmentQueryServiceTest {
 
         assertEquals(0, page.getTotalElements());
         assertTrue(page.getContent().isEmpty());
+    }
+
+    // ---------------- NFR-24: حداقل ساعت لغو از تنظیمات می‌آید
+
+    @Test
+    void cancelWindowComesFromRules_largerWindowRejectsWhatDefaultAllows() {
+        // ۳۰ ساعت مانده: با ۲۴ ساعت مجاز است، با ۴۸ ساعت نه
+        rules.setPatientCancelMinHours(48);
+        Appointment a = appointment(LocalDateTime.now().plusHours(30), AppointmentStatus.RESERVED);
+
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.cancelByPatient(50L, PATIENT_ID, USER_ID, null));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertTrue(ex.getReason().contains("48"));
+        assertEquals(AppointmentStatus.RESERVED, a.getStatus());
+    }
+
+    @Test
+    void cancelWindowComesFromRules_smallerWindowAllowsWhatDefaultRejects() {
+        // ۵ ساعت مانده: با ۲۴ ساعت رد می‌شود، با ۲ ساعت مجاز است
+        rules.setPatientCancelMinHours(2);
+        Appointment a = appointment(LocalDateTime.now().plusHours(5), AppointmentStatus.RESERVED);
+
+        service.cancelByPatient(50L, PATIENT_ID, USER_ID, null);
+
+        assertEquals(AppointmentStatus.CANCELLED, a.getStatus());
     }
 }
