@@ -160,6 +160,8 @@ public class AppointmentService {
 
     /** قانون تداخل را بررسی می‌کند، نوبت را می‌سازد و زمان را «رزروشده» می‌کند. */
     private Appointment reserve(Patient patient, TimeSlot slot, User bookedBy, String clashMessage) {
+        // قفل بیمار (بعد از قفل زمان، همیشه به همین ترتیب): درخواست‌های هم‌زمان یک بیمار پشت هم اجرا می‌شوند
+        patientRepository.findByIdForUpdate(patient.getId());
         for (Appointment existing : appointmentRepository.findByPatientIdOrderBySlotStartAtDesc(patient.getId())) {
             if (existing.getStatus() != AppointmentStatus.RESERVED) {
                 continue;

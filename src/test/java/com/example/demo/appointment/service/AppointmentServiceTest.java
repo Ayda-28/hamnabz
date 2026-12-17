@@ -161,6 +161,15 @@ class AppointmentServiceTest {
     }
 
     @Test
+    void bookingLocksPatientRowBeforeCheckingConflicts() {
+        slot(futureSlotTime(), SlotStatus.AVAILABLE);
+
+        service.bookByStaff(SECRETARY_USER_ID, DOCTOR_ID, request(NATIONAL_CODE, PHONE));
+
+        verify(patientRepository).findByIdForUpdate(PATIENT_ID);
+    }
+
+    @Test
     void patientWithAppointmentWithinOneHourIsRejected() {
         LocalDateTime start = futureSlotTime();
         slot(start, SlotStatus.AVAILABLE);
