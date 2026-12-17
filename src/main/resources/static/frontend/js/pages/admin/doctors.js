@@ -1,4 +1,3 @@
-const faD = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const STM = { PENDING: 'w', APPROVED: 'a', REJECTED: 'j', INACTIVE: 'x' };
 let list = [];
 
