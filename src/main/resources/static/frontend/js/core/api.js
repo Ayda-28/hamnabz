@@ -10,7 +10,7 @@ class ApiError extends Error {
 const getToken = () => sessionStorage.getItem(TOKEN_KEY);
 const setToken = t => { if (t) sessionStorage.setItem(TOKEN_KEY, t); else sessionStorage.removeItem(TOKEN_KEY); };
 
-async function api(path, { method = 'GET', body, auth = true, withTotal = false } = {}) {
+async function api(path, { method = 'GET', body, auth = true, withTotal = false, silent = false } = {}) {
     const headers = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (auth && getToken()) headers.Authorization = 'Bearer ' + getToken();
@@ -28,7 +28,7 @@ async function api(path, { method = 'GET', body, auth = true, withTotal = false 
         if (auth && (res.status === 401 || res.status === 403) && !(data && data.error)) {
             setToken(null);
             try { sessionStorage.removeItem('hn_session'); } catch (e) {}
-            location.replace(ROOT + PAGES.login);
+            if (!silent) location.replace(ROOT + PAGES.login);
         }
         throw new ApiError((data && data.error) || 'خطای ناشناخته (' + res.status + ')', res.status);
     }
