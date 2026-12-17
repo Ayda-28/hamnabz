@@ -71,7 +71,6 @@ function renderPage() {
   if (recordDenied || !recordPatient) return;
 
   $('#pt-name').textContent = recordPatient.name;
-  $('#pt-guest').hidden = true;
   const cancelled = recordAppt && recordAppt.st === 'c';
   $('#visit-form').hidden = cancelled;
   $('#visit-cancelled').hidden = !cancelled;

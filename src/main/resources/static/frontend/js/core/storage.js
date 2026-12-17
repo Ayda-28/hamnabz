@@ -2,13 +2,15 @@ const KD='hn_data',KS='hn_session';
 
 const ld=(st,k)=>{try{return JSON.parse(st.getItem(k)||'{}')}catch(e){return{}}};
 
-const D=Object.assign({docs:[],appts:[],reqs:[],notes:[],pts:[],secs:[],avail:[],vac:[],admin:{n:'مدیر سامانه',u:'admin'}},ld(localStorage,KD));
-D.admin={n:'مدیر سامانه',u:(D.admin&&D.admin.u)||'admin'};
-D.vac = [];
+// دادهٔ قدیمی ماک (نسخه‌های قبلی) از مرورگر پاک می‌شود
+try{localStorage.removeItem(KD)}catch(e){}
+
+// D فقط کش حافظه‌ای دادهٔ سرور است و ذخیره نمی‌شود؛ هر صفحه خودش آن را بارگذاری می‌کند
+const D={docs:[],appts:[],notes:[],avail:[],vac:[]};
 const _s=ld(sessionStorage,KS);
-const S=Object.assign({did:null,ap:null,role:null,me:null,sec:null,v:PAGE,q:'',doc:null,day:0,slot:null,tab:'a',m:null,msg:null,next:null,pt:null},_s,{m:null});
-D.vac = [];
-S.me=_s.meo||D.pts.find(p=>p.id==_s.me)||null;
-S.sec=_s.seco||null;
-function save(){try{localStorage.setItem(KD,JSON.stringify(D));sessionStorage.setItem(KS,JSON.stringify(Object.assign({},S,{m:null,meo:S.me,me:S.me&&S.me.id,sec:S.sec&&S.sec.u,seco:S.sec})))}catch(e){}}
+const S=Object.assign({did:null,role:null,name:'',un:'',docName:'',v:PAGE,q:'',doc:null,day:0,slot:null,tab:'a',m:null,msg:null,next:null,pt:null},_s,{m:null});
+S.me=_s.meo||null;
+if(S.me)delete S.me.pw;
+['ap','sec','seco','meo'].forEach(k=>delete S[k]);   // باقی‌ماندهٔ نشست‌های قدیمی
+function save(){try{sessionStorage.setItem(KS,JSON.stringify(Object.assign({},S,{m:null,meo:S.me,me:undefined})))}catch(e){}}
 addEventListener('pagehide',save);

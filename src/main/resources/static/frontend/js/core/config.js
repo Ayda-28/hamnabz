@@ -27,15 +27,14 @@ const PAGES={
   sp:'pages/secretary/profile.html',
 
   mr:'pages/admin/requests.html',
-  ma:'pages/admin/doctors.html',
-  mp:'pages/admin/profile.html'
+  ma:'pages/admin/doctors.html'
 };
 const ROOT=document.documentElement.dataset.root||'';
 const PAGE=document.documentElement.dataset.page;
 
 const PUB=['home','login','reg','dreg','dst'];
 
-const OKV={p:['pd','ps','pk','pa','pn','pp'],d:['dd','da','dn','dt','dw','dpf','dm'],s:['sd','sa','sn','sw','sp'],m:['mr','ma','mp']};
+const OKV={p:['pd','ps','pk','pa','pn','pp'],d:['dd','da','dn','dt','dw','dpf','dm'],s:['sd','sa','sn','sw','sp'],m:['mr','ma']};
 
 const HOME_OF={p:'pd',d:'dd',s:'sd',m:'mr'};
 

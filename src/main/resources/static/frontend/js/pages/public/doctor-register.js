@@ -13,12 +13,8 @@ async function sendReq() {
     clinicName: g('b5'), clinicAddress: g('b6'), experienceYears: Number(en(g('b7'))), education: g('b8') };
   try { await api('/auth/register/doctor', { method: 'POST', body, auth: false }); }
   catch (e) { say(e.message, 'e'); return R(); }
-  // برای نمایش صفحهٔ «وضعیت درخواست» بدون ورود
-  const q = { id: Date.now(), n: g('b1'), no: body.medicalLicenseNo, sp: body.specialty, ph: body.phone, cl: body.clinicName,
-    ad: body.clinicAddress, ex: g('b7'), ed: body.education, u: body.username, st: 'w', dt: now() };
-  D.reqs = [q]; S.ap = q.id;
-  say('درخواست شما ثبت شد و در انتظار بررسی مدیر است.');
-  redirect('dst');
+  say('درخواست شما ثبت شد و در انتظار بررسی مدیر است. برای دیدن وضعیت درخواست وارد شوید.');
+  redirect('login');
 }
 $('#send-req').addEventListener('click', sendReq);
 R();

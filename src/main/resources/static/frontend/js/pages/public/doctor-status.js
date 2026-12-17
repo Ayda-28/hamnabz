@@ -1,31 +1,34 @@
-/* صفحهٔ «وضعیت درخواست پزشک» */
-function renderPage() {
-    const q = D.reqs.find(x => x.id == S.ap) || D.reqs[0];
-    if (!q) { redirect('login'); return; }
+/* صفحهٔ «وضعیت درخواست پزشک»: وضعیت از GET /doctors/me خوانده می‌شود */
+const STATUS = { PENDING: 'w', APPROVED: 'a', REJECTED: 'j' };
+let req = null;
 
-    document.querySelectorAll('[data-state]').forEach(e => { e.hidden = e.dataset.state !== q.st; });
+function renderPage() {
+    const st = req ? STATUS[req.approvalStatus] : null;
+    document.querySelectorAll('[data-state]').forEach(e => { e.hidden = e.dataset.state !== st; });
+    $('#enter-panel').hidden = st !== 'a';
+    $('#new-req').hidden = st !== 'j';
+    if (!req) return;
 
     const rt = $('#reject-text');
     if (rt) {
-        rt.textContent = rt.dataset.before + (q.reason ? ' دلیل: ' + q.reason + '.' : '') + ' ' + rt.dataset.after;
+        rt.textContent = rt.dataset.before + (req.rejectionReason ? ' دلیل: ' + req.rejectionReason + '.' : '') + ' ' + rt.dataset.after;
     }
 
+    const d = mapDoctor(req), u = req.user || {};
     const rows = [
-        ['نام', q.n], ['شماره نظام پزشکی', q.no], ['تخصص', q.sp], ['شماره تماس', q.ph],
-        ['نام مطب', q.cl], ['نشانی مطب', q.ad], ['سابقه کار (سال)', q.ex], ['تحصیلات', q.ed],
-        ['تاریخ ثبت', q.dt]
+        ['نام', d.n], ['شماره نظام پزشکی', d.no], ['تخصص', d.sp], ['شماره تماس', u.phone || '—'],
+        ['نام مطب', d.cl], ['نشانی مطب', d.ad], ['سابقه کار (سال)', d.ex], ['تحصیلات', d.ed],
+        ['تاریخ ثبت', req.createdAt ? faDate(req.createdAt) : '—']
     ];
     $('#req-info').innerHTML = rows
         .map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
-
-    $('#enter-panel').hidden = q.st !== 'a';
-    $('#new-req').hidden = q.st !== 'j';
 }
 
 $('#enter-panel').addEventListener('click', () => {
-    const q = D.reqs.find(x => x.id == S.ap) || D.reqs[0];
-    if (!q || q.st !== 'a' || !getToken()) { redirect('login'); return; }
-    S.did = q.did || q.id; S.role = 'd';
+    if (!req || req.approvalStatus !== 'APPROVED' || !getToken()) { redirect('login'); return; }
+    S.did = req.id; S.name = mapDoctor(req).n; S.role = 'd';
     redirect(HOME_OF.d);
 });
+
 R();
+api('/doctors/me').then(d => { req = d; }).catch(e => say(e.message, 'e')).finally(R);

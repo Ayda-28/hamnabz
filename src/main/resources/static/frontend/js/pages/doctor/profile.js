@@ -6,6 +6,7 @@ const splitName = full => {
 async function loadMyProfile() {
   const m = mapDoctor(await api('/doctors/me'));
   D.docs = D.docs.filter(x => x.id != m.id).concat(m);
+  S.name = m.n;
 }
 
 function renderPage() {

@@ -23,6 +23,7 @@ async function loadAccount() {
   try {
     const me = await api('/patients/me');
     Object.assign(S.me, { n: me.firstName + ' ' + me.lastName, nc: me.nationalCode, ph: me.phone });
+    S.name = S.me.n;
     R();
   } catch (error) {
     say(error.message || 'دریافت اطلاعات حساب ناموفق بود.', 'e');
@@ -359,6 +360,7 @@ $('#save-account').addEventListener('click',async()=>{
   try{
     const r=await api('/patients/me',{method:'PUT',body:{firstName,lastName,nationalCode:nc,phone:ph}});
     Object.assign(S.me,{n:r.firstName+' '+r.lastName,nc:r.nationalCode,ph:r.phone});
+    S.name=S.me.n;
   }catch(e){return err(e.message)}
   say('تغییرات ذخیره شد.');R()});
 $('#delete-account').addEventListener('click',()=>M('درخواست حذف حساب',tpl('tpl-delete'),async()=>{
@@ -366,7 +368,7 @@ $('#delete-account').addEventListener('click',()=>M('درخواست حذف حس�
   try{
     await api('/patients/me',{method:'DELETE',body:{password:$('#pp').value}});
   }catch(e){S.m=null;say(e.message,'e');return R()}
-  setToken(null);S.m=null;S.role=null;S.me=null;
+  setToken(null);S.m=null;forget();
   say('حساب شما غیرفعال شد.');redirect('login')},'d'));
 R();
 if (S.tab === 'a') {

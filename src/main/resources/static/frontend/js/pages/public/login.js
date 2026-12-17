@@ -1,4 +1,3 @@
-/* منشی فعلاً با دادهٔ محلی (قدیمی) وارد می‌شود تا وقتی به API وصل شود */
 async function login() {
   if (!chk(['un', 'pw'])) { say('نام کاربری و رمز عبور را وارد کنید.', 'e'); R(); $('#un').value = ''; return; }
   const sel = $('#rl').value, u = en($('#un').value.trim()), pw = $('#pw').value;
@@ -12,36 +11,22 @@ async function login() {
     say('نقش انتخاب‌شده با نوع حساب شما یکی نیست.', 'e'); return R();
   }
   setToken(r.token);
+  forget();
+  S.name = r.fullName; S.un = u; S.did = r.doctorId;
 
   try {
     if (sel == 'p') {
       const me = await api('/patients/me');
       S.me = { id: me.id, n: me.firstName + ' ' + me.lastName, nc: me.nationalCode, ph: me.phone };
+      S.name = S.me.n;
       S.role = 'p';
       if (S.next) { S.doc = S.next; S.next = null; return redirect('pk'); }
       return redirect(HOME_OF.p);
     }
-    if (sel == 'd') {
-      const doc = await api('/doctors/me');
-      const q = { id: doc.id, did: doc.id, n: 'دکتر ' + doc.user.firstName + ' ' + doc.user.lastName, no: doc.medicalLicenseNo,
-        sp: doc.specialty, ph: doc.user.phone, cl: doc.clinicName, ad: doc.clinicAddress,
-        ex: doc.experienceYears, ed: doc.education, dt: faDate(doc.createdAt),
-        at: doc.reviewedAt ? faDate(doc.reviewedAt) : '', reason: doc.rejectionReason || '',
-        st: { PENDING: 'w', APPROVED: 'a', REJECTED: 'j', INACTIVE: 'x' }[r.approvalStatus] };
-      D.reqs = [q]; S.ap = q.id; S.did = doc.id;
-      await loadDoctors();                       // برای نمایش نام پزشک در بالای پنل
-      if (q.st == 'a') { q.seen = 1; S.role = 'd'; return redirect(HOME_OF.d); }
-      return redirect('dst');
-    }
-    if (sel == 's') {
-      S.sec = { u, n: r.fullName, did: r.doctorId, on: 1 };
-      S.did = r.doctorId; S.role = 's';
-      await loadDoctors();
-      return redirect(HOME_OF.s);
-    }
-    // مدیر
-    D.admin = { n: 'مدیر سامانه', u };
-    S.role = 'm'; return redirect(HOME_OF.m);
+    // پزشک تأییدنشده فقط صفحهٔ وضعیت درخواست را می‌بیند
+    if (sel == 'd' && r.approvalStatus !== 'APPROVED') return redirect('dst');
+    S.role = sel;
+    return redirect(HOME_OF[sel]);
   } catch (e) { setToken(null); say(e.message, 'e'); return R(); }
 }
 $('#login-btn').addEventListener('click', login);

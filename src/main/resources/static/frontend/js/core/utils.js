@@ -4,14 +4,15 @@ const on=(evt,sel,fn)=>document.addEventListener(evt,e=>{const t=e.target.closes
 const en=s=>String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)),now=()=>{try{return new Date().toLocaleString('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
 const today=()=>now().split(/[،,]/)[0].trim();
 
-const who=r=>r=='p'?S.me.n+' · بیمار':r=='d'?dn(S.did).n+' · پزشک':r=='s'?S.sec.n+' · منشی ('+dn(S.did).n+')':D.admin.n+' · مدیر سامانه';
+const drName=n=>!n||n.startsWith('دکتر')?n||'':'دکتر '+n;
+const who=r=>r=='p'?S.name+' · بیمار':r=='d'?drName(S.name)+' · پزشک':r=='s'?S.name+' · منشی'+(S.docName?' ('+S.docName+')':''):(S.name||'مدیر سامانه')+' · مدیر سامانه';
 
 const nc=()=>D.notes.filter(n=>n[2]==(S.me||{}).id).length;
 
 
 const accDocs=()=>{const rev=S.me.rev||[],m=new Map();D.appts.filter(a=>a.pid==S.me.id&&a.acc&&a.st!='c').forEach(a=>{if(a.st=='r'||!m.has(a.doc))m.set(a.doc,a.st=='r'?'نوبت آینده':'سابقه ویزیت')});return[...m].map(([id,why])=>[id,why,!rev.includes(id)])};
 
-const tg=k=>`<span class="tg ${ST[k][1]}">${ST[k][0]}</span>`,dn=id=>D.docs.find(d=>d.id==id)||{n:''};
+const tg=k=>`<span class="tg ${ST[k][1]}">${ST[k][0]}</span>`,dn=id=>D.docs.find(d=>d.id==id)||{n:'',sp:'',cl:'',ad:'',ex:'',ed:'',no:'',tel:'',bio:'',fl:[],sv:[]};
 
 const T=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r||`<tr><td colspan="${h.length}" style="text-align:center;color:var(--m)">موردی وجود ندارد</td></tr>`}</table></div>`;
 const fill=(id,r)=>{const b=$('#'+id);b.innerHTML=r||`<tr><td colspan="${b.closest('table').querySelectorAll('th').length}" style="text-align:center;color:var(--m)">موردی وجود ندارد</td></tr>`};
@@ -52,15 +53,4 @@ const vMsg={
     nc:v=>validNc(v)?'':(/^\d{10}$/.test(en(v))?'کد ملی نامعتبر است.':'کد ملی باید ۱۰ رقم و فقط عدد باشد.'),
     ph:v=>/^09\d{9}$/.test(en(v))?'':'شماره تماس باید ۱۱ رقم باشد و با ۰۹ شروع شود.',
     pw:v=>v.length<8?'رمز عبور باید حداقل ۸ کاراکتر باشد.':''
-};
-
-
-
-const uq={
-    nc:(v,skip={})=>D.pts.some(p=>p.id!=skip.pt&&en(p.nc)==en(v))?'این کد ملی برای حساب دیگری ثبت شده است.':'',
-    ph:(v,skip={})=>D.pts.some(p=>p.id!=skip.pt&&en(p.ph)==en(v))||D.docs.some(d=>d.id!=skip.doc&&en(d.tel||'')==en(v))||D.reqs.some(q=>q.st=='w'&&q.id!=skip.req&&en(q.ph)==en(v))?'این شماره تماس برای حساب دیگری ثبت شده است.':'',
-
-
-    un:(v,self)=>{const k=en(v).trim().toLowerCase(),is=u=>en(u||'').trim().toLowerCase()==k;return is(D.admin.u)&&self!==D.admin||D.secs.some(z=>z!==self&&is(z.u))||D.reqs.some(q=>q!==self&&is(q.u))?'این نام کاربری قبلاً استفاده شده است.':''},
-    no:(v,skip={})=>D.docs.some(d=>d.id!=skip.doc&&en(d.no||'')==en(v))||D.reqs.some(q=>q.st=='w'&&q.id!=skip.req&&en(q.no)==en(v))?'این شماره نظام پزشکی قبلاً ثبت شده است.':''
 };

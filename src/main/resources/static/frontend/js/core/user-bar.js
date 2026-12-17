@@ -1,9 +1,6 @@
 function userName() {
-  if (S.role === 'p' && S.me) return S.me.n;
-  if (S.role === 's' && S.sec) return S.sec.n;
-  if (S.role === 'd' && S.did) return dn(S.did).n;
-  if (S.role === 'm') return D.admin.n;
-  return '';
+  if (!S.role) return '';
+  return S.role === 'd' ? drName(S.name) : S.name;
 }
 
 function renderUserBar() {
@@ -31,14 +28,13 @@ async function restoreSession() {
       S.me = { id: p.id, n: p.firstName + ' ' + p.lastName, nc: p.nationalCode, ph: p.phone };
     } else if (role === 'd' || role === 's') {
       S.did = me.doctorId;
-      if (role === 's') S.sec = { n: me.fullName, did: me.doctorId, on: 1 };
-      else D.docs = D.docs.filter(d => d.id != me.doctorId).concat({
-        id: me.doctorId, n: me.fullName.startsWith('دکتر') ? me.fullName : 'دکتر ' + me.fullName,
-        sp: '', cl: '', ad: '', ex: 0, ed: '', no: '', tel: '', bio: '', fl: [], sv: [], st: 'a' });
-    } else D.admin = { n: me.fullName || 'مدیر سامانه', u: D.admin.u };
+      // پزشک تأییدنشده وارد پنل نمی‌شود
+      if (role === 'd' && (await api('/doctors/me', { silent: true })).approvalStatus !== 'APPROVED') return;
+    }
+    S.name = me.fullName;
     S.role = role;
   } catch (e) {
-    setToken(null); S.role = null; S.me = null; S.sec = null;
+    setToken(null); forget();
   }
   save(); renderUserBar();
 }

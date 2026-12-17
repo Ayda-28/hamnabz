@@ -7,7 +7,8 @@ async function loadDoctors() {
     id: d.id,
     n: d.fullName,
     st: STM[d.approvalStatus] || 'w',
-    why: d.approvalStatus === 'INACTIVE' ? (d.deactivationReason || '') : ''
+    why: d.approvalStatus === 'INACTIVE' ? (d.deactivationReason || '')
+   : d.approvalStatus === 'REJECTED' ? (d.rejectionReason || ''): ''
   }));
 }
 

@@ -10,8 +10,9 @@ on('click','#modal-cancel',()=>{S.m=null;R()});
 function R(){if(REDIRECTING)return;save();renderAlert();renderModal();if(typeof renderPage=='function')renderPage();if(typeof renderLayout=='function')renderLayout()}
 
 function redirect(v){S.v=v;REDIRECTING=true;save();location.href=ROOT+PAGES[v]}
-function out(){setToken(null);S.role=null;S.v='home';S.msg=null;redirect('home')}
+const forget=()=>{S.role=null;S.me=null;S.did=null;S.name='';S.un='';S.docName=''};
+function out(){setToken(null);forget();S.v='home';S.msg=null;redirect('home')}
 on('click','[data-close-alert]',()=>{S.msg=null;R()});
 on('click','[data-go]',()=>{S.msg=null;save()});
 on('click','[data-nav]',t=>{S.msg=null;S.m=null;S.tab='a';if(t.hasAttribute('data-reset-slot'))S.slot=null;save()});
-on('click','[data-logout]',(t,e)=>{setToken(null);if(t.tagName=='A'){S.role=null;S.v='home';S.msg=null;save()}else{e.preventDefault();out()}});
+on('click','[data-logout]',(t,e)=>{setToken(null);if(t.tagName=='A'){forget();S.v='home';S.msg=null;save()}else{e.preventDefault();out()}});
