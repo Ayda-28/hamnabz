@@ -111,6 +111,18 @@ class PatientServiceTest {
     }
 
     @Test
+    void updateProfileWithPhoneOfAnotherUserIsConflict() {
+        when(users.existsByPhone("09129999999")).thenReturn(true);
+
+        var ex = assertThrows(BusinessException.class,
+                () -> service.updateProfile(10L, request("1234567890")));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        verify(users, never()).save(any());
+        verify(patients, never()).save(any());
+    }
+
+    @Test
     void updateProfileOfUnknownPatientIsNotFound() {
         when(patients.findByUserId(99L)).thenReturn(Optional.empty());
 

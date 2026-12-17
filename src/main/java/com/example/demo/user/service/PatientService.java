@@ -60,6 +60,11 @@ public class PatientService {
             }
         }
 
+        if (request.getPhone() != null && !request.getPhone().equals(user.getPhone())
+                && userRepository.existsByPhone(request.getPhone())) {
+            throw new BusinessException(HttpStatus.CONFLICT, "شماره موبایل تکراری است");
+        }
+
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
         user.setPhone(request.getPhone());
