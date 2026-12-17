@@ -15,3 +15,5 @@
 .au{max-width:480px;margin:36px auto;padding:0 16px}.au-wide{max-width:640px}.au-mid{max-width:600px}
 
 @media(max-width:700px){.hero{margin:0;border-radius:0 0 22px 22px;padding:36px 20px 120px}.hero h1{font-size:28px}.art{display:none}.hd nav{display:none}.sr{flex-wrap:wrap;left:12px;right:12px;bottom:-70px}.st{grid-template-columns:1fr 1fr;margin-top:100px}.cta{margin:30px 14px;padding:22px}}
+
+.ub{display:flex;align-items:center;gap:12px}.ub-name{font-weight:700;color:var(--n)}
