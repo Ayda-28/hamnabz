@@ -1,5 +1,6 @@
-package com.example.demo.user.service;
+package com.example.demo.auth.service;
 
+import com.example.demo.user.service.ConsentService;
 import com.example.demo.shared.exception.BusinessException;
 import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.domain.Patient;
@@ -10,9 +11,9 @@ import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.repository.UserRepository;
-import com.example.demo.shared.security.JwtService;
-import com.example.demo.user.dto.LoginRequest;
-import com.example.demo.user.dto.LoginResponse;
+import com.example.demo.auth.security.JwtService;
+import com.example.demo.auth.dto.LoginRequest;
+import com.example.demo.auth.dto.LoginResponse;
 import com.example.demo.user.dto.RegisterRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;

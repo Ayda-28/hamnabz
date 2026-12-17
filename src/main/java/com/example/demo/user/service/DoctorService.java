@@ -31,6 +31,12 @@ public class DoctorService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /** پروفایل پزشک بر اساس users.id؛ اگر نباشد ۴۰۴. */
+    public Doctor getByUserId(Long userId) {
+        return doctorRepository.findByUserId(userId)
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
+    }
+
     @Transactional
     public Doctor updateProfile(Long userId, DoctorProfileUpdateRequest request) {
         Doctor doctor = doctorRepository.findByUserId(userId)

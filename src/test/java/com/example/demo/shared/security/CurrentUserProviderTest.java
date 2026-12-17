@@ -150,4 +150,66 @@ class CurrentUserProviderTest {
         when(secretaries.findByUserId(5L)).thenReturn(Optional.empty());
         assertStatus(HttpStatus.FORBIDDEN, provider::currentSecretaryDoctorId);
     }
+
+    private Doctor approvedDoctor() {
+        return TestData.doctor(10L, TestData.user(1L, "علی", "رحیمی", "09130000001"), "قلب");
+    }
+
+    private void secretaryOf(Doctor doctor) {
+        Secretary secretary = new Secretary();
+        secretary.setDoctor(doctor);
+        when(doctors.findByUserId(5L)).thenReturn(Optional.empty());
+        when(secretaries.findByUserId(5L)).thenReturn(Optional.of(secretary));
+        if (doctor != null) {
+            when(doctors.findById(doctor.getId())).thenReturn(Optional.of(doctor));
+        }
+    }
+
+    @Test
+    void currentStaffDoctorId_forApprovedDoctor_returnsOwnId() {
+        authenticateAs("5");
+        when(doctors.findByUserId(5L)).thenReturn(Optional.of(approvedDoctor()));
+        assertEquals(10L, provider.currentStaffDoctorId());
+        verifyNoInteractions(secretaries);
+    }
+
+    @Test
+    void currentStaffDoctorId_forPendingDoctor_isForbidden() {
+        authenticateAs("5");
+        Doctor doctor = approvedDoctor();
+        doctor.setApprovalStatus(ApprovalStatus.PENDING);
+        when(doctors.findByUserId(5L)).thenReturn(Optional.of(doctor));
+        assertStatus(HttpStatus.FORBIDDEN, provider::currentStaffDoctorId);
+    }
+
+    @Test
+    void currentStaffDoctorId_forSecretary_returnsHerDoctorsId() {
+        authenticateAs("5");
+        secretaryOf(approvedDoctor());
+        assertEquals(10L, provider.currentStaffDoctorId());
+    }
+
+    @Test
+    void currentStaffDoctorId_forSecretaryOfUnapprovedDoctor_isForbidden() {
+        authenticateAs("5");
+        Doctor doctor = approvedDoctor();
+        doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
+        secretaryOf(doctor);
+        assertStatus(HttpStatus.FORBIDDEN, provider::currentStaffDoctorId);
+    }
+
+    @Test
+    void currentStaffDoctorId_forSecretaryWithoutDoctor_isForbidden() {
+        authenticateAs("5");
+        secretaryOf(null);
+        assertStatus(HttpStatus.FORBIDDEN, provider::currentStaffDoctorId);
+    }
+
+    @Test
+    void currentStaffDoctorId_forOtherUser_isForbidden() {
+        authenticateAs("5");
+        when(doctors.findByUserId(5L)).thenReturn(Optional.empty());
+        when(secretaries.findByUserId(5L)).thenReturn(Optional.empty());
+        assertStatus(HttpStatus.FORBIDDEN, provider::currentStaffDoctorId);
+    }
 }

@@ -1,5 +1,5 @@
 
-package com.example.demo.shared.security;
+package com.example.demo.auth.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

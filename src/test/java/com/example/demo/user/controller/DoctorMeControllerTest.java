@@ -3,20 +3,19 @@ package com.example.demo.user.controller;
 import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.User;
 import com.example.demo.user.ApprovalStatus;
-import com.example.demo.repository.DoctorRepository;
+import com.example.demo.shared.exception.BusinessException;
 import com.example.demo.shared.security.CurrentUserProvider;
-import com.example.demo.shared.security.CustomUserDetailsService;
-import com.example.demo.shared.security.JwtService;
+import com.example.demo.auth.security.CustomUserDetailsService;
+import com.example.demo.auth.security.JwtService;
 import com.example.demo.user.service.DoctorService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -32,9 +31,6 @@ class DoctorMeControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
-
-    @MockitoBean
-    private DoctorRepository doctorRepository;
 
     @MockitoBean
     private DoctorService doctorService;
@@ -62,7 +58,7 @@ class DoctorMeControllerTest {
         doctor.setApprovalStatus(ApprovalStatus.APPROVED);
 
         when(currentUserProvider.currentUserId()).thenReturn(1L);
-        when(doctorRepository.findByUserId(1L)).thenReturn(Optional.of(doctor));
+        when(doctorService.getByUserId(1L)).thenReturn(doctor);
 
         mockMvc.perform(get("/api/doctors/me"))
                 .andExpect(status().isOk())
@@ -74,7 +70,8 @@ class DoctorMeControllerTest {
     @WithMockUser(roles = "DOCTOR")
     void testGetMe_WhenDoctorNotFound_ShouldReturnError() throws Exception {
         when(currentUserProvider.currentUserId()).thenReturn(1L);
-        when(doctorRepository.findByUserId(1L)).thenReturn(Optional.empty());
+        when(doctorService.getByUserId(1L))
+                .thenThrow(new BusinessException(HttpStatus.NOT_FOUND, "پزشک یافت نشد"));
 
         // نبود پروفایل پزشک: BusinessException با وضعیت 404.
         mockMvc.perform(get("/api/doctors/me"))

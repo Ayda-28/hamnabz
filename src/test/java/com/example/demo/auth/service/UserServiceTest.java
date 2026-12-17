@@ -1,5 +1,6 @@
-package com.example.demo.user.service;
+package com.example.demo.auth.service;
 
+import com.example.demo.user.service.ConsentService;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -17,8 +18,8 @@ import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.repository.UserRepository;
-import com.example.demo.shared.security.JwtService;
-import com.example.demo.user.dto.LoginRequest;
+import com.example.demo.auth.security.JwtService;
+import com.example.demo.auth.dto.LoginRequest;
 import com.example.demo.user.dto.RegisterRequest;
 import java.time.LocalDateTime;
 import java.util.Optional;

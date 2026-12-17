@@ -1,4 +1,4 @@
-package com.example.demo.user.controller;
+package com.example.demo.auth.controller;
 
 import com.example.demo.shared.security.RestAuthenticationEntryPoint;
 import com.example.demo.shared.security.SecurityConfiguration;
@@ -8,10 +8,11 @@ import com.example.demo.repository.DoctorRepository;
 import com.example.demo.repository.SecretaryRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.shared.security.CurrentUserProvider;
-import com.example.demo.shared.security.CustomUserDetailsService;
-import com.example.demo.shared.security.JwtService;
+import com.example.demo.auth.security.CustomUserDetailsService;
+import com.example.demo.auth.security.JwtService;
 import com.example.demo.user.service.DoctorService;
-import com.example.demo.user.service.UserService;
+import com.example.demo.auth.service.UserService;
+import com.example.demo.auth.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -31,7 +32,7 @@ import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.domain.Secretary;
 
 @WebMvcTest(AuthController.class)
-@Import({SecurityConfiguration.class, RestAuthenticationEntryPoint.class}) // استفاده از نسخه واقعی EntryPoint
+@Import({SecurityConfiguration.class, RestAuthenticationEntryPoint.class, AuthService.class}) // استفاده از نسخه واقعی EntryPoint
 class AuthControllerTest {
 
     @Autowired

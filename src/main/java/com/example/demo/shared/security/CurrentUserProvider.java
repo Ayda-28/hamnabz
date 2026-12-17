@@ -70,6 +70,29 @@ public class CurrentUserProvider {
         return doctor.getId();
     }
 
+    /**
+     * شناسه‌ی پزشکی که کاربر واردشده از طرف او کار می‌کند: خودِ پزشک، یا پزشکِ منشی.
+     * در هر دو حالت پزشک باید تأییدشده باشد، وگرنه ۴۰۳.
+     */
+    public Long currentStaffDoctorId() {
+        Long userId = currentUserId();
+
+        Doctor doctor = doctorRepository.findByUserId(userId).orElse(null);
+        if (doctor != null) {
+            requireApproved(doctor);
+            return doctor.getId();
+        }
+
+        Secretary secretary = secretaryRepository.findByUserId(userId).orElse(null);
+        if (secretary != null && secretary.getDoctor() != null) {
+            Doctor secretaryDoctor = doctorRepository.findById(secretary.getDoctor().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "پزشک مرتبط یافت نشد"));
+            requireApproved(secretaryDoctor);
+            return secretaryDoctor.getId();
+        }
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "شما به پنل پزشک دسترسی ندارید");
+    }
+
     private void requireApproved(Doctor doctor) {
         if (doctor.getApprovalStatus() != ApprovalStatus.APPROVED) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "حساب پزشک هنوز تأیید نشده است");

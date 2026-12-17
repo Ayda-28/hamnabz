@@ -1,11 +1,11 @@
-package com.example.demo.user.controller;
+package com.example.demo.access.controller;
 
 import com.example.demo.shared.security.CurrentUserProvider;
 import com.example.demo.user.dto.AccessDoctorView;
 import com.example.demo.user.dto.PatientProfileRequest;
 import com.example.demo.user.dto.PatientProfileResponse;
-import com.example.demo.user.service.AccessDoctorService;
-import com.example.demo.user.service.AccessRevocationService;
+import com.example.demo.access.service.AccessDoctorService;
+import com.example.demo.access.service.AccessRevocationService;
 import com.example.demo.user.service.PatientService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;

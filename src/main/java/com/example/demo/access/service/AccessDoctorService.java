@@ -1,4 +1,4 @@
-package com.example.demo.user.service;
+package com.example.demo.access.service;
 
 import com.example.demo.user.domain.AccessRevocation;
 import com.example.demo.appointment.domain.Appointment;

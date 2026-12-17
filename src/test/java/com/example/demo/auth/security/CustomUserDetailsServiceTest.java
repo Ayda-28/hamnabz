@@ -1,4 +1,4 @@
-package com.example.demo.shared.security;
+package com.example.demo.auth.security;
 
 import com.example.demo.TestData;
 import com.example.demo.user.User;

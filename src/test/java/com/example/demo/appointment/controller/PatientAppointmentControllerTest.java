@@ -12,8 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.demo.appointment.dto.AppointmentView;
 import com.example.demo.appointment.service.AppointmentQueryService;
 import com.example.demo.shared.security.CurrentUserProvider;
-import com.example.demo.shared.security.CustomUserDetailsService;
-import com.example.demo.shared.security.JwtService;
+import com.example.demo.auth.security.CustomUserDetailsService;
+import com.example.demo.auth.security.JwtService;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
