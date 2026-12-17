@@ -32,10 +32,10 @@ public class AppointmentQueryService {
     private final AppointmentRules rules;
 
     public AppointmentQueryService(AppointmentRepository appointmentRepository,
-            NotificationService notificationService,
-            AuditLogService auditLogService,
-            AppointmentCancellationService cancellationService,
-            AppointmentRules rules) {
+                                   NotificationService notificationService,
+                                   AuditLogService auditLogService,
+                                   AppointmentCancellationService cancellationService,
+                                   AppointmentRules rules) {
         this.appointmentRepository = appointmentRepository;
         this.notificationService = notificationService;
         this.auditLogService = auditLogService;
@@ -82,6 +82,10 @@ public class AppointmentQueryService {
 
         switch (newStatus) {
             case "COMPLETED" -> {
+                if (!rules.canComplete(appointment.getSlot().getStartAt(), LocalDateTime.now())) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "هنوز زمان این نوبت نرسیده و نمی‌توان آن را انجام‌شده کرد");
+                }
                 appointment.setStatus(AppointmentStatus.COMPLETED);
                 appointmentRepository.save(appointment);
                 auditLogService.log(userId, appointment.getPatient().getId(),
@@ -97,7 +101,7 @@ public class AppointmentQueryService {
                         "APPOINTMENT_CANCELLED", "نوبت شما توسط پزشک لغو شد");
             }
             default ->
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "وضعیت نامعتبر است");
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "وضعیت نامعتبر است");
         }
     }
 

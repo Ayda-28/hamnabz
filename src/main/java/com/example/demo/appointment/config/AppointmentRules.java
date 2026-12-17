@@ -18,6 +18,22 @@ public class AppointmentRules {
     /** حداقل فاصله‌ی دو نوبت یک بیمار در یک روز (دقیقه). */
     private long patientConflictMinutes = 60;
 
+    /** پزشک حداکثر این‌قدر دقیقه پیش از شروع نوبت می‌تواند آن را «انجام‌شده» کند یا ویزیت ثبت کند. */
+    private long completeEarlyMinutes = 60;
+
+    public long getCompleteEarlyMinutes() {
+        return completeEarlyMinutes;
+    }
+
+    public void setCompleteEarlyMinutes(long completeEarlyMinutes) {
+        this.completeEarlyMinutes = completeEarlyMinutes;
+    }
+
+    /** آیا زمان شروع نوبت آن‌قدر نزدیک (یا گذشته) است که بتوان آن را انجام‌شده کرد؟ */
+    public boolean canComplete(java.time.LocalDateTime startAt, java.time.LocalDateTime now) {
+        return !startAt.isAfter(now.plusMinutes(completeEarlyMinutes));
+    }
+
     public long getPatientCancelMinHours() {
         return patientCancelMinHours;
     }

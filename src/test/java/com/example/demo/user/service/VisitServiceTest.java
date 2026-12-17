@@ -22,6 +22,7 @@ import com.example.demo.repository.UserRepository;
 import com.example.demo.repository.VisitRepository;
 import com.example.demo.repository.VisitVersionRepository;
 import com.example.demo.user.dto.VisitRequest;
+import com.example.demo.appointment.config.AppointmentRules;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -60,7 +61,7 @@ class VisitServiceTest {
         audit = mock(AuditLogService.class);
         notifications = mock(NotificationService.class);
         service = new VisitService(appointments, visits, visitVersions, prescriptions,
-                prescriptionVersions, users, audit, notifications);
+                prescriptionVersions, users, audit, notifications, new AppointmentRules());
 
         doctor = TestData.doctor(DOCTOR_ID, TestData.user(70L, "سارا", "رضایی", "09120000007"), "قلب");
         patient = TestData.patient(1L, TestData.user(200L, "علی", "احمدی", "09120000001"));
@@ -79,7 +80,7 @@ class VisitServiceTest {
     }
 
     private Appointment appointment(AppointmentStatus status) {
-        TimeSlot slot = TestData.slot(9L, doctor, LocalDateTime.now().plusHours(2), SlotStatus.BOOKED);
+        TimeSlot slot = TestData.slot(9L, doctor, LocalDateTime.now().plusMinutes(30), SlotStatus.BOOKED);
         Appointment a = TestData.appointment(50L, slot, patient, status);
         when(appointments.findById(50L)).thenReturn(Optional.of(a));
         return a;
@@ -109,6 +110,20 @@ class VisitServiceTest {
         verifyNoInteractions(prescriptionVersions);
         // ثبت اول ویزیت ویرایش نیست، پس بیمار اعلان نمی‌گیرد
         verifyNoInteractions(notifications);
+    }
+
+    @Test
+    void recordingVisitForFutureAppointmentIsRejected() {
+        TimeSlot slot = TestData.slot(9L, doctor, LocalDateTime.now().plusDays(1), SlotStatus.BOOKED);
+        Appointment a = TestData.appointment(50L, slot, patient, AppointmentStatus.RESERVED);
+        when(appointments.findById(50L)).thenReturn(Optional.of(a));
+
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.record(USER_ID, DOCTOR_ID, 50L, new VisitRequest("تنگی نفس", null, null)));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals(AppointmentStatus.RESERVED, a.getStatus());
+        verifyNoInteractions(visits);
     }
 
     @Test
