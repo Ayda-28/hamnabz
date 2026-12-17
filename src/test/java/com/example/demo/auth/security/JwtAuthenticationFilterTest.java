@@ -1,4 +1,4 @@
-package com.example.demo.shared.security;
+package com.example.demo.auth.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

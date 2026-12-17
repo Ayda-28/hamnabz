@@ -1,5 +1,6 @@
 package com.example.demo.user.service;
 
+import com.example.demo.access.service.RelatedPatientChecker;
 import com.example.demo.repository.MedicalInfoRepository;
 import com.example.demo.user.dto.MedicalInfoResponse;
 import org.springframework.http.HttpStatus;

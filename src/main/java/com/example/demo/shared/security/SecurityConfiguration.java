@@ -1,6 +1,6 @@
 package com.example.demo.shared.security;
 
-import com.example.demo.shared.security.JwtAuthenticationFilter;
+import com.example.demo.auth.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

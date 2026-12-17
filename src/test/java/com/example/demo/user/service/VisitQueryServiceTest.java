@@ -1,5 +1,6 @@
 package com.example.demo.user.service;
 
+import com.example.demo.access.service.RelatedPatientChecker;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;

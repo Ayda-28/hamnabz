@@ -493,4 +493,34 @@ class TimeSlotServiceTest {
         verify(slots, never()).deleteAll(any());
         verifyNoInteractions(audit);
     }
+
+    // ---------------- getPublicSlots (NFR-22)
+
+    @Test
+    void getPublicSlots_forApprovedDoctor_returnsOnlyUpcomingSlots() {
+        Doctor doctor = approvedDoctor(10L);
+        TimeSlot past = TestData.slot(1L, doctor, LocalDateTime.now().minusDays(1), SlotStatus.AVAILABLE);
+        TimeSlot upcoming = TestData.slot(2L, doctor, LocalDateTime.now().plusDays(1), SlotStatus.AVAILABLE);
+        when(doctors.findById(10L)).thenReturn(Optional.of(doctor));
+        when(slots.findByDoctorIdAndStatus(10L, SlotStatus.AVAILABLE)).thenReturn(List.of(past, upcoming));
+
+        assertEquals(List.of(upcoming), service.getPublicSlots(10L));
+    }
+
+    @Test
+    void getPublicSlots_forUnapprovedDoctor_isEmpty() {
+        Doctor doctor = approvedDoctor(10L);
+        doctor.setApprovalStatus(ApprovalStatus.PENDING);
+        when(doctors.findById(10L)).thenReturn(Optional.of(doctor));
+
+        assertTrue(service.getPublicSlots(10L).isEmpty());
+        verifyNoInteractions(slots);
+    }
+
+    @Test
+    void getPublicSlots_forUnknownDoctor_isEmpty() {
+        when(doctors.findById(10L)).thenReturn(Optional.empty());
+
+        assertTrue(service.getPublicSlots(10L).isEmpty());
+    }
 }

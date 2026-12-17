@@ -1,5 +1,6 @@
 package com.example.demo.user.service;
 
+import com.example.demo.access.service.RelatedPatientChecker;
 import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.domain.PrescriptionVersion;
 import com.example.demo.user.Visit;

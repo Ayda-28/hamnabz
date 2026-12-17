@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.example.demo.user.controller;
+package com.example.demo.access.controller;
 
 /**
  *
@@ -20,12 +20,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.demo.shared.security.CurrentUserProvider;
-import com.example.demo.shared.security.CustomUserDetailsService;
-import com.example.demo.shared.security.JwtService;
+import com.example.demo.auth.security.CustomUserDetailsService;
+import com.example.demo.auth.security.JwtService;
 import com.example.demo.user.dto.PatientProfileRequest;
 import com.example.demo.user.dto.PatientProfileResponse;
-import com.example.demo.user.service.AccessDoctorService;
-import com.example.demo.user.service.AccessRevocationService;
+import com.example.demo.access.service.AccessDoctorService;
+import com.example.demo.access.service.AccessRevocationService;
 import com.example.demo.user.service.PatientService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

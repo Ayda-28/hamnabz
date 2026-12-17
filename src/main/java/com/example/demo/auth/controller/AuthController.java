@@ -1,19 +1,13 @@
-package com.example.demo.user.controller;
+package com.example.demo.auth.controller;
 
-import com.example.demo.user.domain.Doctor;
-import com.example.demo.user.User;
-import com.example.demo.user.RoleName;
-import com.example.demo.repository.DoctorRepository;
-import com.example.demo.repository.SecretaryRepository;
-import com.example.demo.repository.UserRepository;
 import com.example.demo.shared.security.CurrentUserProvider;
-import com.example.demo.user.dto.AuthMeResponse;
+import com.example.demo.auth.service.AuthService;
 import com.example.demo.user.dto.DoctorRegisterRequest;
-import com.example.demo.user.dto.LoginRequest;
-import com.example.demo.user.dto.LoginResponse;
+import com.example.demo.auth.dto.LoginRequest;
+import com.example.demo.auth.dto.LoginResponse;
 import com.example.demo.user.dto.RegisterRequest;
 import com.example.demo.user.service.DoctorService;
-import com.example.demo.user.service.UserService;
+import com.example.demo.auth.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,21 +23,15 @@ public class AuthController {
     private final UserService userService;
     private final DoctorService doctorService;
     private final CurrentUserProvider currentUserProvider;
-    private final UserRepository userRepository;
-    private final DoctorRepository doctorRepository;
-    private final SecretaryRepository secretaryRepository;
+    private final AuthService authService;
 
     public AuthController(UserService userService, DoctorService doctorService,
                           CurrentUserProvider currentUserProvider,
-                          UserRepository userRepository,
-                          DoctorRepository doctorRepository,
-                          SecretaryRepository secretaryRepository) {
+                          AuthService authService) {
         this.userService = userService;
         this.doctorService = doctorService;
         this.currentUserProvider = currentUserProvider;
-        this.userRepository = userRepository;
-        this.doctorRepository = doctorRepository;
-        this.secretaryRepository = secretaryRepository;
+        this.authService = authService;
     }
 
     @Operation(summary = "ثبت‌نام بیمار", description = "حساب بیمار جدید را ایجاد می‌کند.")
@@ -70,26 +58,6 @@ public class AuthController {
     @Operation(summary = "وضعیت نشست کاربر", description = "اطلاعات کاربر جاری (نقش، نام کامل و شناسه پزشک) را برمی‌گرداند. برای احراز هویت مجدد فرانت‌اند استفاده می‌شود.")
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser() {
-        Long userId = currentUserProvider.currentUserId();
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(HttpStatus.UNAUTHORIZED, "کاربر یافت نشد"));
-
-        String fullName = (user.getFirstName() != null ? user.getFirstName() : "") + " " +
-                (user.getLastName() != null ? user.getLastName() : "");
-        fullName = fullName.trim();
-        if (fullName.isEmpty()) {
-            fullName = user.getUsername() != null ? user.getUsername() : "کاربر";
-        }
-
-        Long doctorId = null;
-        if (user.getRole() == RoleName.DOCTOR) {
-            doctorId = doctorRepository.findByUserId(userId).map(Doctor::getId).orElse(null);
-        } else if (user.getRole() == RoleName.SECRETARY) {
-            doctorId = secretaryRepository.findByUserId(userId)
-                    .map(sec -> sec.getDoctor() != null ? sec.getDoctor().getId() : null).orElse(null);
-        }
-
-        return ResponseEntity.ok(new AuthMeResponse(user.getId(), user.getRole().name(), fullName, doctorId));
+        return ResponseEntity.ok(authService.getCurrentUser(currentUserProvider.currentUserId()));
     }
 }

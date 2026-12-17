@@ -2,6 +2,7 @@ package com.example.demo.schedule.service;
 
 import com.example.demo.shared.exception.BusinessException;
 import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.ApprovalStatus;
 import com.example.demo.schedule.domain.DoctorLeave;
 import com.example.demo.schedule.domain.TimeSlot;
 import com.example.demo.user.User;
@@ -166,6 +167,23 @@ public class TimeSlotService {
 
     public List<TimeSlot> getAvailableSlotsForDoctor(Long doctorId) {
         return timeSlotRepository.findByDoctorIdAndStatus(doctorId, SlotStatus.AVAILABLE);
+    }
+
+    /** زمان‌های آزادی که هنوز شروع نشده‌اند. */
+    public List<TimeSlot> getUpcomingAvailableSlots(Long doctorId) {
+        LocalDateTime now = LocalDateTime.now();
+        return getAvailableSlotsForDoctor(doctorId).stream()
+                .filter(slot -> slot.getStartAt().isAfter(now))
+                .toList();
+    }
+
+    /** NFR-22: پزشک ناموجود یا غیرتأییدشده (PENDING/REJECTED/INACTIVE) لیست خالی می‌گیرد. */
+    public List<TimeSlot> getPublicSlots(Long doctorId) {
+        Doctor doctor = doctorRepository.findById(doctorId).orElse(null);
+        if (doctor == null || doctor.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            return List.of();
+        }
+        return getUpcomingAvailableSlots(doctorId);
     }
 
     @Transactional

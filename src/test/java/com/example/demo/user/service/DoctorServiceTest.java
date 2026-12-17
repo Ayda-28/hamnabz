@@ -60,4 +60,15 @@ class DoctorServiceTest {
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());
     }
+
+    @Test
+    void getByUserId_returnsDoctorOrNotFound() {
+        Doctor doctor = new Doctor();
+        when(doctorRepository.findByUserId(5L)).thenReturn(Optional.of(doctor));
+        when(doctorRepository.findByUserId(6L)).thenReturn(Optional.empty());
+
+        assertSame(doctor, service.getByUserId(5L));
+        var ex = assertThrows(BusinessException.class, () -> service.getByUserId(6L));
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());
+    }
 }

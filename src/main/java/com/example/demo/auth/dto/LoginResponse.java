@@ -1,5 +1,5 @@
 
-package com.example.demo.user.dto;
+package com.example.demo.auth.dto;
 
 
 public class LoginResponse {
