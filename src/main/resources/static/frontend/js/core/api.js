@@ -97,6 +97,11 @@ async function loadSlots(docId) {
     D.avail = D.avail.filter(x => x.doc !== docId)
         .concat(Object.keys(by).map(day => ({ doc: docId, day, slots: by[day].sort() })));
 }
+// قوانین از سرور: مهلت لغو نوبت توسط بیمار (NFR-24)
+async function loadConfig() {
+    const cfg = await api('/public/config', { auth: false });
+    CANCEL_HRS = cfg.cancelMinHours;
+}
 async function loadMyAppointments() {
     const l = await apiAll('/patients/me/appointments');
     D.appts = l.map(mapAppt);

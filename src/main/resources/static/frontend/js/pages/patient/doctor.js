@@ -10,7 +10,7 @@ function renderPage() {
 function book() {
   const d = dn(S.doc), day = (dates(S.doc)[S.day] || {}).day;
   M('تأیید رزرو نوبت',
-      `${esc(d.n)}، ${esc(day)}، ساعت ${esc(S.slot)}<p class="nt">لغو نوبت تا ۲۴ ساعت قبل از زمان نوبت امکان‌پذیر است.</p>`,
+      `${esc(d.n)}، ${esc(day)}، ساعت ${esc(S.slot)}<p class="nt">لغو نوبت تا ${cancelTxt()} قبل از زمان نوبت امکان‌پذیر است.</p>`,
       async () => {
         const slotId = (S.slotIds || {})[S.doc + '|' + day + '|' + S.slot];
         if (!slotId) { S.m = null; say('زمان انتخاب‌شده معتبر نیست.', 'e'); return R(); }
@@ -26,6 +26,7 @@ function book() {
       });
 }
 $('#slot-submit').addEventListener('click', book);
+loadConfig().catch(e => say(e.message, 'e')).finally(R);   // مهلت لغو از سرور
 (async () => {
   try { await loadDoctors(); await Promise.all([loadSlots(S.doc), loadMyAppointments()]); }
   catch (e) { say(e.message, 'e'); }

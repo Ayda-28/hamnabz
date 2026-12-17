@@ -29,7 +29,10 @@ const apptDate=a=>{const m=/^(\d{4})\/(\d{2})\/(\d{2})$/.exec(nd(a.day)),t=/^(\d
 
 const hoursLeft=a=>{const d=apptDate(a);return d?(d-new Date())/36e5:0};
 
-const CANCEL_HRS=24,canCancel=a=>a.st=='r'&&hoursLeft(a)>=CANCEL_HRS;
+let CANCEL_HRS=null;   // مهلت لغو (ساعت): از سرور خوانده می‌شود (loadConfig در api.js)؛ تا رسیدن مقدار، لغو غیرفعال است
+const canCancel=a=>a.st=='r'&&CANCEL_HRS!=null&&hoursLeft(a)>=CANCEL_HRS;
+const faD=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);   // تبدیل ارقام به فارسی (مشترک)
+const cancelTxt=()=>CANCEL_HRS==null?'مهلت مقرر':faD(CANCEL_HRS)+' ساعت';   // متن مهلت لغو برای پیام‌ها
 
 const onVac=(doc,day)=>{const k=nd(day);return D.vac.some(v=>v[2]==doc&&nd(v[0])<=k&&k<=nd(v[1]))};
 

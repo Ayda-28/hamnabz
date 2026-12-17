@@ -4,7 +4,7 @@ function renderPage(){
   fill('vac-rows',D.vac.filter(v=>v[2]==S.did).map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td><td>${esc(v[3]||'')}</td></tr>`).join(''));
 }
 
-const picked=new Set(),faD=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+const picked=new Set(),WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
 
 const nextDays=n=>{const r=[],t=new Date();for(let i=0;i<n;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),j=g2j(d.getFullYear(),d.getMonth()+1,d.getDate()),mm=String(j[1]).padStart(2,'0'),dd=String(j[2]).padStart(2,'0');r.push({key:j[0]+'/'+mm+'/'+dd,wd:WD[d.getDay()],md:mm+'/'+dd})}return r};
 
