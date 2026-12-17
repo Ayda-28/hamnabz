@@ -1,5 +1,6 @@
 package com.example.demo.user.service;
 
+import com.example.demo.appointment.config.AppointmentRules;
 import com.example.demo.appointment.domain.Appointment;
 import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.domain.Prescription;
@@ -33,6 +34,7 @@ public class VisitService {
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
     private final NotificationService notificationService;
+    private final AppointmentRules rules;
 
     public VisitService(AppointmentRepository appointmentRepository,
                         VisitRepository visitRepository,
@@ -41,7 +43,8 @@ public class VisitService {
                         PrescriptionVersionRepository prescriptionVersionRepository,
                         UserRepository userRepository,
                         AuditLogService auditLogService,
-                        NotificationService notificationService) {
+                        NotificationService notificationService,
+                        AppointmentRules rules) {
         this.appointmentRepository = appointmentRepository;
         this.visitRepository = visitRepository;
         this.visitVersionRepository = visitVersionRepository;
@@ -50,6 +53,7 @@ public class VisitService {
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
         this.notificationService = notificationService;
+        this.rules = rules;
     }
 
     @Transactional
@@ -63,6 +67,11 @@ public class VisitService {
 
         // با ثبت ویزیت، نوبت «انجام‌شده» می‌شود (اگر قبلاً انجام‌شده بود، تغییری نمی‌کند)
         if (appointment.getStatus() == AppointmentStatus.RESERVED) {
+            // نوبتی که هنوز زمانش نرسیده نباید «انجام‌شده» شود
+            if (!rules.canComplete(appointment.getSlot().getStartAt(), java.time.LocalDateTime.now())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "هنوز زمان این نوبت نرسیده و نمی‌توان برای آن ویزیت ثبت کرد");
+            }
             appointment.setStatus(AppointmentStatus.COMPLETED);
             appointmentRepository.save(appointment);
         }

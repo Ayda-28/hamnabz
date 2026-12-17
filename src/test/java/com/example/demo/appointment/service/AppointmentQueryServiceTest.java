@@ -145,8 +145,20 @@ class AppointmentQueryServiceTest {
     }
 
     @Test
-    void doctorCanCompleteAppointmentBeforeItsScheduledTime() {
+    void doctorCannotCompleteFutureAppointment() {
         Appointment a = appointment(LocalDateTime.now().plusDays(1), AppointmentStatus.RESERVED);
+
+        var ex = assertThrows(ResponseStatusException.class,
+                () -> service.changeStatusByDoctor(50L, DOCTOR_ID, USER_ID, "COMPLETED", null));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals(AppointmentStatus.RESERVED, a.getStatus());
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void doctorCanCompleteAppointmentStartingWithinEarlyWindow() {
+        Appointment a = appointment(LocalDateTime.now().plusMinutes(30), AppointmentStatus.RESERVED);
 
         service.changeStatusByDoctor(50L, DOCTOR_ID, USER_ID, "COMPLETED", null);
 
