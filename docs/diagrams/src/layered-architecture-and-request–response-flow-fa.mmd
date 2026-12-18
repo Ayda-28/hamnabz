@@ -1,0 +1,91 @@
+---
+config:
+  theme: mc
+  themeVariables:
+    fontFamily: 'Calibri, "B Nazanin", BNazanin, Nazanin, Tahoma, sans-serif'
+---
+flowchart TD
+    users["‏بیماران · پزشکان · منشی‌ها · مدیران"]
+
+    subgraph frontend ["‏رابط وب — HTML، CSS و JavaScript"]
+        pages["‏صفحات عمومی ایستا و داشبوردهای مبتنی بر نقش"]
+        client["‏کلاینت مشترک API<br/>JWT و بافت نشست"]
+        pages --> client
+    end
+
+    subgraph backend ["‏برنامهٔ Spring Boot 3.5.13 — Java 17"]
+        security["‏Spring Security<br/>احراز هویت بدون نشست با JWT و مجوزدهی بر پایهٔ نقش"]
+        apiDocs["‏Swagger UI و OpenAPI 3"]
+
+        subgraph controllers ["‏لایهٔ کنترلرهای REST"]
+            authAPI["‏احراز هویت و پیکربندی عمومی"]
+            appointmentAPI["‏کنترلرهای نوبت"]
+            scheduleAPI["‏کنترلرهای برنامهٔ زمانی"]
+            userAPI["‏کنترلرهای کاربر، پروفایل و منشی"]
+            recordAPI["‏کنترلرهای پرونده پزشکی، ویزیت و رضایت"]
+            adminAPI["‏کنترلرهای مدیر و بررسی پزشکان"]
+            accessAPI["‏کنترلرهای دسترسی بیمار و اعلان"]
+        end
+
+        subgraph services ["‏لایهٔ سرویس دامنه — قوانین کسب‌وکار"]
+            appointments["‏رزرو، جست‌وجو و لغو نوبت"]
+            schedules["‏مدیریت بازه‌های زمانی و مرخصی"]
+            accounts["‏احراز هویت، کاربران و پروفایل‌ها"]
+            records["‏پرونده‌های پزشکی، ویزیت‌ها و نسخه‌ها"]
+            consent["‏لغو دسترسی بیمار و رضایت"]
+            administration["‏تأیید و فعال‌سازی پزشک"]
+            shared["‏ثبت ممیزی و اعلان‌های کاربر"]
+        end
+
+        repositories["‏مخازن Spring Data JPA"]
+        entities["‏موجودیت‌های کاربر، پزشک، بیمار، نوبت،<br/>برنامه، پرونده، ممیزی و اعلان"]
+        errors["‏مدیریت سراسری استثناها<br/>پاسخ‌های خطا به‌صورت JSON"]
+    end
+
+    database[("‏MySQL 8 — hamnabz")]
+    migrations["‏مهاجرت‌های Flyway — V1 تا V12"]
+    runtimeAccount["‏حساب اجرایی<br/>hamnabz_app · فقط CRUD"]
+    migratorAccount["‏حساب مهاجرت<br/>hamnabz_migrator · ساختار و داده‌ی اولیه"]
+
+    users --> pages
+    client -->|"‏درخواست HTTP/JSON یا پارامترهای query"| security
+    security --> authAPI
+    security --> appointmentAPI
+    security --> scheduleAPI
+    security --> userAPI
+    security --> recordAPI
+    security --> adminAPI
+    security --> accessAPI
+    apiDocs -.->|"‏مستندسازی"| backend
+
+    authAPI --> accounts
+    appointmentAPI --> appointments
+    scheduleAPI --> schedules
+    userAPI --> accounts
+    recordAPI --> records
+    recordAPI --> consent
+    adminAPI --> administration
+    accessAPI --> consent
+    accessAPI --> shared
+
+    appointments -->|"‏پرس‌وجو یا ذخیرهٔ موجودیت‌ها"| repositories
+    schedules -->|"‏پرس‌وجو یا ذخیرهٔ موجودیت‌ها"| repositories
+    accounts -->|"‏پرس‌وجو یا ذخیرهٔ موجودیت‌ها"| repositories
+    records -->|"‏پرس‌وجو یا ذخیرهٔ موجودیت‌ها"| repositories
+    consent -->|"‏پرس‌وجو یا ذخیرهٔ موجودیت‌ها"| repositories
+    administration -->|"‏پرس‌وجو یا ذخیرهٔ موجودیت‌ها"| repositories
+    shared -->|"‏پرس‌وجو یا ذخیرهٔ موجودیت‌ها"| repositories
+
+    repositories -.->|"‏نگاشت موجودیت"| entities
+    repositories -->|"‏SQL از طریق حساب اجرایی"| runtimeAccount
+    runtimeAccount -->|"‏پرس‌وجوها و نوشتن‌های CRUD"| database
+    database -.->|"‏ردیف‌ها یا نتیجهٔ نوشتن"| repositories
+    repositories -.->|"‏موجودیت‌ها یا نتایج پرس‌وجو"| services
+    services -.->|"‏داده‌های نتیجه برای DTOهای پاسخ"| controllers
+    controllers -.->|"‏کد وضعیت HTTP و پاسخ JSON"| client
+
+    migratorAccount -->|"‏تغییرات ساختار و داده‌ی اولیه"| migrations
+    migrations -.->|"‏اعمال ساختار و داده‌ی اولیه"| database
+    controllers -.->|"‏استثناها"| errors
+    services -.->|"‏استثناها"| errors
+    errors -.->|"‏پاسخ‌های خطا"| client
