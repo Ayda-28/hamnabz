@@ -1,11 +1,12 @@
+// فهرست حساب های منشی ها
 let secs = [];
-
+// دریافت فهرست منشی ها از سرور و رندر
 async function loadSecs() {
   try { secs = await api('/doctors/me/secretaries'); }
   catch (e) { say(e.message, 'e'); }
   R();
 }
-
+// رندر تعداد حساب ها و جدول منشی ها با دکمه فعال/غیر‌ فعال‌سازی
 function renderPage() {
   $('#sec-count').textContent = secs.length
     ? `(${secs.length} حساب — ${secs.filter(z => z.active).length} فعال)` : '';
@@ -16,7 +17,7 @@ function renderPage() {
       : `<button class="o sm" data-sec-on="${x.id}">فعال‌سازی مجدد</button>`) +
     `</td></tr>`).join(''));
 }
-
+//ساخت حساب منشی جدید؛اعتبار سنجی نام و رمز و سپس ارسال به سرور
 $('#sec-add').addEventListener('click', async () => {
   if (!chk(['s1', 's2', 's3'])) { say('فیلدها را کامل کنید.', 'e'); return R(); }
   const parts = $('#s1').value.trim().replace(/\s+/g, ' ').split(' ');
@@ -33,7 +34,7 @@ $('#sec-add').addEventListener('click', async () => {
     await loadSecs();
   } catch (e) { say(e.message, 'e'); R(); }
 });
-
+//غیر فعال‌سازی حساب منشی
 on('click', '[data-sec-off]', t => {
   const x = secs.find(z => z.id == t.dataset.secOff); if (!x) return;
   M('غیرفعال‌سازی منشی', 'حساب «' + esc(x.fullName) + '» غیرفعال می‌شود و دیگر نمی‌تواند وارد شود. بعداً می‌توانید آن را دوباره فعال کنید.', async () => {
@@ -42,7 +43,7 @@ on('click', '[data-sec-off]', t => {
     catch (e) { say(e.message, 'e'); R(); }
   }, 'd');
 });
-
+//فعال‌سازی مجدد حساب منشی
 on('click', '[data-sec-on]', async t => {
   try { await api('/doctors/me/secretaries/' + t.dataset.secOn + '/activate', { method: 'POST' }); say('حساب منشی دوباره فعال شد.'); await loadSecs(); }
   catch (e) { say(e.message, 'e'); R(); }
