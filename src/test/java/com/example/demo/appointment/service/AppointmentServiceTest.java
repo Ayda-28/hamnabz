@@ -398,4 +398,65 @@ class AppointmentServiceTest {
 
         assertEquals("RESERVED", view.status());
     }
+
+    // ---------------- Q-6: مسیرهای ردشدنِ رزرو توسط خود بیمار (NFR-32)
+
+    @Test
+    void selfBookingOfBookedSlotIsRejectedAndLeavesNoTrace() {
+        TimeSlot s = slot(futureSlotTime(), SlotStatus.BOOKED);
+
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals(SlotStatus.BOOKED, s.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void selfBookingOfPastSlotIsRejected() {
+        TimeSlot s = slot(LocalDateTime.now().minusHours(3), SlotStatus.AVAILABLE);
+
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals("این زمان گذشته است", ex.getMessage());
+        assertEquals(SlotStatus.AVAILABLE, s.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void selfBookingWithInactiveDoctorIsRejected() {
+        doctor.setApprovalStatus(ApprovalStatus.INACTIVE);
+        TimeSlot s = slot(futureSlotTime(), SlotStatus.AVAILABLE);
+
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals("پزشک فعال نیست", ex.getMessage());
+        assertEquals(SlotStatus.AVAILABLE, s.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void selfBooking59MinutesAfterAnotherAppointmentIsRejected() {
+        LocalDateTime start = futureSlotTime();
+        slot(start, SlotStatus.AVAILABLE);
+        patientHasReservedAppointmentAt(start.minusMinutes(59));
+
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    @Test
+    void selfBookingExactly60MinutesAfterAnotherAppointmentIsAllowed() {
+        LocalDateTime start = futureSlotTime();
+        TimeSlot s = slot(start, SlotStatus.AVAILABLE);
+        patientHasReservedAppointmentAt(start.minusMinutes(60));
+
+        assertEquals("نوبت با موفقیت رزرو شد", service.bookAppointment(200L, SLOT_ID));
+        assertEquals(SlotStatus.BOOKED, s.getStatus());
+    }
 }
