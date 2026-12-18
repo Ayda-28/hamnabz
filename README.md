@@ -74,6 +74,9 @@ admin.password=any-admin-password
 
 # At least 32 English characters
 jwt.secret=a-long-arbitrary-text-of-at-least-32-characters
+
+# Allowed frontend origins (comma-separated if there is more than one)
+app.cors.allowed-origins=http://localhost:8080
 ```
 
 To run the Postman collection, make `admin.username` and `admin.password` match the credentials in the "Login - admin" request of the collection (or change that request to match your values).
@@ -91,6 +94,8 @@ openssl rand -base64 48
 ```
 
 Put the output after `jwt.secret=` without spaces or quotation marks. After changing it, restart the application (previous tokens become invalid and you have to log in again).
+
+**CORS configuration:** `app.cors.allowed-origins` lists the frontend origins allowed to call the backend from a browser. The default is `http://localhost:8080`. If you run the frontend on a different host or port, replace it with the frontend's exact origin (including `http://` or `https://` and the port, if any). For multiple origins, separate them with commas and do not add spaces.
 
 > The file `application-local.properties` is in `.gitignore` and must **never** be committed (it contains your passwords). Do not put database passwords, the admin password or `jwt.secret` in `application.properties`, `application-example.properties` or any other file that gets committed. The example file must contain only empty values or placeholders.
 
