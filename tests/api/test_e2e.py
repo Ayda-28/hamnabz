@@ -42,6 +42,7 @@ def random_phone():
 
 
 def new_patient():
+    global r
     body = {"firstName": "تست", "lastName": "بیمار", "password": "Test@12345",
             "phone": random_phone(), "nationalCode": valid_national_code(), "consentAccepted": True}
     for _ in range(5):                      # تصادف نادر کد ملی یا موبایل تکراری: دوباره بساز
@@ -63,14 +64,14 @@ def far_slot():
     raise AssertionError("هیچ زمان آزادی نیست (V2 را دوباره اجرا کنید)")
 
 
-# ---------- عمومی ----------
+# عمومی
 def test_public_doctors_only_approved_and_no_secrets():
     r = requests.get(f"{BASE}/public/doctors")
     assert r.status_code == 200
     text = r.text
     assert "password" not in text.lower()
     assert '"phone"' not in text and '"username"' not in text      # بعد از DoctorPublicView
-    assert '"medicalLicenseNo":"1004"' not in text                                  # پزشک در انتظار تأیید نباید دیده شود
+    assert '"medicalLicenseNo":"1004"' not in text                 # پزشک در انتظار تأیید نباید دیده شود
 
 
 def test_register_duplicate_rejected():
@@ -89,7 +90,7 @@ def test_login_by_national_code_and_phone():
     assert login(body["nationalCode"], body["password"]).status_code == 200
 
 
-# ---------- کنترل دسترسی ----------
+# کنترل دسترسی
 def test_no_token_rejected():
     assert requests.get(f"{BASE}/patients/me").status_code in (401, 403)
 
@@ -108,7 +109,7 @@ def test_secretary_has_no_medical_access():
     assert requests.get(f"{BASE}/doctors/me/patients/1/medical-info", headers=sec).status_code == 403
 
 
-# ---------- نقش‌ها با داده‌ی V5 (پزشک REJECTED / INACTIVE) ----------
+# نقش‌ها با داده‌ی V5 (پزشک REJECTED / INACTIVE)
 def test_rejected_doctor_sees_own_status_but_not_public_listing():
     """FR-06: پزشک باید وضعیت رد شدن درخواست خودش را ببیند؛
     FR-11/پوشش فعلی test_public_doctors_only_approved_and_no_secrets: در فهرست عمومی دیده نشود."""
@@ -129,7 +130,7 @@ def test_inactive_doctor_cannot_login():
     assert "غیرفعال" in r.json()["error"]
 
 
-# ---------- NFR-05 / NFR-06 / NFR-07 ----------
+# NFR-05 / NFR-06 / NFR-07
 LEAK_MARKERS = ("sqlexception", "org.springframework", "org.hibernate", "com.example", "java.lang",
                 "stacktrace", "jdbc", "at java.", "constraint", "mysql")
 
@@ -215,7 +216,7 @@ def test_nfr07_secretary_and_admin_have_no_path_to_medical_info():
         assert '"nationalCode"' not in listing.text
 
 
-# ---------- رزرو و لغو ----------
+# رزرو و لغو
 def test_book_list_and_cancel_flow():
     body = new_patient()
     h = {"Authorization": "Bearer " + login(body["phone"], body["password"]).json()["token"]}
@@ -285,7 +286,7 @@ def test_concurrent_booking_only_one_wins():
                 requests.post(f"{BASE}/patients/me/appointments/{ap['id']}/cancel", json={}, headers=h)
 
 
-# ---------- Q-7: مدیریت پزشک، مرخصی و منشی ----------
+# Q-7: مدیریت پزشک، مرخصی و منشی
 ADMIN_CREDS_SET = bool(ADMIN_USERNAME and ADMIN_PASSWORD)
 needs_admin = pytest.mark.skipif(not ADMIN_CREDS_SET,
                                  reason="ADMIN_USERNAME / ADMIN_PASSWORD not set")
@@ -477,7 +478,7 @@ def test_doctor_license_number_must_be_five_digits(license_no):
     assert r.status_code == 400, r.text
 
 
-# ---------- B2-7: جست‌وجو و صفحه‌بندی فهرست عمومی ----------
+# B2-7: جست‌وجو و صفحه‌بندی فهرست عمومی
 def test_public_search_by_name():
     r = requests.get(f"{BASE}/public/doctors", params={"query": "رحیمی"})
     assert r.status_code == 200, r.text
@@ -486,6 +487,21 @@ def test_public_search_by_name():
     assert all("رحیمی" in (d.get("lastName") or "") or "رحیمی" in (d.get("firstName") or "")
                for d in r.json())
 
+def test_public_search_by_full_name_in_either_order():
+    """جست‌وجوی «اسم + فامیل» (با هر ترتیب و فاصله‌ی اضافه) باید پزشک را پیدا کند."""
+    for q in ("علی رحیمی", "رحیمی علی", "  علی   رحیمی  "):
+        r = requests.get(f"{BASE}/public/doctors", params={"query": q})
+        assert r.status_code == 200, r.text
+        names = [(d.get("firstName"), d.get("lastName")) for d in r.json()]
+        assert ("علی", "رحیمی") in names, f"query={q!r} → {names}"
+
+
+def test_public_search_by_full_name_does_not_match_unrelated_doctor():
+    r = requests.get(f"{BASE}/public/doctors", params={"query": "علی کریمی"})
+    assert r.status_code == 200, r.text
+    names = [(d.get("firstName"), d.get("lastName")) for d in r.json()]
+    assert ("علی", "رحیمی") not in names
+    assert ("مریم", "کریمی") not in names
 
 def test_public_filter_by_city_returns_empty_for_unknown_city():
     r = requests.get(f"{BASE}/public/doctors", params={"city": "شهر-بدون-پزشک"})
@@ -502,7 +518,7 @@ def test_public_list_paging_sets_total_header():
     assert beyond.status_code == 200 and beyond.json() == []
 
 
-# ---------- Q-7b: FR-02، FR-03، FR-28، FR-29، FR-31، auth/me و NFR-22 ----------
+# Q-7b: FR-02، FR-03، FR-28، FR-29، FR-31، auth/me و NFR-22
 def staff_day(doc_headers):
     """برای پزشک (با توکن خودش) روزی با ۲ اسلات تازه می‌سازد؛ (doctorId, day, [slot0, slot1]) برمی‌گرداند."""
     doc_id = requests.get(f"{BASE}/doctors/me", headers=doc_headers).json()["id"]
@@ -687,7 +703,7 @@ def test_nfr22_deactivation_keeps_booked_appointments_and_blocks_new_bookings():
     assert "پزشک فعال نیست" in blocked.text
 
 
-# ---------- B1-11: حذف حساب بیمار ----------
+# B1-11: حذف حساب بیمار
 def test_b1_11_delete_patient_account():
     body = new_patient()
     headers = {"Authorization": "Bearer " + login(body["phone"], body["password"]).json()["token"]}
