@@ -1,6 +1,6 @@
 package com.example.demo.auth.service;
 
-import com.example.demo.user.service.ConsentService;
+import com.example.demo.record.service.ConsentService;
 import com.example.demo.shared.exception.BusinessException;
 import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.domain.Patient;

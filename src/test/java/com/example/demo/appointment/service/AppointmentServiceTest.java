@@ -21,7 +21,7 @@ import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.repository.PatientRepository;
 import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
-import com.example.demo.user.service.NotificationService;
+import com.example.demo.notification.service.NotificationService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;

@@ -12,7 +12,7 @@ import com.example.demo.appointment.domain.AppointmentStatus;
 import com.example.demo.schedule.domain.SlotStatus;
 import com.example.demo.repository.AccessRevocationRepository;
 import com.example.demo.appointment.repository.AppointmentRepository;
-import com.example.demo.repository.VisitRepository;
+import com.example.demo.record.repository.VisitRepository;
 import com.example.demo.user.dto.AccessDoctorView;
 import java.time.LocalDateTime;
 import java.util.List;

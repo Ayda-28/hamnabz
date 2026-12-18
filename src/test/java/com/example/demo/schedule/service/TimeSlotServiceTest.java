@@ -15,7 +15,7 @@ import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
-import com.example.demo.user.service.AuditLogService;
+import com.example.demo.audit.service.AuditLogService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;

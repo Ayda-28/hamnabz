@@ -1,5 +1,7 @@
 package com.example.demo.user.service;
 
+import com.example.demo.audit.service.AuditLogService;
+import com.example.demo.notification.service.NotificationService;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
