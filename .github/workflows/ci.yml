@@ -37,6 +37,7 @@ jobs:
       ADMIN_PASSWORD: Ci-Admin@12345
       JWT_SECRET: ci-only-jwt-secret-at-least-32-characters-long
       BASE_URL: http://localhost:8080
+      APP_APPOINTMENT_COMPLETEEARLYMINUTES: 100000
 
     steps:
       - name: Checkout
