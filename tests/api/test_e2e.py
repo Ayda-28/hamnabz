@@ -5,7 +5,7 @@ set ADMIN_USERNAME / ADMIN_PASSWORD env vars if they differ from the defaults be
 admin-only tests are skipped rather than guessing wrong credentials.
 
 حذف شد: فقط تست‌های FR-15 و هر تستی که لغو خودکار FR-14 را انتظار داشته باشد."""
-import os, random, threading
+import os, random, threading, base64, hashlib, hmac, json, time
 from datetime import date, timedelta
 import pytest
 import requests
@@ -14,6 +14,7 @@ BASE = os.getenv("BASE_URL", "http://localhost:8080") + "/api"
 PW = "Demo@12345"
 ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 
 def login(username, password=PW):
@@ -468,6 +469,37 @@ def test_doctor_creates_secretary_who_can_login_with_own_username():
     assert r.status_code == 200 and r.json()["role"] == "SECRETARY"
 
 
+def test_fr33_fr34_secretary_duplicate_username_ownership_and_old_token():
+    """ساخت منشی، یکتایی نام کاربری، کنترل مالکیت و رد توکن منشی غیرفعال."""
+    owner = auth("dr.karimi")
+    other_doctor = auth("dr.rahimi")
+    username = f"sec.manage{random.randint(10**6, 10**7 - 1)}"
+    payload = {"firstName": "تست", "lastName": "منشی", "username": username,
+               "password": "Test@12345"}
+
+    created = requests.post(f"{BASE}/doctors/me/secretaries", json=payload, headers=owner)
+    assert created.status_code == 201, created.text
+    secretary_id = created.json()["id"]
+    old_login = login(username, payload["password"])
+    assert old_login.status_code == 200, old_login.text
+    old_token_headers = {"Authorization": "Bearer " + old_login.json()["token"]}
+
+    duplicate = requests.post(f"{BASE}/doctors/me/secretaries", json=payload, headers=owner)
+    assert duplicate.status_code == 409, duplicate.text
+
+    # پزشک دیگر مالک این منشی نیست و نباید بتواند آن را غیرفعال کند.
+    cross_owner = requests.post(f"{BASE}/doctors/me/secretaries/{secretary_id}/deactivate",
+                                headers=other_doctor)
+    assert cross_owner.status_code == 403, cross_owner.text
+    assert requests.get(f"{BASE}/auth/me", headers=old_token_headers).status_code == 200
+
+    deactivated = requests.post(f"{BASE}/doctors/me/secretaries/{secretary_id}/deactivate",
+                                headers=owner)
+    assert deactivated.status_code == 200, deactivated.text
+    assert requests.get(f"{BASE}/auth/me", headers=old_token_headers).status_code == 403
+    assert login(username, payload["password"]).status_code in (401, 403)
+
+
 @pytest.mark.parametrize("license_no", ["E2E-ABC", "1234", "123456", "12a45"])
 def test_doctor_license_number_must_be_five_digits(license_no):
     body = register_pending_doctor()
@@ -518,7 +550,7 @@ def test_public_list_paging_sets_total_header():
     assert beyond.status_code == 200 and beyond.json() == []
 
 
-# Q-7b: FR-02، FR-03، FR-28، FR-29، FR-31، auth/me و NFR-22
+# Q-7b: FR-02، FR-03، FR-08، FR-28، FR-29، FR-31، FR-33/34، auth/me و NFR-22
 def staff_day(doc_headers):
     """برای پزشک (با توکن خودش) روزی با ۲ اسلات تازه می‌سازد؛ (doctorId, day, [slot0, slot1]) برمی‌گرداند."""
     doc_id = requests.get(f"{BASE}/doctors/me", headers=doc_headers).json()["id"]
@@ -708,14 +740,41 @@ def test_b1_11_delete_patient_account():
     body = new_patient()
     headers = {"Authorization": "Bearer " + login(body["phone"], body["password"]).json()["token"]}
 
+    # یک نوبت آینده رزرو می‌شود تا لغو خودکار و آزادسازی اسلات هم آزموده شود.
+    doc_id, slot = far_slot()
+    booked = requests.post(f"{BASE}/patients/me/appointments", json={"slotId": slot["id"]}, headers=headers)
+    assert booked.status_code == 200, booked.text
+    # رزرو بیمار در API فقط پیام موفقیت برمی‌گرداند؛ شناسه نوبت را از فهرست نوبت‌های خود بیمار می‌گیریم.
+    my_appointments = requests.get(f"{BASE}/patients/me/appointments", headers=headers)
+    assert my_appointments.status_code == 200, my_appointments.text
+    matching_appointments = [
+        appointment for appointment in my_appointments.json()
+        if appointment["doctorId"] == doc_id and appointment["startAt"] == slot["startAt"]
+    ]
+    assert len(matching_appointments) == 1, my_appointments.text
+    appointment_id = matching_appointments[0]["id"]
+    public_ids = {s["id"] for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()}
+    assert slot["id"] not in public_ids
+
     # رمز اشتباه → 400 با پیام «رمز عبور صحیح نیست»
     r = requests.delete(f"{BASE}/patients/me", json={"password": "wrong"}, headers=headers)
     assert r.status_code == 400
     assert "رمز عبور صحیح نیست" in r.text
 
-    # رمز درست → 204
+    # رمز درست → 204؛ نوبت آینده باید لغو و اسلات آزاد شود.
     r = requests.delete(f"{BASE}/patients/me", json={"password": body["password"]}, headers=headers)
     assert r.status_code == 204
+    appointments = requests.get(f"{BASE}/patients/me/appointments", headers=headers)
+    assert appointments.status_code == 401  # توکن بیمار حذف‌شده دیگر معتبر نیست
+    # endpoint پزشک، وضعیت نوبت حذف‌شده را برای پزشک مالک نشان می‌دهد.
+    owner_headers = next((h for h in (auth("dr.rahimi"), auth("dr.karimi"))
+                          if requests.get(f"{BASE}/doctors/me", headers=h).json()["id"] == doc_id), None)
+    if owner_headers:
+        staff_appointments = requests.get(f"{BASE}/doctors/me/appointments", headers=owner_headers)
+        assert staff_appointments.status_code == 200, staff_appointments.text
+        deleted_appointment = next(a for a in staff_appointments.json() if a["id"] == appointment_id)
+        assert deleted_appointment["status"] == "CANCELLED"
+    assert slot["id"] in {s["id"] for s in requests.get(f"{BASE}/public/doctors/{doc_id}/slots").json()}
 
     # ورود بعد از حذف → 403 (کاربر غیرفعال)
     r = login(body["phone"], body["password"])
@@ -755,6 +814,29 @@ def test_auth_me_rejects_missing_and_invalid_token_with_401():
     assert requests.get(f"{BASE}/auth/me").status_code == 401
     bad = {"Authorization": "Bearer not-a-real-token"}
     assert requests.get(f"{BASE}/auth/me", headers=bad).status_code == 401
+
+
+@pytest.mark.skipif(not JWT_SECRET or len(JWT_SECRET.encode("utf-8")) < 32,
+                    reason="برای ساخت JWT منقضی، متغیر JWT_SECRET با کلید واقعی برنامه لازم است")
+def test_auth_me_rejects_expired_token_with_401():
+    """توکن امضاشده با subject معتبر اما زمان انقضای گذشته باید ۴۰۱ بگیرد."""
+    logged_in = login("dr.rahimi")
+    assert logged_in.status_code == 200, logged_in.text
+    user_id = str(logged_in.json()["userId"])
+
+    def encode(part):
+        return base64.urlsafe_b64encode(part).rstrip(b"=")
+
+    header = encode(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
+    now = int(time.time())
+    payload = encode(json.dumps({"sub": user_id, "iat": now - 120, "exp": now - 60},
+                                separators=(",", ":")).encode())
+    signing_input = header + b"." + payload
+    signature = encode(hmac.new(JWT_SECRET.encode("utf-8"), signing_input, hashlib.sha256).digest())
+    expired = (signing_input + b"." + signature).decode()
+
+    r = requests.get(f"{BASE}/auth/me", headers={"Authorization": "Bearer " + expired})
+    assert r.status_code == 401, r.text
 
 
 def test_register_rejects_invalid_national_code():

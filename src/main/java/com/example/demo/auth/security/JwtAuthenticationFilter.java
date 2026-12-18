@@ -56,9 +56,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(userId.toString());
 
+                // توکن معتبرِ منشی که حسابش غیرفعال شده، باید ۴۰۳ بگیرد؛
+                // توکن منقضی/نامعتبر همچنان از مسیر احراز هویت ۴۰۱ دریافت می‌کند.
+                boolean validToken = jwtService.isTokenValid(jwt, userDetails, userId);
+                if (!userDetails.isEnabled() && validToken && userDetails.getAuthorities().stream()
+                        .anyMatch(authority -> "ROLE_SECRETARY".equals(authority.getAuthority()))) {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"error\":\"حساب منشی غیرفعال است\"}");
+                    return;
+                }
+
                 // بررسی فعال بودن کاربر و اعتبار توکن
-                if (userDetails.isEnabled() &&
-                        jwtService.isTokenValid(jwt, userDetails, userId)) {
+                if (userDetails.isEnabled() && validToken) {
 
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
