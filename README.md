@@ -1,40 +1,32 @@
-<div dir="rtl">
+**English** | [فارسی](README.fa.md)
 
-# هم‌نبض | hamnabz
+---
 
-<div dir="ltr">
+# Hamnabz | هم‌نبض
 
 [![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
 
-</div>
+An online appointment booking system for cardiologists (pilot city: Isfahan).
+A Software Engineering course project.
 
-سامانه نوبت‌دهی آنلاین متخصصان قلب و عروق (پایلوت شهر اصفهان)  
-پروژه درس مهندسی نرم‌افزار
+Patients find a cardiologist, see their available time slots and book an appointment. Doctors and secretaries manage working hours, and the system administrator reviews doctors' registration requests.
 
-بیماران پزشک متخصص قلب را پیدا می‌کنند، زمان‌های آزاد او را می‌بینند و نوبت می‌گیرند. پزشک و منشی زمان‌های کاری را مدیریت می‌کنند و مدیر سامانه درخواست عضویت پزشکان را بررسی می‌کند.
+## Technologies
 
-## فناوری‌ها
+Java 17, Spring Boot 3.5 (Web, Security, Data JPA, Validation), Hibernate, MySQL 8, Flyway, JWT, JUnit 5 / Mockito / MockMvc, HTML/CSS/JavaScript, Python (Requests + Pytest for API tests), Maven (the Maven Wrapper is included in the project).
 
-<div dir="ltr">
+## Prerequisites
 
-Java 17، Spring Boot 3.5 (Web، Security، Data JPA، Validation)، Hibernate، MySQL 8، Flyway، JWT، JUnit 5 / Mockito / MockMvc، HTML/CSS/JavaScript، Python (Requests + Pytest برای تست API)، Maven (Wrapper همراه پروژه است).
-
-</div>
-
-## پیش‌نیازها
-
-- **JDK 17 یا بالاتر** (پیشنهاد: Eclipse Temurin 17 یا 21)
-- **MySQL Server 8.x** (و MySQL Workbench برای دیدن جدول‌ها؛ اختیاری)
+- **JDK 17 or later** (recommended: Eclipse Temurin 17 or 21)
+- **MySQL Server 8.x** (and MySQL Workbench to inspect the tables; optional)
 - **Git**
-- **IntelliJ IDEA** (نسخه Community کافی است) یا هر IDE جاوا
-- **Python 3** (فقط برای اجرای تست خودکار API؛ اختیاری)
-- نصب جداگانهٔ Maven لازم نیست (`mvnw` همراه پروژه است).
+- **IntelliJ IDEA** (the Community edition is enough) or any Java IDE
+- **Python 3** (only for running the automated API tests; optional)
+- A separate Maven installation is not needed (`mvnw` is included in the project).
 
-## راه‌اندازی گام‌به‌گام
+## Step-by-step setup
 
-**۱. گرفتن پروژه**
-
-<div dir="ltr">
+**1. Get the project**
 
 ```bash
 git clone https://github.com/Ayda-28/hamnabz
@@ -42,13 +34,9 @@ cd hamnabz
 git checkout develop
 ```
 
-</div>
+**2. Prepare MySQL**
 
-**۲. آماده‌کردن MySQL**
-
-سرویس MySQL باید روشن باشد (در ویندوز: Services، `MySQL80`، وضعیت Running). برنامه دیگر خودش دیتابیس یا کاربر نمی‌سازد؛ یک‌بار با کاربر `root` (در MySQL Workbench یا با `mysql -u root -p`) این دستورها را اجرا کنید و به‌جای `...` رمزهای دلخواه خودتان را بگذارید:
-
-<div dir="ltr">
+The MySQL service must be running (on Windows: Services, `MySQL80`, status Running). The application no longer creates the database or users itself. Run the following commands once as the `root` user (in MySQL Workbench or with `mysql -u root -p`), replacing `...` with passwords of your choice:
 
 ```sql
 CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
@@ -58,47 +46,39 @@ GRANT ALL ON hamnabz.* TO 'hamnabz_migrator'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON hamnabz.* TO 'hamnabz_app'@'localhost';
 ```
 
-</div>
+Two separate users are used to keep privileges minimal:
 
-دو کاربر جدا برای این است که دسترسی‌ها کمینه بمانند:
+- User `hamnabz_migrator`: used only by Flyway (creating and changing tables and triggers).
+- User `hamnabz_app`: the application connects to the database with this user at runtime. It can access data only, not change the schema.
 
-- کاربر `hamnabz_migrator`: فقط Flyway با آن کار می‌کند (ساخت و تغییر جدول‌ها و تریگرها).
-- کاربر `hamnabz_app`: برنامه هنگام اجرا با آن به دیتابیس وصل می‌شود و فقط به داده دسترسی دارد، نه به تغییر ساختار.
+The `audit_logs` table is made immutable at the database level by migration `V7` (triggers on `UPDATE` and `DELETE`). Therefore the `GRANT` above for `hamnabz_app` is the usual set of privileges and needs no exception for this table; any `UPDATE` or `DELETE` on it is rejected with an error.
 
-جدول `audit_logs` با migration `V7` در سطح دیتابیس غیرقابل‌ویرایش می‌شود (تریگر روی `UPDATE` و `DELETE`). بنابراین `GRANT` بالا برای `hamnabz_app` همان دسترسی‌های معمول است و نیازی به استثنا برای این جدول ندارد؛ هر `UPDATE` یا `DELETE` روی آن با خطا رد می‌شود.
+> If running `V7` fails with an error like `You do not have the SUPER privilege and binary logging is enabled` (error 1419), run the following command once as `root` (for a local development system only) and start the application again: `SET GLOBAL log_bin_trust_function_creators = 1;`
 
-> اگر هنگام اجرای `V7` خطایی شبیه `You do not have the SUPER privilege and binary logging is enabled` (خطای ۱۴۱۹) دیدید، یک‌بار با `root` این دستور را اجرا کنید (فقط برای سیستم توسعهٔ محلی) و برنامه را دوباره اجرا کنید: `SET GLOBAL log_bin_trust_function_creators = 1;`
+**3. Create your personal configuration file**
 
-**۳. ساخت فایل تنظیمات شخصی**
-
-در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `application-local.properties`. آدرس دیتابیس در همان فایل آمده و معمولاً نیازی به تغییر ندارد. فقط رمزها و مقدارهای زیر را پر کنید:
-
-<div dir="ltr">
+In the `src/main/resources` folder, copy the file `application-example.properties` and name the copy `application-local.properties`. The database URL is already in that file and usually needs no change. Just fill in the passwords and the following values:
 
 ```properties
-# کاربر برنامه (همان hamnabz_app که در گام ۲ ساختید)
+# Application user (the hamnabz_app user you created in step 2)
 spring.datasource.username=hamnabz_app
-spring.datasource.password=رمز-hamnabz_app
+spring.datasource.password=hamnabz_app-password
 
-# کاربر migration برای Flyway (همان hamnabz_migrator)
+# Migration user for Flyway (the hamnabz_migrator user)
 spring.flyway.user=hamnabz_migrator
-spring.flyway.password=رمز-hamnabz_migrator
+spring.flyway.password=hamnabz_migrator-password
 
-# حساب مدیر سامانه
+# System administrator account
 admin.username=admin
-admin.password=رمز-دلخواه-مدیر
+admin.password=any-admin-password
 
-# حداقل ۳۲ کاراکتر انگلیسی
-jwt.secret=یک-متن-طولانی-و-دلخواه-حداقل-۳۲-کاراکتر
+# At least 32 English characters
+jwt.secret=a-long-arbitrary-text-of-at-least-32-characters
 ```
 
-</div>
+To run the Postman collection, make `admin.username` and `admin.password` match the credentials in the "Login - admin" request of the collection (or change that request to match your values).
 
-برای اجرای کالکشن Postman، مقدار `admin.username` و `admin.password` را با اطلاعات درخواست «Login - admin» در کالکشن یکی کنید (یا آن درخواست را مطابق مقدارهای خودتان تغییر دهید).
-
-**ساخت `jwt.secret` با ترمینال:** مقدار به‌صورت متن خام استفاده می‌شود، پس هر رشتهٔ تصادفی انگلیسی با حداقل ۳۲ کاراکتر کافی است.
-
-<div dir="ltr">
+**Generating `jwt.secret` from the terminal:** the value is used as plain text, so any random English string of at least 32 characters is enough.
 
 ```powershell
 # Windows (PowerShell)
@@ -110,143 +90,115 @@ $b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Fill($
 openssl rand -base64 48
 ```
 
-</div>
+Put the output after `jwt.secret=` without spaces or quotation marks. After changing it, restart the application (previous tokens become invalid and you have to log in again).
 
-خروجی را بدون فاصله و کوتیشن جلوی `jwt.secret=` بگذارید. با تغییر آن، برنامه را Restart کنید (توکن‌های قبلی نامعتبر می‌شوند و باید دوباره وارد شوید).
+> The file `application-local.properties` is in `.gitignore` and must **never** be committed (it contains your passwords). Do not put database passwords, the admin password or `jwt.secret` in `application.properties`, `application-example.properties` or any other file that gets committed. The example file must contain only empty values or placeholders.
 
-> فایل `application-local.properties` در `.gitignore` است و **هرگز** نباید commit شود (رمزهای شما در آن است). رمزهای دیتابیس، رمز ادمین و `jwt.secret` را در `application.properties`، `application-example.properties` یا هر فایل دیگری که commit می‌شود نگذارید. فایل example فقط باید مقدار خالی یا placeholder داشته باشد.
+> The values `admin.username`, `admin.password` and `jwt.secret`, as well as the passwords of both database users, are mandatory; the application will not start without them. If you see an `Access denied` error for `hamnabz_app` or `hamnabz_migrator`, check the passwords and the `GRANT` statements from step 2. If `jwt.secret` is empty or shorter than 32 characters, token creation fails and login fails for all users.
 
-> مقدارهای `admin.username`، `admin.password` و `jwt.secret` و همچنین رمز هر دو کاربر دیتابیس الزامی‌اند؛ بدون آن‌ها برنامه بالا نمی‌آید. اگر خطای `Access denied` برای `hamnabz_app` یا `hamnabz_migrator` دیدید، رمزها و `GRANT`های گام ۲ را بررسی کنید. اگر `jwt.secret` خالی یا کوتاه‌تر از ۳۲ کاراکتر باشد، ساخت توکن خطا می‌دهد و ورود همهٔ کاربران ناموفق می‌شود.
+**4. Run**
 
-**۴. اجرا**
+- In IntelliJ: open `DemoApplication.java` and click the green ▶ button.
 
-- در IntelliJ: فایل `DemoApplication.java` را باز کنید و دکمهٔ سبز ▶ را بزنید.
+- Or in the terminal:
 
-- یا در ترمینال:
-
-| سیستم عامل | دستور |
+| Operating system | Command |
 | --- | --- |
-| ویندوز | <div dir="ltr"> `.\mvnw.cmd spring-boot:run` </div> |
-| لینوکس و مک | <div dir="ltr"> `./mvnw spring-boot:run` </div> |
+| Windows | `.\mvnw.cmd spring-boot:run` |
+| Linux and macOS | `./mvnw spring-boot:run` |
 
-در لاگ باید خبر اجرای موفق همهٔ migrationهای پوشهٔ `db/migration` و در آخر `Started DemoApplication` را ببینید.
+In the log you should see that all migrations in the `db/migration` folder ran successfully, and finally `Started DemoApplication`.
 
-**۵. باز کردن سایت**
+**5. Open the website**
 
-مرورگر را باز کنید و بروید به:
-
-<div dir="ltr">
+Open a browser and go to:
 
 ```
 http://localhost:8080/frontend/index.html
 ```
 
-</div>
+Be sure to open it from this exact address (not from Live Server or directly from the file), because the frontend sends `/api` requests to the same server.
 
-حتماً از همین آدرس باز کنید (نه از Live Server یا مستقیم از روی فایل)، چون فرانت درخواست‌های `/api` را به همان سرور می‌فرستد.
+## Demo accounts
 
-## حساب‌های دمو
+The password of **all** demo users is: `Demo@12345`
 
-رمز **همهٔ** کاربران دمو: `Demo@12345`
-
-| نقش | نام کاربری | توضیح |
+| Role | Username | Notes |
 |---|---|---|
-| بیمار | کد ملی `1234567891` (رضا)، `2345678003` (فاطمه)، `3456789009` (امیر)؛ یا شماره تماس `09130000021` و همان رمز | رضا چند نوبت و اطلاعات پزشکی دارد |
-| پزشک (تأییدشده) | `dr.rahimi`، `dr.karimi`، `dr.ahmadi` | |
-| پزشک (در انتظار تأیید) | `dr.pending` | برای دمو صفحهٔ درخواست‌های مدیر |
-| منشی | `sec.zahra` (دکتر رحیمی)، `sec.narges` (دکتر کریمی) | از داده‌های نمونه (migration `V2`) هستند و با همان رمز دمو وارد می‌شوند |
-| مدیر سامانه | همان `admin.username` | با رمزی که در `admin.password` گذاشتید (توسط برنامه ساخته می‌شود) |
+| Patient | National ID `1234567891` (Reza), `2345678003` (Fatemeh), `3456789009` (Amir); or phone number `09130000021` with the same password | Reza has several appointments and medical information |
+| Doctor (approved) | `dr.rahimi`, `dr.karimi`, `dr.ahmadi` | |
+| Doctor (pending approval) | `dr.pending` | For demonstrating the administrator's requests page |
+| Secretary | `sec.zahra` (Dr. Rahimi), `sec.narges` (Dr. Karimi) | Part of the sample data (migration `V2`); they log in with the same demo password |
+| System administrator | The value of `admin.username` | With the password you set in `admin.password` (created by the application) |
 
-> **منشی‌ها:** حساب‌های منشی از داده‌های نمونه‌اند و هر کدام فقط به پزشک خودشان متصل‌اند. برای ورود، نقش «منشی» را انتخاب کنید و با نام کاربری بالا و رمز دمو وارد شوید.
+> **Secretaries:** secretary accounts come from the sample data, and each is linked only to their own doctor. To log in, select the "Secretary" role and sign in with the username above and the demo password.
 
-نوبت‌های دمو با migration `V9` ۳۰ روز به آینده منتقل می‌شوند تا قابل رزرو باشند. اگر به هر دلیل زمان‌ها قدیمی شد، دیتابیس را پاک و دوباره بسازید.
+Demo appointments are shifted 30 days into the future by migration `V9` so that they can be booked. If the dates ever become outdated, drop the database and create it again.
 
-### حذف دیتابیس و اجرای مجدد
+### Dropping the database and running again
 
-چون برنامه دیگر خودش دیتابیس نمی‌سازد، این کار را باید با `root` انجام دهید:
+Since the application no longer creates the database itself, you must do this as `root`:
 
-1. دیتابیس را پاک و دوباره بسازید:
-
-<div dir="ltr">
+1. Drop and recreate the database:
 
 ```sql
 DROP DATABASE hamnabz;
 CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
 ```
 
-</div>
+2. Run the application again so that Flyway applies all migrations starting from `V1`.
 
-2. برنامه را دوباره اجرا کنید تا Flyway همهٔ migrationها را از `V1` اجرا کند.
+The privileges of `hamnabz_app` and `hamnabz_migrator` on `hamnabz.*` are not lost when the database is dropped, so you do not need to run the `GRANT` statements again.
 
-دسترسی‌های `hamnabz_app` و `hamnabz_migrator` روی `hamnabz.*` با پاک‌شدن دیتابیس از بین نمی‌روند؛ پس لازم نیست `GRANT`ها را دوباره بزنید.
+## API documentation (Swagger)
 
-## مستندات API (Swagger)
+While the application is running:
 
-با اجرای برنامه:
+- UI: `http://localhost:8080/swagger-ui/index.html`
+- OpenAPI file (JSON): `http://localhost:8080/v3/api-docs`
 
-- رابط کاربری: `http://localhost:8080/swagger-ui/index.html`
-- فایل OpenAPI (JSON): `http://localhost:8080/v3/api-docs`
-
-برای ذخیرهٔ JSON در `docs/api/openapi.json` (در PowerShell از `curl.exe` استفاده کنید، چون `curl` نام مستعار Invoke-WebRequest است):
-
-<div dir="ltr">
+To save the JSON to `docs/api/openapi.json` (in PowerShell use `curl.exe`, because `curl` is an alias for Invoke-WebRequest):
 
 ```powershell
 curl.exe -s http://localhost:8080/v3/api-docs -o docs/api/openapi.json
 ```
 
-</div>
+To test protected endpoints, first get a token from `/api/auth/login`, then click Authorize and enter the token **without** the word `Bearer`.
 
-برای تست endpointهای محافظت‌شده، ابتدا با `/api/auth/login` توکن بگیرید، سپس روی Authorize بزنید و توکن را **بدون** کلمهٔ `Bearer` وارد کنید.
-
-## تست‌ها و گزارش پوشش کد
-
-<div dir="ltr">
+## Tests and code coverage report
 
 ```bash
-.\mvnw.cmd test      # تست‌های واحد (JUnit 5 / Mockito)؛ تست‌های SpringBootTest به MySQL و تنظیمات local نیاز دارند
-.\mvnw.cmd verify    # تست‌ها + گزارش پوشش JaCoCo
+.\mvnw.cmd test      # unit tests (JUnit 5 / Mockito); SpringBootTest tests need MySQL and the local configuration
+.\mvnw.cmd verify    # tests + JaCoCo coverage report
 ```
 
-</div>
-
-- گزارش پوشش کد بعد از `./mvnw verify` در `target/site/jacoco/index.html` ساخته می‌شود (NFR-35).
-- تست‌های خودکار API (Python): برنامه را اجرا کنید و سپس:
-
-<div dir="ltr">
+- The code coverage report is generated at `target/site/jacoco/index.html` after `./mvnw verify` (NFR-35).
+- Automated API tests (Python): run the application, then:
 
 ```bash
 pip install -r tests/api/requirements.txt
-# اختیاری: برای تست‌های مخصوص مدیر
-#   ADMIN_USERNAME و ADMIN_PASSWORD را برابر admin.username و admin.password بگذارید
+# Optional: for admin-specific tests
+#   set ADMIN_USERNAME and ADMIN_PASSWORD to admin.username and admin.password
 pytest tests/api -v
 ```
 
-</div>
+## Continuous integration (CI)
 
-## یکپارچه‌سازی مداوم (CI)
+The file `.github/workflows/ci.yml` runs on every push and pull request to the `develop` and `main` branches: it starts a `mysql:8` service and JDK 17, runs `./mvnw verify`, builds and starts the application, waits until it is ready (a `curl` loop on `/api/public/doctors`), and finally runs `pytest tests/api`. The JaCoCo report is stored as an artifact.
 
-فایل `.github/workflows/ci.yml` روی هر push و pull request به شاخه‌های `develop` و `main` اجرا می‌شود: سرویس `mysql:8` و JDK 17 را بالا می‌آورد، `./mvnw verify` را اجرا می‌کند، برنامه را می‌سازد و بالا می‌آورد، تا آماده‌شدن آن صبر می‌کند (حلقهٔ `curl` روی `/api/public/doctors`) و در آخر `pytest tests/api` را اجرا می‌کند. گزارش JaCoCo به‌صورت artifact ذخیره می‌شود.
+The application also reads its settings from environment variables (Spring maps them automatically to the corresponding properties):
 
-برنامه تنظیمات را از متغیرهای محیطی هم می‌خواند (Spring آن‌ها را خودکار به property متناظر وصل می‌کند):
-
-<div dir="ltr">
-
-| متغیر محیطی | property |
+| Environment variable | Property |
 | --- | --- |
 | `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` | `spring.datasource.*` |
 | `SPRING_FLYWAY_USER` / `SPRING_FLYWAY_PASSWORD` | `spring.flyway.user` / `.password` |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin.username` / `admin.password` |
-| `JWT_SECRET` (حداقل ۳۲ کاراکتر) | `jwt.secret` |
+| `JWT_SECRET` (at least 32 characters) | `jwt.secret` |
 
-</div>
+## Frontend
 
-## فرانت‌اند
-
-- فایل‌های فرانت **فقط** در `src/main/resources/static/frontend` هستند و همین نسخه توسط Spring سرو می‌شود.
-- لایهٔ ارتباط با بک‌اند در `js/core/api.js` است و باید در هر صفحه بعد از `config.js` و قبل از `storage.js` لود شود.
-- توکن ورود در `sessionStorage` نگه‌داری می‌شود و با خروج پاک می‌شود.
-- بعد از هر تغییر در فایل‌های فرانت، برنامه را Restart کنید (فایل‌ها از `target/classes` سرو می‌شوند) و مرورگر را با Ctrl+Shift+R رفرش کنید.
-- همهٔ صفحه‌ها (بیمار، پزشک، منشی و مدیر) با API کار می‌کنند و داده‌ای در مرورگر ذخیره نمی‌شود؛ تنها توکن ورود در `sessionStorage` است.
-
-</div>
+- The frontend files are located **only** in `src/main/resources/static/frontend`, and this is the version served by Spring.
+- The backend communication layer is in `js/core/api.js` and must be loaded on every page after `config.js` and before `storage.js`.
+- The login token is kept in `sessionStorage` and is cleared on logout.
+- After any change to the frontend files, restart the application (the files are served from `target/classes`) and refresh the browser with Ctrl+Shift+R.
+- All pages (patient, doctor, secretary and administrator) work through the API and no data is stored in the browser; the only thing in `sessionStorage` is the login token.
