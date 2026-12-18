@@ -187,12 +187,12 @@ CREATE DATABASE hamnabz CHARACTER SET utf8mb4;
 - رابط کاربری: `http://localhost:8080/swagger-ui/index.html`
 - فایل OpenAPI (JSON): `http://localhost:8080/v3/api-docs`
 
-برای ذخیرهٔ JSON در `docs/openapi.json` (در PowerShell از `curl.exe` استفاده کنید، چون `curl` نام مستعار Invoke-WebRequest است):
+برای ذخیرهٔ JSON در `docs/api/openapi.json` (در PowerShell از `curl.exe` استفاده کنید، چون `curl` نام مستعار Invoke-WebRequest است):
 
 <div dir="ltr">
 
 ```powershell
-curl.exe -s http://localhost:8080/v3/api-docs -o docs/openapi.json
+curl.exe -s http://localhost:8080/v3/api-docs -o docs/api/openapi.json
 ```
 
 </div>
@@ -215,8 +215,8 @@ curl.exe -s http://localhost:8080/v3/api-docs -o docs/openapi.json
 
 <div dir="ltr">
 
-```bashpip 
-install -r tests/api/requirements.txt
+```bash
+pip install -r tests/api/requirements.txt
 # اختیاری: برای تست‌های مخصوص مدیر
 #   ADMIN_USERNAME و ADMIN_PASSWORD را برابر admin.username و admin.password بگذارید
 pytest tests/api -v
@@ -226,7 +226,7 @@ pytest tests/api -v
 
 ## یکپارچه‌سازی مداوم (CI)
 
-فایل `.github/workflows/ci.yml` روی هر push و pull request به شاخه‌های `develop` و `main` اجرا می‌شود: سرویس `mysql:8` و JDK 17 را بالا می‌آورد، `./mvnw verify` را اجرا می‌کند، برنامه را می‌سازد و بالا می‌آورد، تا آماده‌شدن آن صبر می‌کند (حلقهٔ `curl` روی `/`) و در آخر `pytest tests/api` را اجرا می‌کند. گزارش JaCoCo به‌صورت artifact ذخیره می‌شود.
+فایل `.github/workflows/ci.yml` روی هر push و pull request به شاخه‌های `develop` و `main` اجرا می‌شود: سرویس `mysql:8` و JDK 17 را بالا می‌آورد، `./mvnw verify` را اجرا می‌کند، برنامه را می‌سازد و بالا می‌آورد، تا آماده‌شدن آن صبر می‌کند (حلقهٔ `curl` روی `/api/public/doctors`) و در آخر `pytest tests/api` را اجرا می‌کند. گزارش JaCoCo به‌صورت artifact ذخیره می‌شود.
 
 برنامه تنظیمات را از متغیرهای محیطی هم می‌خواند (Spring آن‌ها را خودکار به property متناظر وصل می‌کند):
 
@@ -247,6 +247,6 @@ pytest tests/api -v
 - لایهٔ ارتباط با بک‌اند در `js/core/api.js` است و باید در هر صفحه بعد از `config.js` و قبل از `storage.js` لود شود.
 - توکن ورود در `sessionStorage` نگه‌داری می‌شود و با خروج پاک می‌شود.
 - بعد از هر تغییر در فایل‌های فرانت، برنامه را Restart کنید (فایل‌ها از `target/classes` سرو می‌شوند) و مرورگر را با Ctrl+Shift+R رفرش کنید.
-- بخش‌هایی که هنوز به API وصل نشده‌اند (مدیر، برنامه و مرخصی پزشک) با داده محلی (`localStorage`) کار می‌کنند.
+- همهٔ صفحه‌ها (بیمار، پزشک، منشی و مدیر) با API کار می‌کنند و داده‌ای در مرورگر ذخیره نمی‌شود؛ تنها توکن ورود در `sessionStorage` است.
 
 </div>
