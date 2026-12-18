@@ -44,10 +44,6 @@ public class NotificationService {
         notificationRepository.save(notification);
     }
 
-    public List<Notification> getUserNotifications(Long userId) {
-        return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId);
-    }
-
     // ---------------- اعلان‌های درون‌سیستمی همه‌ی نقش‌ها (/api/notifications)
 
     /** ۵۰ اعلان آخر کاربر، جدیدترین اول. */

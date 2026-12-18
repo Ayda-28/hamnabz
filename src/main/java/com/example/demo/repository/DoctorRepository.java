@@ -20,7 +20,7 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     List<Doctor> findByApprovalStatus(ApprovalStatus status);
 
-    long countByApprovalStatus(ApprovalStatus status);
+//    long countByApprovalStatus(ApprovalStatus status);
 
     default Page<Doctor> searchApproved(String query, String city, Pageable pageable) {
         return searchApprovedQuery(query, city, ApprovalStatus.APPROVED, pageable);

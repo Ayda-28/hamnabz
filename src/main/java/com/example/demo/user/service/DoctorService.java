@@ -16,8 +16,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @Service
 public class DoctorService {
 
@@ -95,10 +93,6 @@ public class DoctorService {
         doctorRepository.save(doctor);
 
         return "درخواست عضویت پزشک ثبت شد و در انتظار تأیید مدیر است.";
-    }
-
-    public List<Doctor> getApprovedDoctors() {
-        return doctorRepository.findByApprovalStatus(ApprovalStatus.APPROVED);
     }
 
     public Page<Doctor> searchApproved(String query, String city, Pageable pageable) {
