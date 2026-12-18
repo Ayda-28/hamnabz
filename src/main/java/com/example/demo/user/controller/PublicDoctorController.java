@@ -45,7 +45,8 @@ public class PublicDoctorController {
         Pageable pageable = PageRequest.of(safePage, safeSize,
                 Sort.by("user.lastName", "user.firstName"));
 
-        Page<Doctor> result = doctorService.searchApproved(query.trim(), city.trim(), pageable);
+        String cleanQuery = query.trim().replaceAll("\\s+", " ");
+        Page<Doctor> result = doctorService.searchApproved(cleanQuery, city.trim(), pageable);
         List<DoctorPublicView> body = result.getContent().stream()
                 .map(DoctorPublicView::from)
                 .toList();

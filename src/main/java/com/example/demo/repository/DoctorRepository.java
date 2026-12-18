@@ -29,8 +29,9 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
     @Query("""
             select d from Doctor d
             where d.approvalStatus = :approved
-              and (:query = '' or lower(d.user.firstName) like lower(concat('%', :query, '%'))
-                   or lower(d.user.lastName) like lower(concat('%', :query, '%'))
+              and (:query = ''
+                   or lower(concat(d.user.firstName, ' ', d.user.lastName)) like lower(concat('%', :query, '%'))
+                   or lower(concat(d.user.lastName, ' ', d.user.firstName)) like lower(concat('%', :query, '%'))
                    or lower(d.specialty) like lower(concat('%', :query, '%')))
               and (:city = '' or d.city = :city)
             """)
