@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{patientToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const p = pm.response.json();
+      pm.collectionVariables.set('patientProfileJson', JSON.stringify({firstName:p.firstName,lastName:p.lastName,nationalCode:p.nationalCode,phone:p.phone}));
+    language: text/javascript
+order: 1000

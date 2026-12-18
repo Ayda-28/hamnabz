@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register/doctor"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "{{randUserB}}",
+      "password": "Test@12345",
+      "firstName": "پزشک",
+      "lastName": "تست",
+      "phone": "{{randDocPhoneB}}",
+      "medicalLicenseNo": "{{randLicB}}",
+      "specialty": "عمومی",
+      "clinicName": "مطب تست",
+      "clinicAddress": "تهران، خیابان آزمایش",
+      "experienceYears": 5,
+      "education": "دکتری عمومی"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 13000

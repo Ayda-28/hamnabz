@@ -1,0 +1,11 @@
+$kind: http-request
+name: Notifications without token - expect 401/403
+url: "{{baseUrl}}/api/notifications"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('status in [401,403]', () => pm.expect([401,403]).to.include(pm.response.code));
+    language: text/javascript
+order: 8000

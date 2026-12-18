@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/doctors/me"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const d = pm.response.json(); const u = d.user || {};
+      pm.test('profile id matches login doctorId', () => pm.expect(String(d.id)).to.eql(String(pm.collectionVariables.get('myDoctorId'))));
+      pm.collectionVariables.set('doctorProfileJson', JSON.stringify({firstName: u.firstName || d.firstName || 'علی', lastName: u.lastName || d.lastName || 'رحیمی',
+        specialty: d.specialty || 'عمومی', clinicName: d.clinicName || 'مطب', clinicAddress: d.clinicAddress || 'تهران',
+        experienceYears: (d.experienceYears !== undefined && d.experienceYears !== null) ? d.experienceYears : 5, education: d.education || 'دکتری عمومی'}));
+    language: text/javascript
+order: 1000

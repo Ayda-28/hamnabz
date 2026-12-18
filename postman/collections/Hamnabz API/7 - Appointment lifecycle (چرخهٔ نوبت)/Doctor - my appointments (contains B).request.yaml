@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/doctors/me/appointments"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const ids = pm.response.json().map(a => String(a.id));
+      pm.test('appointment B listed for doctor', () => pm.expect(ids).to.include(String(pm.collectionVariables.get('apptB'))));
+    language: text/javascript
+order: 10000

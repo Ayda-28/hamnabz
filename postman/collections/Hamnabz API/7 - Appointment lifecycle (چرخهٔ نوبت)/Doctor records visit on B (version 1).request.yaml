@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/doctors/me/appointments/{{apptB}}/visit"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "patientCondition": "تب و گلودرد",
+      "treatmentActions": "استراحت و مایعات",
+      "prescriptionText": "استامینوفن ۵۰۰ - هر ۸ ساعت"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 201', () => pm.response.to.have.status(201));
+      const j = pm.response.json();
+      pm.test('has visitId', () => pm.expect(j.visitId).to.be.a('number'));
+      pm.test('visit version 1', () => pm.expect(j.visitVersionNo).to.eql(1));
+    language: text/javascript
+order: 16000

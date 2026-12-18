@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me/appointments"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{patientToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const list = pm.response.json();
+      const start = pm.collectionVariables.get('slotBStart');
+      const a = list.find(x => x.startAt === start && String(x.doctorId) === String(pm.collectionVariables.get('myDoctorId')));
+      pm.test('appointment B found and RESERVED', () => { pm.expect(a, 'appointment for slot B').to.exist; pm.expect(a.status).to.eql('RESERVED'); });
+      if (a) { pm.collectionVariables.set('apptB', a.id); pm.collectionVariables.set('patientId', a.patientId); }
+    language: text/javascript
+order: 9000

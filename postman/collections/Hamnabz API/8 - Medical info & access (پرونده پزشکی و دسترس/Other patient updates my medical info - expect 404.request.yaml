@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me/medical-info/{{medicalInfoId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "DISEASE",
+      "title": "هک",
+      "note": "x",
+      "drugAllergy": false
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient2Token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 404', () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 6000

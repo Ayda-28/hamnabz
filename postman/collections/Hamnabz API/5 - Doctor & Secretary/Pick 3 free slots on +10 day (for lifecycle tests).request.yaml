@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/slots/doctor/{{myDoctorId}}/available"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const day = pm.collectionVariables.get('futureDate');
+      const s = pm.response.json().filter(x => String(x.startAt).startsWith(day)).sort((a,b) => String(a.startAt).localeCompare(String(b.startAt)));
+      pm.test('at least 3 free slots on ' + day + ' (rerun same day? reset DB)', () => pm.expect(s.length).to.be.at.least(3));
+      if (s.length >= 3) { ['A','B','C'].forEach((k,i) => { pm.collectionVariables.set('slot'+k, s[i].id); pm.collectionVariables.set('slot'+k+'Start', s[i].startAt); }); }
+    language: text/javascript
+order: 6000

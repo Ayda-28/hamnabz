@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/public/doctors/{{doctorId}}/slots"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200', () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test('has future slots', () => pm.expect(j.length).to.be.above(0));
+      if (j.length) pm.collectionVariables.set('slotId', j[0].id);
+    language: text/javascript
+order: 5000

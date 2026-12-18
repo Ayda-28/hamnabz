@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/doctors/me/appointments/{{apptB}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "CANCELLED"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 409', () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 15000

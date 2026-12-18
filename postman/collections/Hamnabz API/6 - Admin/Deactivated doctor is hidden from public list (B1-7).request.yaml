@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/public/doctors?size=100"
+method: GET
+queryParams:
+  size: "100"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const ids = pm.response.json().map(x => String(x.id));
+      const me = String(pm.collectionVariables.get('pendingDoctorId'));
+      pm.test('deactivated doctor is not listed', () => pm.expect(ids).to.not.include(me));
+    language: text/javascript
+order: 6000

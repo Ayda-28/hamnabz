@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me/appointments/{{apptA}}/cancel"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "reason": "لغو توسط تست Postman"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patientToken}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 409', () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 6000

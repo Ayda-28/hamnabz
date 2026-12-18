@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me/medical-info"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status in [401,403]', () => pm.expect([401,403]).to.include(pm.response.code));
+    language: text/javascript
+order: 18000

@@ -1,0 +1,19 @@
+$kind: http-request
+name: Book without token - expect 401/403
+url: "{{baseUrl}}/api/patients/me/appointments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "slotId": "{{slotId}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('status in [401,403]', () => pm.expect([401,403]).to.include(pm.response.code));
+    language: text/javascript
+order: 4000

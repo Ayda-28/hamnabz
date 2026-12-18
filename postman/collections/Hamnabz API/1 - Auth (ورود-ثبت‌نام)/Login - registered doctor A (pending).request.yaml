@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "{{randUser}}",
+      "password": "Test@12345"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test('role is DOCTOR', () => pm.expect(j.role).to.eql('DOCTOR'));
+      pm.test('approvalStatus is PENDING', () => pm.expect(j.approvalStatus).to.eql('PENDING'));
+    language: text/javascript
+order: 14000

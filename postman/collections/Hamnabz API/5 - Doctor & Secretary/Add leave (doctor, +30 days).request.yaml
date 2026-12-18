@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/slots/leave?startDate={{leaveDate}}&endDate={{leaveDate}}"
+method: POST
+queryParams:
+  startDate: "{{leaveDate}}"
+  endDate: "{{leaveDate}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const d = new Date(); d.setDate(d.getDate()+30);
+      pm.collectionVariables.set('leaveDate', d.toISOString().slice(0,10));
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('status is 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 8000

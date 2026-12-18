@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "رضا",
+      "lastName": "محمدی",
+      "nationalCode": "123",
+      "phone": "09130000021"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patientToken}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 400', () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 3000

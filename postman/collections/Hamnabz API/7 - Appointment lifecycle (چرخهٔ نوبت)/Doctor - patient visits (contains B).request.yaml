@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/doctors/me/patients/{{patientId}}/visits"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test('visit for appointment B listed', () => pm.expect(j.map(v => String(v.appointmentId))).to.include(String(pm.collectionVariables.get('apptB'))));
+      const v = j.find(v => String(v.appointmentId) === String(pm.collectionVariables.get('apptB')));
+      pm.test('latest version is 2', () => pm.expect(v.versionNo).to.eql(2));
+    language: text/javascript
+order: 19000

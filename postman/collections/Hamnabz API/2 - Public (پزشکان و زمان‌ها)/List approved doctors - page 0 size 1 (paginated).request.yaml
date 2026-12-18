@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/public/doctors?page=0&size=1"
+method: GET
+queryParams:
+  page: "0"
+  size: "1"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test('body is an array of exactly 1 doctor', () => { pm.expect(j).to.be.an('array'); pm.expect(j.length).to.eql(1); });
+      const total = parseInt(pm.response.headers.get('X-Total-Count'), 10);
+      pm.test('X-Total-Count header is a number >= 1', () => pm.expect(total).to.be.at.least(1));
+      pm.collectionVariables.set('doctorsTotal', String(total));
+    language: text/javascript
+order: 2000

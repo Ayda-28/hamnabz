@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/slots/doctor/{{myDoctorId}}/available"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{patientToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const ids = pm.response.json().map(s => s.id);
+      pm.test('cancelled slot back in available list', () => pm.expect(ids).to.include(Number(pm.collectionVariables.get('slotA'))));
+    language: text/javascript
+order: 7000

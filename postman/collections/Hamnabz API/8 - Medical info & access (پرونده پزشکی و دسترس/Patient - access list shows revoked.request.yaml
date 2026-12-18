@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me/access-doctors"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{patientToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const d = pm.response.json().find(x => String(x.doctorId) === String(pm.collectionVariables.get('myDoctorId')));
+      pm.test('doctor is revoked', () => pm.expect(d && d.revoked).to.eql(true));
+    language: text/javascript
+order: 13000

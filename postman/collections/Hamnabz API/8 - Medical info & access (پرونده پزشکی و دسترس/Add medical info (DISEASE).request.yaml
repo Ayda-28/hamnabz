@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me/medical-info"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "DISEASE",
+      "title": "دیابت نوع ۲",
+      "note": "تشخیص ۱۴۰۱",
+      "drugAllergy": false
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patientToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 201', () => pm.response.to.have.status(201));
+      const j = pm.response.json();
+      pm.test('has id', () => pm.expect(j.id).to.be.a('number'));
+      pm.collectionVariables.set('medicalInfoId', j.id);
+    language: text/javascript
+order: 1000

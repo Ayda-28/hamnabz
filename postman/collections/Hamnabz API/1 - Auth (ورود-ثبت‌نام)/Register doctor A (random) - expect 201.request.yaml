@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register/doctor"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "{{randUser}}",
+      "password": "Test@12345",
+      "firstName": "پزشک",
+      "lastName": "تست",
+      "phone": "{{randDocPhone}}",
+      "medicalLicenseNo": "{{randLic}}",
+      "specialty": "عمومی",
+      "clinicName": "مطب تست",
+      "clinicAddress": "تهران، خیابان آزمایش",
+      "experienceYears": 5,
+      "education": "دکتری عمومی"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: |-
+      const n = Date.now().toString();
+      pm.collectionVariables.set('randUser', 'dr.test' + n);
+      pm.collectionVariables.set('randUserB', 'dr.testb' + n);
+      pm.collectionVariables.set('randLic', n.slice(-5));
+      pm.collectionVariables.set('randLicDup', '9' + n.slice(-4));
+      pm.collectionVariables.set('randLicB', String((Number(n.slice(-5)) + 1) % 100000).padStart(5,'0'));
+      pm.collectionVariables.set('randDocPhone', '09' + n.slice(-9));
+      pm.collectionVariables.set('randDocPhoneB', '09' + String(Number(n.slice(-9)) + 1).padStart(9,'0'));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('status is 201', () => pm.response.to.have.status(201));
+      pm.test('has message', () => pm.expect(pm.response.json().message).to.be.a('string'));
+    language: text/javascript
+order: 10000

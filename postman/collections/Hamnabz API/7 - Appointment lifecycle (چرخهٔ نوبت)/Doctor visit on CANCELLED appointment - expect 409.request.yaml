@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/doctors/me/appointments/{{apptC}}/visit"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "patientCondition": "نباید ثبت شود"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 409', () => pm.response.to.have.status(409));
+    language: text/javascript
+order: 25000

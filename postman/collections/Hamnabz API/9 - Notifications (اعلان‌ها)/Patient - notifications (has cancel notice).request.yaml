@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/notifications"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{patientToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test('is array', () => pm.expect(j).to.be.an('array'));
+      pm.test('has APPOINTMENT_CANCELLED (doctor cancelled C)', () => pm.expect(j.some(n => n.type === 'APPOINTMENT_CANCELLED')).to.eql(true));
+      const unread = j.find(n => n.read === false);
+      if (unread) pm.collectionVariables.set('notificationId', unread.id);
+      pm.test('has an unread notification', () => pm.expect(unread, 'unread notification').to.exist);
+    language: text/javascript
+order: 1000

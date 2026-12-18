@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/notifications"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('has APPOINTMENT_CANCELLED', () => pm.expect(pm.response.json().some(n => n.type === 'APPOINTMENT_CANCELLED')).to.eql(true));
+    language: text/javascript
+order: 7000

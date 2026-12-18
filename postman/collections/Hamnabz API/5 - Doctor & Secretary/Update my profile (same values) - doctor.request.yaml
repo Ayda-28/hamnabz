@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/doctors/me"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: "{{doctorProfileJson}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 200', () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 2000

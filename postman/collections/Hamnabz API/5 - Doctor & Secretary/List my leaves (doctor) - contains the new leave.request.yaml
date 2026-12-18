@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/slots/leaves"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test('is an array', () => pm.expect(j).to.be.an('array'));
+      const day = pm.collectionVariables.get('leaveDate');
+      pm.test('contains a leave starting on ' + day, () => pm.expect(j.some(l => l.startDate === day)).to.be.true);
+      pm.test('endDate is the last leave day (inclusive)', () => pm.expect(j.some(l => l.startDate === day && l.endDate === day)).to.be.true);
+    language: text/javascript
+order: 9000

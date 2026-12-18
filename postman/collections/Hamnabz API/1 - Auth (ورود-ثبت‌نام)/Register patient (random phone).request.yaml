@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register/patient"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "firstName": "تست",
+      "lastName": "بیمار",
+      "phone": "{{randPhone}}",
+      "nationalCode": "{{randNid}}",
+      "password": "Test@12345",
+      "consentAccepted": true
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: |-
+      const n = Date.now().toString();
+      pm.collectionVariables.set('randPhone', '09' + n.slice(-9));
+      pm.collectionVariables.set('randNid', (function(){ let d; do { d = Array.from({length: 9}, () => Math.floor(Math.random()*10)); } while (new Set(d).size === 1); const s = d.reduce((a, x, i) => a + x*(10 - i), 0); const r = s % 11; return d.join('') + (r < 2 ? r : 11 - r); })());
+    language: text/javascript
+  - type: afterResponse
+    code: pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.within(200,201));
+    language: text/javascript
+order: 7000

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/doctors/me/appointments/{{apptC}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "CANCELLED",
+      "reason": "عدم حضور پزشک (تست Postman)"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{doctorToken}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status is 204', () => pm.response.to.have.status(204));
+    language: text/javascript
+order: 24000

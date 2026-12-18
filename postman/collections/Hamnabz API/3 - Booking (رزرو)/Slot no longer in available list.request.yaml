@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/public/doctors/{{doctorId}}/slots"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const ids = pm.response.json().map(s => s.id);
+      pm.test('booked slot hidden', () => pm.expect(ids).to.not.include(Number(pm.collectionVariables.get('slotId'))));
+    language: text/javascript
+order: 3000

@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me/appointments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "slotId": "{{slotId}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{patient2Token}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('status in [400,409]', () => pm.expect([400,409]).to.include(pm.response.code));
+    language: text/javascript
+order: 2000

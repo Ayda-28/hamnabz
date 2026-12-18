@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "dr.rahimi",
+      "password": "Demo@12345"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status 200', () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test('token present', () => pm.expect(j.token).to.be.a('string').and.not.empty);
+      pm.test('role is DOCTOR', () => pm.expect(j.role).to.eql('DOCTOR'));
+      pm.collectionVariables.set('doctorToken', j.token);
+      pm.test('doctorId present', () => pm.expect(j.doctorId).to.be.a('number'));
+      pm.test('approvalStatus is APPROVED', () => pm.expect(j.approvalStatus).to.eql('APPROVED'));
+      pm.collectionVariables.set('myDoctorId', j.doctorId);
+    language: text/javascript
+order: 3000

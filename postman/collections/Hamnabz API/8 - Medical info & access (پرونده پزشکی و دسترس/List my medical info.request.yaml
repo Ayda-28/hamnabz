@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/patients/me/medical-info"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{patientToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status is 200', () => pm.response.to.have.status(200));
+      pm.test('contains new item', () => pm.expect(pm.response.json().map(m => String(m.id))).to.include(String(pm.collectionVariables.get('medicalInfoId'))));
+    language: text/javascript
+order: 4000
