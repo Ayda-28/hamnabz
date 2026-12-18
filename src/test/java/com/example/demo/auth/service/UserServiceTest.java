@@ -1,6 +1,6 @@
 package com.example.demo.auth.service;
 
-import com.example.demo.user.service.ConsentService;
+import com.example.demo.record.service.ConsentService;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;

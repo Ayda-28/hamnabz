@@ -1,5 +1,7 @@
 package com.example.demo.user.service;
 
+import com.example.demo.audit.service.AuditLogService;
+import com.example.demo.notification.service.NotificationService;
 import com.example.demo.appointment.service.AppointmentCancellationService;
 import com.example.demo.shared.exception.BusinessException;
 import com.example.demo.appointment.domain.Appointment;

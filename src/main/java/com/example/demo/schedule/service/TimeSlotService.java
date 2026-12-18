@@ -14,7 +14,7 @@ import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
-import com.example.demo.user.service.AuditLogService;
+import com.example.demo.audit.service.AuditLogService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

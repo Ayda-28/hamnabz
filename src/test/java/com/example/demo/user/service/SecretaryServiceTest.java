@@ -1,5 +1,6 @@
 package com.example.demo.user.service;
 
+import com.example.demo.audit.service.AuditLogService;
 import com.example.demo.user.domain.Doctor;
 import com.example.demo.user.domain.Secretary;
 import com.example.demo.user.User;
