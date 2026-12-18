@@ -2,14 +2,17 @@ package com.example.demo.user.dto;
 
 import jakarta.validation.constraints.*;
 
+// DoctorRegisterRequest: ساختار تبادل داده برای این سناریو را مشخص می‌کند.
 public class DoctorRegisterRequest {
 
     @NotBlank(message = "نام کاربری نمی‌تواند خالی باشد")
     @Size(max = 50, message = "نام کاربری حداکثر ۵۰ کاراکتر است")
+// محدودیت‌های اعتبارسنجی، بخشی از قرارداد ورودی API هستند و نباید بی‌دلیل تضعیف شوند.
     public String username;
 
     @NotBlank(message = "نام نمی‌تواند خالی باشد")
     @Size(max = 60, message = "نام حداکثر ۶۰ کاراکتر است")
+// نام و نوع فیلدها باید با شکل داده‌ای مورد انتظار کلاینت هماهنگ بماند.
     public String firstName;
 
     @NotBlank(message = "نام خانوادگی نمی‌تواند خالی باشد")

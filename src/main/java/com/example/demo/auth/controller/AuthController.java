@@ -18,9 +18,12 @@ import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/auth")
+// AuthController: درخواست‌های ورودی این قابلیت را دریافت و به لایهٔ سرویس هدایت می‌کند.
 public class AuthController {
 
+    // احراز هویت و اعتبارسنجی ورودی پیش از اجرای عملیات اصلی انجام می‌شود.
     private final UserService userService;
+    // پاسخ این مسیر باید با قرارداد API هماهنگ بماند تا مصرف‌کنندگان دچار ناسازگاری نشوند.
     private final DoctorService doctorService;
     private final CurrentUserProvider currentUserProvider;
     private final AuthService authService;

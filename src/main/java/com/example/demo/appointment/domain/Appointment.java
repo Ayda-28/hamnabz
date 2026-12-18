@@ -12,15 +12,18 @@ import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "appointments")
+// Appointment: وضعیت و داده‌های اصلی این موجودیت دامنه را نگه می‌دارد.
 public class Appointment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+// نگاشت فیلدها به ستون‌های پایگاه داده باید با migrationهای متناظر سازگار باشد.
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "slot_id", nullable = false)
+// تغییر وضعیت موجودیت می‌تواند بر قواعد و ارتباط‌های سایر بخش‌ها اثر بگذارد.
     private TimeSlot slot;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

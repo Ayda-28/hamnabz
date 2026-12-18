@@ -34,6 +34,7 @@ public class DoctorProfileUpdateRequest {
     private String education;
 
     // Getters and Setters
+    // متدهای دریافت و به‌روزرسانی مقادیر فیلدها.
     public String getFirstName() { return firstName; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
     public String getLastName() { return lastName; }

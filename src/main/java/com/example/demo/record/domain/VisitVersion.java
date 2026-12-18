@@ -9,15 +9,18 @@ import org.hibernate.annotations.Immutable;
 @Entity
 @Immutable
 @Table(name = "visit_versions")
+// VisitVersion: وضعیت و داده‌های اصلی این موجودیت دامنه را نگه می‌دارد.
 public class VisitVersion {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+// نگاشت فیلدها به ستون‌های پایگاه داده باید با migrationهای متناظر سازگار باشد.
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "visit_id", nullable = false)
+// تغییر وضعیت موجودیت می‌تواند بر قواعد و ارتباط‌های سایر بخش‌ها اثر بگذارد.
     private Visit visit;
 
     @Column(name = "version_no", nullable = false)

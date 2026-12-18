@@ -33,6 +33,7 @@ public class RegisterRequest {
     private boolean consentAccepted;
 
     // Getters and Setters
+    // متدهای دریافت و به‌روزرسانی مقادیر فیلدها.
     public boolean isConsentAccepted() { return consentAccepted; }
     public void setConsentAccepted(boolean consentAccepted) { this.consentAccepted = consentAccepted; }
     public String getPassword() { return password; }

@@ -22,5 +22,9 @@ import org.springframework.context.annotation.Configuration;
         scheme = "bearer",
         bearerFormat = "JWT"
 )
+// OpenApiConfig: پیکربندی زیرساختی موردنیاز این بخش را تعریف می‌کند.
 public class OpenApiConfig {
+        // مقادیر حساس و وابسته به محیط باید از تنظیمات بیرونی تأمین شوند.
+        // تغییر این تنظیمات می‌تواند بر رفتار سراسری برنامه اثر بگذارد.
+
 }

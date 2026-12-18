@@ -9,8 +9,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
+// ConsentService: هماهنگی عملیات دامنه‌ای این قابلیت را بر عهده دارد.
 public class ConsentService {
+    // قواعد کسب‌وکار در این لایه متمرکز می‌شوند تا مسیرهای مختلف رفتار یکسانی داشته باشند.
     private final ConsentRepository consentRepository;
+    // تغییر وضعیت‌ها باید همراه با حفظ یکپارچگی داده و آثار جانبی مرتبط انجام شود.
     private final PatientRepository patientRepository;
 
     public ConsentService(ConsentRepository consentRepository, PatientRepository patientRepository) {

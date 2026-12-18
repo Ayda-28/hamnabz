@@ -6,15 +6,18 @@ import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "access_revocations")
+// AccessRevocation: وضعیت و داده‌های اصلی این موجودیت دامنه را نگه می‌دارد.
 public class AccessRevocation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+// نگاشت فیلدها به ستون‌های پایگاه داده باید با migrationهای متناظر سازگار باشد.
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "patient_id", nullable = false)
+// تغییر وضعیت موجودیت می‌تواند بر قواعد و ارتباط‌های سایر بخش‌ها اثر بگذارد.
     private Patient patient;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

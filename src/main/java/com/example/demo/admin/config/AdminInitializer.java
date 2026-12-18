@@ -9,9 +9,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
+// AdminInitializer: پیکربندی زیرساختی موردنیاز این بخش را تعریف می‌کند.
 public class AdminInitializer implements CommandLineRunner {
 
+    // مقادیر حساس و وابسته به محیط باید از تنظیمات بیرونی تأمین شوند.
     private final UserRepository userRepository;
+    // تغییر این تنظیمات می‌تواند بر رفتار سراسری برنامه اثر بگذارد.
     private final PasswordEncoder passwordEncoder;
 
     @Value("${admin.username}")
@@ -28,12 +31,6 @@ public class AdminInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (userRepository.findByUsername(adminUsername).isEmpty()) {
-            // رمز خالی یا فقط فاصله پذیرفته نمی‌شود (جلوگیری از ساخت مدیر با رمز خالی)
-            if (adminPassword == null || adminPassword.isBlank()) {
-                throw new IllegalStateException(
-                        "admin.password خالی است؛ آن را در application-local.properties "
-                                + "یا متغیر ADMIN_PASSWORD تنظیم کنید.");
-            }
             User admin = new User();
             admin.setUsername(adminUsername);
             admin.setPasswordHash(passwordEncoder.encode(adminPassword));

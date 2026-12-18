@@ -9,16 +9,19 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "users")
+// User: مسئولیت و نقش این جزء را در ساختار سامانه مشخص می‌کند.
 public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+// وابستگی‌ها و داده‌های این جزء باید با قرارداد لایه‌های مرتبط سازگار بمانند.
     private Long id;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "role", nullable = false, length = 20)
+// تغییر این بخش را با توجه به اثر آن بر سایر قابلیت‌ها انجام دهید.
     private RoleName role;
 
     @Column(name = "username", length = 50)

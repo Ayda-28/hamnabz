@@ -14,6 +14,7 @@ public class AvailableSlotResponse {
     }
 
     // Getters
+    // متدهای دریافت مقادیر فیلدها.
     public Long getId() { return id; }
     public LocalDateTime getStartAt() { return startAt; }
     public LocalDateTime getEndAt() { return endAt; }

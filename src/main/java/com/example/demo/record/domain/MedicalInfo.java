@@ -10,15 +10,18 @@ import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "medical_info")
+// MedicalInfo: وضعیت و داده‌های اصلی این موجودیت دامنه را نگه می‌دارد.
 public class MedicalInfo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+// نگاشت فیلدها به ستون‌های پایگاه داده باید با migrationهای متناظر سازگار باشد.
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "patient_id", nullable = false)
+// تغییر وضعیت موجودیت می‌تواند بر قواعد و ارتباط‌های سایر بخش‌ها اثر بگذارد.
     private Patient patient;
 
     @Enumerated(EnumType.STRING)

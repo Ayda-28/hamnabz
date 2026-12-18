@@ -8,15 +8,18 @@ import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "doctor_leaves")
+// DoctorLeave: وضعیت و داده‌های اصلی این موجودیت دامنه را نگه می‌دارد.
 public class DoctorLeave {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+// نگاشت فیلدها به ستون‌های پایگاه داده باید با migrationهای متناظر سازگار باشد.
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "doctor_id", nullable = false)
+// تغییر وضعیت موجودیت می‌تواند بر قواعد و ارتباط‌های سایر بخش‌ها اثر بگذارد.
     private Doctor doctor;
 
     @Column(name = "start_at", nullable = false)

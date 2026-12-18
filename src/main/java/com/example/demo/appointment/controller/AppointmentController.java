@@ -14,10 +14,13 @@ import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/patients/me/appointments")
+// AppointmentController: درخواست‌های ورودی این قابلیت را دریافت و به لایهٔ سرویس هدایت می‌کند.
 public class AppointmentController {
 
+    // احراز هویت و اعتبارسنجی ورودی پیش از اجرای عملیات اصلی انجام می‌شود.
     private final AppointmentService appointmentService;
 
+    // پاسخ این مسیر باید با قرارداد API هماهنگ بماند تا مصرف‌کنندگان دچار ناسازگاری نشوند.
     public AppointmentController(AppointmentService appointmentService) {
         this.appointmentService = appointmentService;
     }

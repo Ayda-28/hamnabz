@@ -18,9 +18,12 @@ import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequestMapping("/api/slots")
+// TimeSlotController: درخواست‌های ورودی این قابلیت را دریافت و به لایهٔ سرویس هدایت می‌کند.
 public class TimeSlotController {
 
+    // احراز هویت و اعتبارسنجی ورودی پیش از اجرای عملیات اصلی انجام می‌شود.
     private final TimeSlotService timeSlotService;
+    // پاسخ این مسیر باید با قرارداد API هماهنگ بماند تا مصرف‌کنندگان دچار ناسازگاری نشوند.
     private final CurrentUserProvider currentUserProvider;
 
     public TimeSlotController(TimeSlotService timeSlotService,

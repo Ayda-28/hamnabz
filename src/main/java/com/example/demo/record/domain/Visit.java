@@ -9,15 +9,18 @@ import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "visits")
+// Visit: وضعیت و داده‌های اصلی این موجودیت دامنه را نگه می‌دارد.
 public class Visit {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
+// نگاشت فیلدها به ستون‌های پایگاه داده باید با migrationهای متناظر سازگار باشد.
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "appointment_id", nullable = false, unique = true)
+// تغییر وضعیت موجودیت می‌تواند بر قواعد و ارتباط‌های سایر بخش‌ها اثر بگذارد.
     private Appointment appointment;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

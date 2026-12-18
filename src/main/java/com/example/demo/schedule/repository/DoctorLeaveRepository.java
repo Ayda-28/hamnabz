@@ -7,7 +7,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+// DoctorLeaveRepository: دسترسی داده‌ای موردنیاز این بخش را فراهم می‌کند.
 public interface DoctorLeaveRepository extends JpaRepository<DoctorLeave, Long> {
+    // امضای متدهای مخزن با نام‌گذاری و قراردادهای پرس‌وجوی Spring Data هماهنگ است.
+    // تغییر این پرس‌وجوها باید با نیازهای صفحه‌بندی و ترتیب نتایج سنجیده شود.
+
 
     List<DoctorLeave> findByDoctorIdOrderByStartAtDesc(Long doctorId);
 

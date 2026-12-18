@@ -16,6 +16,7 @@ public class LeaveResponse {
     }
 
     // Getters
+    // متدهای دریافت مقادیر فیلدها.
     public Long getId() { return id; }
     public LocalDate getStartDate() { return startDate; }
     public LocalDate getEndDate() { return endDate; }
