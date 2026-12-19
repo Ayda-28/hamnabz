@@ -5,7 +5,7 @@ async function loadReqs() {
   const l = await api('/admin/doctors');   // هم در انتظار و هم تاریخچه
   list = l.map(d => ({
     id: d.id, n: d.fullName, sp: d.specialty || '—', no: d.medicalLicenseNo || '—',
-    ph: d.phone || '—', cl: d.clinicName || '—', ad: '—',
+    ph: d.phone || '—', cl: d.clinicName || '—', ad: d.clinicAddress || '—',
     ex: d.experienceYears ?? '—', ed: d.education || '—',
     st: STM[d.approvalStatus] || 'w',
     at: d.reviewedAt ? faDate(d.reviewedAt) + ' ' + hhmm(d.reviewedAt) : '',
