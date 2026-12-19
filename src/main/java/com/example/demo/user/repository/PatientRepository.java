@@ -15,7 +15,11 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
 
     boolean existsByNationalCode(String nationalCode);
 
-    /** قفل ردیف بیمار تا دو رزرو هم‌زمان او قاعدهٔ فاصلهٔ نوبت‌ها را دور نزنند. */
+    /**
+     * بیمار را با قفل ردیف می‌خواند تا چند درخواست هم‌زمانِ یک بیمار پشت‌سرهم
+     * اجرا شوند و بررسی تداخل نوبت‌های او (مثلاً دو نوبت هم‌زمان) دور زده نشود.
+     * ترتیب قفل‌ها همیشه «اول زمان، بعد بیمار» است تا بن‌بست (deadlock) پیش نیاید.
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Patient p where p.id = :id")
     Optional<Patient> findByIdForUpdate(@Param("id") Long id);

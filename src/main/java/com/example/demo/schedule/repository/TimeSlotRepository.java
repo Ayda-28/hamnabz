@@ -23,6 +23,11 @@ public interface TimeSlotRepository extends JpaRepository<TimeSlot, Long> {
 
     boolean existsByDoctorIdAndStartAt(Long doctorId, LocalDateTime startAt);
 
+    /**
+     * زمان را با قفل ردیف (PESSIMISTIC_WRITE) می‌خواند تا دو رزرو هم‌زمان
+     * یک زمان را نگیرند: درخواست دوم تا پایان تراکنش اول منتظر می‌ماند و
+     * بعد وضعیت به‌روز زمان را می‌بیند. قید یکتایی دیتابیس آخرین خط دفاع است.
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from TimeSlot s where s.id = :id")
     Optional<TimeSlot> findByIdForUpdate(@Param("id") Long id);

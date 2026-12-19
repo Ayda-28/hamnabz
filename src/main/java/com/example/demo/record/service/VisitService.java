@@ -58,6 +58,17 @@ public class VisitService {
         this.rules = rules;
     }
 
+    /**
+     * ویزیت (و در صورت وجود، نسخهٔ متنی) را برای یک نوبت ثبت یا اصلاح می‌کند.
+     * <ul>
+     *   <li>برای نوبت لغوشده یا نوبتی که زمانش نرسیده ثبت انجام نمی‌شود.</li>
+     *   <li>با اولین ثبت، نوبت «انجام‌شده» می‌شود.</li>
+     *   <li>هر ثبت یک نسخهٔ جدید می‌سازد و سابقهٔ قبلی از بین نمی‌رود (FR-44).
+     *       اگر ویزیت پیش‌تر ثبت شده بود، به بیمار اعلان ویرایش می‌رود.</li>
+     *   <li>ثبت ویزیت و نسخه در لاگ رویدادها (audit) می‌آید (FR-47).</li>
+     * </ul>
+     * @return شناسهٔ ویزیت و شمارهٔ نسخهٔ ویزیت و نسخه (نسخه فقط اگر متن داده شده باشد)
+     */
     @Transactional
     public VisitResponse record(Long doctorUserId, Long doctorId, Long appointmentId, VisitRequest request) {
         Appointment appointment = appointmentRepository.findById(appointmentId)

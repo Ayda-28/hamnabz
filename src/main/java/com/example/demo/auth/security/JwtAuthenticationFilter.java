@@ -31,6 +31,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.userDetailsService = userDetailsService;
     }
 
+    /**
+     * هویت کاربر را از هدر «Authorization: Bearer ...» می‌خواند و در صورت معتبر بودن
+     * توکن و فعال بودن حساب، او را وارد زمینهٔ امنیتی (SecurityContext) می‌کند.
+     * <ul>
+     *   <li>بدون توکن: درخواست بدون احراز هویت ادامه می‌یابد و رد کردنش با
+     *       {@code SecurityConfiguration} است.</li>
+     *   <li>توکن منقضی یا نامعتبر: کاربر وارد نمی‌شود و خطای ۴۰۱ از مسیر احراز هویت می‌آید.</li>
+     *   <li>توکن معتبرِ منشی با حساب غیرفعال: همین‌جا ۴۰۳ می‌گیرد تا پزشک با غیرفعال‌کردن
+     *       منشی، دسترسی او را فوراً ببندد.</li>
+     * </ul>
+     */
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,

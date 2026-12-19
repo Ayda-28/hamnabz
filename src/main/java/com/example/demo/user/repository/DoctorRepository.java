@@ -40,6 +40,10 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
                                      @Param("approved") ApprovalStatus approved,
                                      Pageable pageable);
 
+    /**
+     * پزشک را با قفل ردیف می‌خواند تا تغییرات هم‌زمان روی همان پزشک
+     * (مثلاً تأیید یا غیرفعال‌سازی) پشت‌سرهم اجرا شوند.
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select d from Doctor d where d.id = :id")
     Optional<Doctor> findByIdForUpdate(@Param("id") Long id);
