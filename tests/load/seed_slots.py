@@ -73,7 +73,7 @@ def register_patient(session, base, rng, index, run_tag):
             "phone": phone,
             "nationalCode": nc,
             "firstName": "بار",
-            "lastName": f"تست{run_tag}-{index:02d}",
+            "lastName": f"تست{run_tag}-{str(index).zfill(2)}",
             "consentAccepted": True,  # B3-1: رضایت‌نامه برای ثبت‌نام اجباری است
         }
         r = session.post(f"{base}/api/auth/register/patient", json=body, timeout=10)
