@@ -1,8 +1,9 @@
+//ورود کاربر؛ اعتبار سنجی،بررسی تطابق نقش،ذخیره توکن و هدایت
 async function login() {
   if (!chk(['un', 'pw'])) { say('نام کاربری و رمز عبور را وارد کنید.', 'e'); R(); $('#un').value = ''; return; }
   const sel = $('#rl').value, u = en($('#un').value.trim()), pw = $('#pw').value;
   S.msg = null;
-
+// پاسخ ورود
   let r;
   try { r = await api('/auth/login', { method: 'POST', body: { username: u, password: pw }, auth: false }); }
   catch (e) { say(e.message, 'e'); return R(); }
@@ -13,7 +14,7 @@ async function login() {
   setToken(r.token);
   forget();
   S.name = r.fullName; S.un = u; S.did = r.doctorId;
-
+// ادامه فرایند بر اساس نقش
   try {
     if (sel == 'p') {
       const me = await api('/patients/me');
@@ -29,5 +30,7 @@ async function login() {
     return redirect(HOME_PAGE_BY_ROLE_CODE[sel]);
   } catch (e) { setToken(null); say(e.message, 'e'); return R(); }
 }
+//اتصال دکمه ورود
 $('#login-btn').addEventListener('click', login);
+//رندر اولیه
 R();

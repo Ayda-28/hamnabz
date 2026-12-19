@@ -63,7 +63,7 @@ async function submitVisit(appointmentId, body, successMsg) {
 
   R();
 }
-
+//رندر پرونده: اطلاعات پزشکی، و جدول ویزیت ها
 function renderPage() {
   $('#denied').hidden = !recordDenied;
   $('#record').hidden = recordDenied || !recordPatient;

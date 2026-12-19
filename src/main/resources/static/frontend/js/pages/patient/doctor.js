@@ -1,4 +1,6 @@
+//تبدیل ارایه به برچسب های html
 const tags = l => l.map(x => `<span class="tg">${esc(x)}</span>`).join(' ');
+// نمایش اطلاعات پزشک و انتخابگر زمان
 function renderPage() {
   const d = dn(S.doc);
   $('#doc-name').textContent = d.n; $('#doc-sp').textContent = d.sp; $('#doc-bio').textContent = d.bio;
@@ -7,6 +9,7 @@ function renderPage() {
   $('#doc-clinic').innerHTML = `${esc(d.cl)}<br>${esc(d.ad)}<br>تلفن: ${esc(d.tel)}<br>برنامه حضور: مطابق تاریخ‌ها و ساعت‌های اعلام‌شده توسط پزشک`;
   renderSlots(S.doc);
 }
+// رزرو نوبت و بررسی تداخل و ثبت در سرور
 function book() {
   const d = dn(S.doc), day = (dates(S.doc)[S.day] || {}).day;
   M('تأیید رزرو نوبت',
@@ -25,8 +28,10 @@ function book() {
         S.m = null; say('نوبت شما ثبت شد.'); redirect('pa');
       });
 }
+//اتصال دکمه رزرو
 $('#slot-submit').addEventListener('click', book);
 loadConfig().catch(e => say(e.message, 'e')).finally(R);   // مهلت لغو از سرور
+//بارگذاری پزشکان و زمان های ازاد و نوبت های بیمار
 (async () => {
   try { await loadDoctors(); await Promise.all([loadSlots(S.doc), loadMyAppointments()]); }
   catch (e) { say(e.message, 'e'); }
