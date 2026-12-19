@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoctorRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.repository</a> &gt; <span class="el_source">DoctorRepository.java</span></div><h1>DoctorRepository.java</h1><pre class="source lang-java linenums">package com.example.demo.user.repository;
+
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.ApprovalStatus;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import java.util.List;
+
+public interface DoctorRepository extends JpaRepository&lt;Doctor, Long&gt; {
+
+    Optional&lt;Doctor&gt; findByUserId(Long userId);
+
+    boolean existsByMedicalLicenseNo(String medicalLicenseNo);
+
+    List&lt;Doctor&gt; findByApprovalStatus(ApprovalStatus status);
+
+//    long countByApprovalStatus(ApprovalStatus status);
+
+    default Page&lt;Doctor&gt; searchApproved(String query, String city, Pageable pageable) {
+<span class="nc" id="L26">        return searchApprovedQuery(query, city, ApprovalStatus.APPROVED, pageable);</span>
+    }
+
+    @Query(&quot;&quot;&quot;
+            select d from Doctor d
+            where d.approvalStatus = :approved
+              and (:query = ''
+                   or lower(concat(d.user.firstName, ' ', d.user.lastName)) like lower(concat('%', :query, '%'))
+                   or lower(concat(d.user.lastName, ' ', d.user.firstName)) like lower(concat('%', :query, '%'))
+                   or lower(d.specialty) like lower(concat('%', :query, '%')))
+              and (:city = '' or d.city = :city)
+            &quot;&quot;&quot;)
+    Page&lt;Doctor&gt; searchApprovedQuery(@Param(&quot;query&quot;) String query,
+                                     @Param(&quot;city&quot;) String city,
+                                     @Param(&quot;approved&quot;) ApprovalStatus approved,
+                                     Pageable pageable);
+
+    /**
+     * پزشک را با قفل ردیف می‌خواند تا تغییرات هم‌زمان روی همان پزشک
+     * (مثلاً تأیید یا غیرفعال‌سازی) پشت‌سرهم اجرا شوند.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query(&quot;select d from Doctor d where d.id = :id&quot;)
+    Optional&lt;Doctor&gt; findByIdForUpdate(@Param(&quot;id&quot;) Long id);
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

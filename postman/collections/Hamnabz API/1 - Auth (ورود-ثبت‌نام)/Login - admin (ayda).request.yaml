@@ -1,8 +1,17 @@
 $kind: http-request
-url: "{{baseUrl}}/api/auth/login"
+url: "{{baseUrl}}/api/auth/login?admin.username=ayda&admin.password=Ayda@12345"
 method: POST
 headers:
   Content-Type: application/json
+queryParams:
+  - key: admin.username
+    value: ayda
+    disabled: false
+    description: ""
+  - key: admin.password
+    value: Ayda@12345
+    disabled: false
+    description: ""
 body:
   type: json
   content: |-
