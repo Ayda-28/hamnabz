@@ -9,7 +9,7 @@ import com.example.demo.record.domain.MedicalInfo;
 import com.example.demo.user.domain.Patient;
 import com.example.demo.record.domain.MedicalInfoType;
 import com.example.demo.record.repository.MedicalInfoRepository;
-import com.example.demo.repository.PatientRepository;
+import com.example.demo.user.repository.PatientRepository;
 import com.example.demo.record.dto.MedicalInfoRequest;
 import com.example.demo.record.dto.MedicalInfoResponse;
 import java.util.Optional;

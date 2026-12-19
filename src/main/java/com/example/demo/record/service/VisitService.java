@@ -14,7 +14,7 @@ import com.example.demo.appointment.domain.AppointmentStatus;
 import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.record.repository.PrescriptionRepository;
 import com.example.demo.record.repository.PrescriptionVersionRepository;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.user.repository.UserRepository;
 import com.example.demo.record.repository.VisitRepository;
 import com.example.demo.record.repository.VisitVersionRepository;
 import com.example.demo.record.dto.VisitRequest;

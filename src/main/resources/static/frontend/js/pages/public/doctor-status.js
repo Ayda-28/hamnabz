@@ -27,7 +27,7 @@ function renderPage() {
 $('#enter-panel').addEventListener('click', () => {
     if (!req || req.approvalStatus !== 'APPROVED' || !getToken()) { redirect('login'); return; }
     S.did = req.id; S.name = mapDoctor(req).n; S.role = 'd';
-    redirect(HOME_OF.d);
+    redirect(HOME_PAGE_BY_ROLE_CODE.d);
 });
 
 R();

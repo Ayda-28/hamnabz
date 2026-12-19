@@ -35,7 +35,7 @@ const PUB=['home','login','reg','dreg','dst'];
 
 const OKV={p:['ps','pk','pa','pn','pp'],d:['dd','da','dn','dt','dw','dpf','dm'],s:['sd','sa','sn','sw','sp'],m:['mr','ma']};
 
-const HOME_OF={p:'pp',d:'dd',s:'sd',m:'mr'};
+const HOME_PAGE_BY_ROLE_CODE={p:'pp',d:'dd',s:'sd',m:'mr'};
 
 const ST={r:['رزروشده',''],d:['انجام‌شده','ok'],c:['لغوشده','e'],w:['در انتظار','w'],a:['فعال','ok'],x:['غیرفعال','n'],j:['ردشده','e']};
 

@@ -2,7 +2,7 @@ let REDIRECTING=false;
 (function guard(){
   if(S.role&&!getToken()){S.role=null;S.me=null;S.name='';S.un='';S.docName=''}
   S.v=PAGE;
-  if(S.role){if(PAGE!='home'&&(PUB.includes(PAGE)||!OKV[S.role].includes(PAGE)))S.v=HOME_OF[S.role]}
+  if(S.role){if(PAGE!='home'&&(PUB.includes(PAGE)||!OKV[S.role].includes(PAGE)))S.v=HOME_PAGE_BY_ROLE_CODE[S.role]}
   else if(!PUB.includes(PAGE))S.v='login';
 
   if(S.v=='dst'&&!getToken())S.v='login';

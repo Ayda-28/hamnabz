@@ -1,9 +1,9 @@
 package com.example.demo.auth.service;
 
 import com.example.demo.auth.dto.AuthMeResponse;
-import com.example.demo.repository.DoctorRepository;
-import com.example.demo.repository.SecretaryRepository;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.user.repository.DoctorRepository;
+import com.example.demo.user.repository.SecretaryRepository;
+import com.example.demo.user.repository.UserRepository;
 import com.example.demo.user.RoleName;
 import com.example.demo.user.User;
 import com.example.demo.user.domain.Doctor;

@@ -5,7 +5,7 @@ import com.example.demo.appointment.domain.Appointment;
 import com.example.demo.user.domain.Doctor;
 import com.example.demo.record.domain.Visit;
 import com.example.demo.appointment.domain.AppointmentStatus;
-import com.example.demo.repository.AccessRevocationRepository;
+import com.example.demo.user.repository.AccessRevocationRepository;
 import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.record.repository.VisitRepository;
 import com.example.demo.user.dto.AccessDoctorView;

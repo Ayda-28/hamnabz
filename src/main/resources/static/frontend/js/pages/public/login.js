@@ -21,12 +21,12 @@ async function login() {
       S.name = S.me.n;
       S.role = 'p';
       if (S.next) { S.doc = S.next; S.next = null; return redirect('pk'); }
-      return redirect(HOME_OF.p);
+      return redirect(HOME_PAGE_BY_ROLE_CODE.p);
     }
     // پزشک تأییدنشده فقط صفحهٔ وضعیت درخواست را می‌بیند
     if (sel == 'd' && r.approvalStatus !== 'APPROVED') return redirect('dst');
     S.role = sel;
-    return redirect(HOME_OF[sel]);
+    return redirect(HOME_PAGE_BY_ROLE_CODE[sel]);
   } catch (e) { setToken(null); say(e.message, 'e'); return R(); }
 }
 $('#login-btn').addEventListener('click', login);

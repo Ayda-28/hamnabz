@@ -18,12 +18,12 @@ function renderPage() {
   fill('reqs', list.map(q => `<tr><td>${esc(q.n)}</td><td>${esc(q.sp)}</td><td>${esc(q.no)}</td><td>${esc(q.ph)}</td><td>${tg(q.st)}</td><td>${q.at ? esc(q.by) + '<br>' + esc(q.at) : '—'}</td><td><button class="o sm" data-detail="${q.id}">جزئیات</button> ${q.st == 'w' ? `<button class="sm" data-decide="a" data-id="${q.id}">تأیید</button> <button class="od sm" data-decide="j" data-id="${q.id}">رد</button>` : ''}</td></tr>`).join(''));
 }
 
-function det(id) {
+function showRequestDetails(id) {
   const q = list.find(x => x.id == id);
   M('اطلاعات حرفه‌ای متقاضی', T(['مورد', 'مقدار'], [['نام', q.n], ['شماره نظام پزشکی', q.no], ['تخصص', q.sp], ['شماره تماس', q.ph], ['نام مطب', q.cl], ['نشانی', q.ad], ['سابقه (سال)', q.ex], ['تحصیلات', q.ed], ['زمان ثبت', q.dt]].map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')), cl);
 }
 
-function dec(id, k) {
+function decideRequest(id, k) {
   M(k == 'a' ? 'تأیید درخواست' : 'رد درخواست',
     'تصمیم شما با نام مدیر و زمان ثبت می‌شود.' + (k == 'j' ? tpl('tpl-reject-reason') : ''),
     async () => {
@@ -38,8 +38,8 @@ function dec(id, k) {
     }, k == 'a' ? '' : 'd');
 }
 
-on('click', '[data-detail]', t => det(Number(t.dataset.detail)));
-on('click', '[data-decide]', t => dec(Number(t.dataset.id), t.dataset.decide));
+on('click', '[data-detail]', t => showRequestDetails(Number(t.dataset.detail)));
+on('click', '[data-decide]', t => decideRequest(Number(t.dataset.id), t.dataset.decide));
 
 (async function () {
   try { await loadReqs(); } catch (e) { say(e.message, 'e'); }
