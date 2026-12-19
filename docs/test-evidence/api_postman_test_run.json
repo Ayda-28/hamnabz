@@ -1,0 +1,393 @@
+{
+	"id": "6b2696c021fa1638847379e3",
+	"name": "Hamnabz API",
+	"timestamp": "2026-12-19T14:38:05.340Z",
+	"collection_id": "a25ae2Fe900CAE040f5d2eE1",
+	"folder_id": 0,
+	"environment_id": "3ba29cb2-221f-43a5-b0ac-3099f63892cb",
+	"totalPass": 188,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2026-12-19T14:37:52.428Z",
+	"totalFail": 0,
+	"results": [],
+	"count": 1,
+	"totalTime": 0,
+	"collection": {
+		"requests": [
+			{
+				"id": "6bA31a1fDDFEE00d1e3A5A79"
+			},
+			{
+				"id": "D9E5147f3c0EF91c8C3fE4fb"
+			},
+			{
+				"id": "1A70C2d826E10EBaF13fb5bc"
+			},
+			{
+				"id": "5f67d1Aa70c930c3Cbd7921D"
+			},
+			{
+				"id": "FF09A26aF60A83Bcb5a77F4e"
+			},
+			{
+				"id": "AdBb85A39Faf24bB0dF47FaE"
+			},
+			{
+				"id": "dBe5E3d5ea03Cc521ea2EA6A"
+			},
+			{
+				"id": "0639F8fF37B1add92A53CEeB"
+			},
+			{
+				"id": "dD22a4aDC980cbfccd546EAF"
+			},
+			{
+				"id": "2b1aEd807Cb8fCe9Bef2Aeaf"
+			},
+			{
+				"id": "52faaBCfddBF6EFBfF3B0e98"
+			},
+			{
+				"id": "5fC05a9acB9fBae3999FAa1c"
+			},
+			{
+				"id": "Bbe69f56087D2CdF8AEeaCcD"
+			},
+			{
+				"id": "C80554ca39D22205a8685fEb"
+			},
+			{
+				"id": "e6ae47Bfbf30eadee73F3cE6"
+			},
+			{
+				"id": "2baDCACAb59fFbc26f0f1A31"
+			},
+			{
+				"id": "B9F122074D34a10B729DC013"
+			},
+			{
+				"id": "5D7a537ebAb3C8eA7b7E3bcf"
+			},
+			{
+				"id": "9F5DD0bFc4F2d8eF85ccb3AB"
+			},
+			{
+				"id": "99e47E78AbabCe1fFd99eE4d"
+			},
+			{
+				"id": "e1dd7D3BFe4ACEC681e7fc26"
+			},
+			{
+				"id": "bf6aB5D51ec125150A9d6bCa"
+			},
+			{
+				"id": "da9387F4f5BD45CcD06F7ee7"
+			},
+			{
+				"id": "43eaD7dfc25a1E5f8eDed79A"
+			},
+			{
+				"id": "fD68eAC2EE4d75E09c857baa"
+			},
+			{
+				"id": "DC8B4c9AA0eAaCcDEA581c6b"
+			},
+			{
+				"id": "DeDdF11c9b6ac8CCCAECE745"
+			},
+			{
+				"id": "9c8cd3a0EA1a3E3ebEB8055f"
+			},
+			{
+				"id": "AF6Ce74A3A5E8FB6ef85a5E4"
+			},
+			{
+				"id": "c2F8CBa8a29Ea5536284cbf5"
+			},
+			{
+				"id": "78b82AF76089dB4d7c52DDd2"
+			},
+			{
+				"id": "E8eDe0d4d2AfA92BCA33A20a"
+			},
+			{
+				"id": "FF6A3f3eE92A7Bbefca8fC67"
+			},
+			{
+				"id": "C6Ff5C3F0620ad3B40ad4FBD"
+			},
+			{
+				"id": "2E012c06Bf88eBfcE5e2dA65"
+			},
+			{
+				"id": "EfD683b3fE4CcCdE1EEfeA0E"
+			},
+			{
+				"id": "7Aeb7F8FB7b967Eb51d18bEE"
+			},
+			{
+				"id": "3FcA30BCB245D4aECb4dd9c2"
+			},
+			{
+				"id": "480787854C7FcCFC6D0D5179"
+			},
+			{
+				"id": "2C985A14B2Bf580ECB3eaC24"
+			},
+			{
+				"id": "e04BC0fB153f38CB074CCfa4"
+			},
+			{
+				"id": "8Be277f92d1De28d6EB2fb5a"
+			},
+			{
+				"id": "a17acA8d6c5Ebf15cBc2e7D3"
+			},
+			{
+				"id": "4e4E4CcFBdFdd6dCF76fE2f8"
+			},
+			{
+				"id": "8950D3AaeD0A7EDbB4cCD0dc"
+			},
+			{
+				"id": "1eb6a32Cc123Fb87b4728E63"
+			},
+			{
+				"id": "dEBe3A2e57deEa5B06a109De"
+			},
+			{
+				"id": "FdC7bf323cc7AEdaC6ceE566"
+			},
+			{
+				"id": "f12b4e78fc33C4f5c3a7666a"
+			},
+			{
+				"id": "cA776eAb4B7cCAE8E8A7FDF6"
+			},
+			{
+				"id": "df0aC6c697B98E0830BDd7eb"
+			},
+			{
+				"id": "FAdf0e750dD150f21c1ee2f7"
+			},
+			{
+				"id": "CeFAacAdf4efc8dFcF5BFE50"
+			},
+			{
+				"id": "098ABCCEBae934533105E860"
+			},
+			{
+				"id": "Df50DBd1200BaAea7ed4cF38"
+			},
+			{
+				"id": "CbDCBE4ff978C93D6a72CcAF"
+			},
+			{
+				"id": "c526E4ADC2EbAbC7eefCa6F2"
+			},
+			{
+				"id": "1Ba7DdF2849e1316D2dAF20b"
+			},
+			{
+				"id": "b3887afb80Da910CEfb998EA"
+			},
+			{
+				"id": "Fe4EF39ecFF13bae3A1a0Fbd"
+			},
+			{
+				"id": "514bc5D05c24ED6FDEF930ca"
+			},
+			{
+				"id": "D1Cf4086355dFa73DBa2c89A"
+			},
+			{
+				"id": "9804fc7F200c5e339675dC8D"
+			},
+			{
+				"id": "2Ce38F237A7cC1B7E1eAD639"
+			},
+			{
+				"id": "79e46e217DBB07B6fE3b84dD"
+			},
+			{
+				"id": "BDdbF2df52e18AfB7011bbdA"
+			},
+			{
+				"id": "9Dcb340BBCEB034aD5dCF0E6"
+			},
+			{
+				"id": "20fB2FC8dbDC1feDB9EecFe7"
+			},
+			{
+				"id": "2cB4E09bA9dFcA32D33ebfE9"
+			},
+			{
+				"id": "2F640db9ecabE0bdaBEbd213"
+			},
+			{
+				"id": "1972bcfecFb03cFeB0a2E8cb"
+			},
+			{
+				"id": "c95CA1e6d4C2403aC54Fc4Bc"
+			},
+			{
+				"id": "caAA177Bf9effc01CbE775de"
+			},
+			{
+				"id": "8F2aACB8BEbCEEE2cc1E1A8c"
+			},
+			{
+				"id": "1B2C7eb8a0D68cc3E7Bc7DF4"
+			},
+			{
+				"id": "dA4bF35D3C7ee3474db42E5E"
+			},
+			{
+				"id": "bC7deB9CFFEC9d5412538d81"
+			},
+			{
+				"id": "5d95cBe4d3E001cFec6B5Ced"
+			},
+			{
+				"id": "6b994ac38fF0eeE751829caF"
+			},
+			{
+				"id": "3Eb186d906fFbdffec8DfCec"
+			},
+			{
+				"id": "a54E2cB39Df7c9ADd1FF2ccd"
+			},
+			{
+				"id": "366eD7F4Fe197f2E2d71BeB9"
+			},
+			{
+				"id": "FE0aCCdd300966dd0fbD49FF"
+			},
+			{
+				"id": "8fF93FbFdfbC44D808aFb3cD"
+			},
+			{
+				"id": "ddB6DF8e42Eb55AE77Ba162D"
+			},
+			{
+				"id": "2CAbBDb7F036f1Ad39EBB07d"
+			},
+			{
+				"id": "d5BBd1EfAe4b7f4BCFeF658f"
+			},
+			{
+				"id": "5A3E51ef304AdaABabad72eB"
+			},
+			{
+				"id": "DDF8AaBeB9fFFd3dAb23e25d"
+			},
+			{
+				"id": "fadCB2ff539bA5D0A2cEeACa"
+			},
+			{
+				"id": "5EED71ffFbcfA0cEbebe94fD"
+			},
+			{
+				"id": "aFf9f544cB8FC685F277CA29"
+			},
+			{
+				"id": "E160e40EFA77EcB5FA050fdE"
+			},
+			{
+				"id": "2bb068c6F99DAA6A3Cf2f2eC"
+			},
+			{
+				"id": "478cB6667edffc6BB513C2d5"
+			},
+			{
+				"id": "31FbA5AB75bB6b1ba1f97a9a"
+			},
+			{
+				"id": "413F9D2DBDd453EAAbDdb4Da"
+			},
+			{
+				"id": "BE73e2DC1a040C59b4feb4C3"
+			},
+			{
+				"id": "3fe0B49a862B1fE61f2edaf1"
+			},
+			{
+				"id": "81EDc18C9b4240B64D3a64fd"
+			},
+			{
+				"id": "BA4d244155db1E15Dc63B20f"
+			},
+			{
+				"id": "ED32EF7D983ECae9bdfE7FEC"
+			},
+			{
+				"id": "EE12dcfBdb7d1EbaFd06cE42"
+			},
+			{
+				"id": "46ca8fdacF9CdAF4A4A53AD9"
+			},
+			{
+				"id": "00cEb9C572F2a32d4bcA3bA9"
+			},
+			{
+				"id": "571501bC4d1e3dfD465eAbFD"
+			},
+			{
+				"id": "3b2b57E5f8BFDCddf8d2eeC0"
+			},
+			{
+				"id": "Ef2Bf49EFC83Af886fE1f5B7"
+			},
+			{
+				"id": "8592fc2840BCd842Cca62A1c"
+			},
+			{
+				"id": "fbFFD8bEBAEEbCcB1fAb0Dab"
+			},
+			{
+				"id": "cEf7F7839b7F4025085b9c6B"
+			},
+			{
+				"id": "3bB9fa5089F4F317205ee934"
+			},
+			{
+				"id": "C6ADD1Aab1fd219FBFA6BCf1"
+			},
+			{
+				"id": "d4A31DBD0C8DF6dFeF9fDff6"
+			},
+			{
+				"id": "54fd4451CBA4e9eAabc4Ddc4"
+			},
+			{
+				"id": "C1354C2ebd55Ecc7efb45Dda"
+			},
+			{
+				"id": "d6eCA2EfFA6b97F75df526aA"
+			},
+			{
+				"id": "c1ea9B9Ec60E6A5AaC44323E"
+			},
+			{
+				"id": "fcBDC3Cdb16d5b1Da9d67D8A"
+			},
+			{
+				"id": "361f6cDf94641ff4D888dE2C"
+			},
+			{
+				"id": "6Ab5EDbFF791A2AeBFc4eF0E"
+			},
+			{
+				"id": "62c4fc0B0c49c1Ff8c5fac2B"
+			},
+			{
+				"id": "7a9e541cEb02fBe7e8bbAA2E"
+			},
+			{
+				"id": "4AFfF0ae67c95b7E9DC50F42"
+			}
+		]
+	}
+}
