@@ -8,7 +8,7 @@ import com.example.demo.appointment.domain.Appointment;
 import com.example.demo.notification.domain.Notification;
 import com.example.demo.user.User;
 import com.example.demo.notification.repository.NotificationRepository;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.user.repository.UserRepository;
 import com.example.demo.notification.dto.NotificationView;
 import java.util.List;
 import java.util.Optional;

@@ -1,4 +1,4 @@
-async function reg() {
+async function submitRegistration() {
   if (!chk(['a1', 'a2', 'a3', 'a4', 'a5', 'a6'])) { say('فیلدهای الزامی را کامل کنید.', 'e'); return R(); }
   const m = vMsg.nc($('#a3').value) || vMsg.ph($('#a4').value) || vMsg.pw($('#a5').value);
   if (m) { say(m, 'e'); return R(); }
@@ -11,5 +11,5 @@ async function reg() {
   say('ثبت‌نام انجام شد و رضایت‌نامه ثبت شد. اکنون وارد شوید.');
   redirect('login');
 }
-$('#rb').addEventListener('click', reg);
+$('#rb').addEventListener('click', submitRegistration);
 R();

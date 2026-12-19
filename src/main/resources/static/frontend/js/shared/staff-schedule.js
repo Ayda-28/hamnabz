@@ -6,7 +6,7 @@ function renderPage(){
 
 const picked=new Set(),WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
 
-const nextDays=n=>{const r=[],t=new Date();for(let i=0;i<n;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),j=g2j(d.getFullYear(),d.getMonth()+1,d.getDate()),mm=String(j[1]).padStart(2,'0'),dd=String(j[2]).padStart(2,'0');r.push({key:j[0]+'/'+mm+'/'+dd,wd:WD[d.getDay()],md:mm+'/'+dd})}return r};
+const nextDays=n=>{const r=[],t=new Date();for(let i=0;i<n;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),j=gregorianToJalali(d.getFullYear(),d.getMonth()+1,d.getDate()),mm=String(j[1]).padStart(2,'0'),dd=String(j[2]).padStart(2,'0');r.push({key:j[0]+'/'+mm+'/'+dd,wd:WD[d.getDay()],md:mm+'/'+dd})}return r};
 
 const validDay=d=>{const m=/^(\d{4})\/(\d{2})\/(\d{2})$/.exec(d);if(!m)return false;const mo=+m[2],dy=+m[3];return mo>=1&&mo<=12&&dy>=1&&dy<=(mo<=6?31:30)};
 function renderPicker(){const el=$('#day-picker');if(!el)return;el.innerHTML=nextDays(14).map(x=>{const vac=onVac(S.did,x.key),has=D.avail.some(a=>a.doc==S.did&&nd(a.day)==x.key&&a.slots.length);return`<button type="button" class="dpb${picked.has(x.key)?' on':''}" data-pday="${x.key}"${vac?' disabled':''}><b>${x.wd}</b><span>${faD(x.md)}</span>${vac?'<small>مرخصی</small>':has?'<small>تعریف‌شده</small>':''}</button>`}).join('')}
@@ -21,7 +21,7 @@ function jalaliToGregorianISO(day) {
     throw new Error('تاریخ واردشده معتبر نیست.');
   }
 
-  const [gy, gm, gd] = j2g(parts[0], parts[1], parts[2]);
+  const [gy, gm, gd] = jalaliToGregorian(parts[0], parts[1], parts[2]);
 
   return `${gy}-${String(gm).padStart(2, '0')}-${String(gd).padStart(2, '0')}`;
 }

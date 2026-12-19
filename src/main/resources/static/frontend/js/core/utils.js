@@ -22,18 +22,18 @@ const chk=ids=>{let bad=0;ids.forEach(i=>{const e=$('#'+i),v=!e.value.trim();e.s
 
 const nd=s=>en(s||'').trim().replace(/-/g,'/').replace(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/,(m,y,mo,d)=>y+'/'+mo.padStart(2,'0')+'/'+d.padStart(2,'0'));
 
-function j2g(jy,jm,jd){jy+=1595;let days=-355668+(365*jy)+(~~(jy/33))*8+~~(((jy%33)+3)/4)+jd+((jm<7)?(jm-1)*31:((jm-7)*30)+186),gy=400*~~(days/146097);days%=146097;if(days>36524){gy+=100*~~(--days/36524);days%=36524;if(days>=365)days++}gy+=4*~~(days/1461);days%=1461;if(days>365){gy+=~~((days-1)/365);days=(days-1)%365}let gd=days+1;const m=[0,31,((gy%4==0&&gy%100!=0)||gy%400==0)?29:28,31,30,31,30,31,31,30,31,30,31];let gm=0;for(gm=0;gm<13&&gd>m[gm];gm++)gd-=m[gm];return[gy,gm,gd]}
+function jalaliToGregorian(jy,jm,jd){jy+=1595;let days=-355668+(365*jy)+(~~(jy/33))*8+~~(((jy%33)+3)/4)+jd+((jm<7)?(jm-1)*31:((jm-7)*30)+186),gy=400*~~(days/146097);days%=146097;if(days>36524){gy+=100*~~(--days/36524);days%=36524;if(days>=365)days++}gy+=4*~~(days/1461);days%=1461;if(days>365){gy+=~~((days-1)/365);days=(days-1)%365}let gd=days+1;const m=[0,31,((gy%4==0&&gy%100!=0)||gy%400==0)?29:28,31,30,31,30,31,31,30,31,30,31];let gm=0;for(gm=0;gm<13&&gd>m[gm];gm++)gd-=m[gm];return[gy,gm,gd]}
 
-function g2j(gy,gm,gd){const d=[0,31,59,90,120,151,181,212,243,273,304,334];let jy=(gm>2)?gy+1:gy,days=355666+(365*gy)+~~((jy+3)/4)-~~((jy+99)/100)+~~((jy+399)/400)+gd+d[gm-1];jy=-1595+(33*~~(days/12053));days%=12053;jy+=4*~~(days/1461);days%=1461;if(days>365){jy+=~~((days-1)/365);days=(days-1)%365}const jm=(days<186)?1+~~(days/31):7+~~((days-186)/30),jd=1+((days<186)?(days%31):((days-186)%30));return[jy,jm,jd]}
+function gregorianToJalali(gy,gm,gd){const d=[0,31,59,90,120,151,181,212,243,273,304,334];let jy=(gm>2)?gy+1:gy,days=355666+(365*gy)+~~((jy+3)/4)-~~((jy+99)/100)+~~((jy+399)/400)+gd+d[gm-1];jy=-1595+(33*~~(days/12053));days%=12053;jy+=4*~~(days/1461);days%=1461;if(days>365){jy+=~~((days-1)/365);days=(days-1)%365}const jm=(days<186)?1+~~(days/31):7+~~((days-186)/30),jd=1+((days<186)?(days%31):((days-186)%30));return[jy,jm,jd]}
 
-const apptDate=a=>{const m=/^(\d{4})\/(\d{2})\/(\d{2})$/.exec(nd(a.day)),t=/^(\d{2}):(\d{2})$/.exec(en(a.tm||''));if(!m||!t)return null;const g=j2g(+m[1],+m[2],+m[3]);return new Date(g[0],g[1]-1,g[2],+t[1],+t[2])};
+const apptDate=a=>{const m=/^(\d{4})\/(\d{2})\/(\d{2})$/.exec(nd(a.day)),t=/^(\d{2}):(\d{2})$/.exec(en(a.tm||''));if(!m||!t)return null;const g=jalaliToGregorian(+m[1],+m[2],+m[3]);return new Date(g[0],g[1]-1,g[2],+t[1],+t[2])};
 
 const hoursLeft=a=>{const d=apptDate(a);return d?(d-new Date())/36e5:0};
 
-let CANCEL_HRS=null;   // مهلت لغو (ساعت): از سرور خوانده می‌شود (loadConfig در api.js)؛ تا رسیدن مقدار، لغو غیرفعال است
-const canCancel=a=>a.st=='r'&&CANCEL_HRS!=null&&hoursLeft(a)>=CANCEL_HRS;
+let CANCEL_MIN_HOURS=null;   // مهلت لغو (ساعت): از سرور خوانده می‌شود (loadConfig در api.js)؛ تا رسیدن مقدار، لغو غیرفعال است
+const canCancel=a=>a.st=='r'&&CANCEL_MIN_HOURS!=null&&hoursLeft(a)>=CANCEL_MIN_HOURS;
 const faD=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);   // تبدیل ارقام به فارسی (مشترک)
-const cancelTxt=()=>CANCEL_HRS==null?'مهلت مقرر':faD(CANCEL_HRS)+' ساعت';   // متن مهلت لغو برای پیام‌ها
+const cancelTxt=()=>CANCEL_MIN_HOURS==null?'مهلت مقرر':faD(CANCEL_MIN_HOURS)+' ساعت';   // متن مهلت لغو برای پیام‌ها
 
 const onVac=(doc,day)=>{const k=nd(day);return D.vac.some(v=>v[2]==doc&&nd(v[0])<=k&&k<=nd(v[1]))};
 

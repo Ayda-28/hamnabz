@@ -1,6 +1,6 @@
 package com.example.demo.access.service;
 
-import com.example.demo.repository.AccessRevocationRepository;
+import com.example.demo.user.repository.AccessRevocationRepository;
 import com.example.demo.appointment.repository.AppointmentRepository;
 import org.springframework.stereotype.Service;
 

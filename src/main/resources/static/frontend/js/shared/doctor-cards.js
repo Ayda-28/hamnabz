@@ -1,12 +1,12 @@
 // فهرست پزشکان: جست‌وجو و صفحه‌بندی سمت سرور (NFR-14)
-const DOC_PAGE_SIZE=12;
+const DOCTOR_PAGE_SIZE=12;
 let docList=[],docTotal=0,docPage=0,docReq=0,docTimer=null,docLoaded=false,docMore=false;
 
 async function searchDocs(reset){
   if(!reset){if(docMore)return;docMore=true}
   const q=S.q.trim(),page=reset?0:docPage+1,req=++docReq;
   try{
-    const r=await fetchDoctors({query:q,page,size:DOC_PAGE_SIZE});
+    const r=await fetchDoctors({query:q,page,size:DOCTOR_PAGE_SIZE});
     if(req===docReq){
       docList=reset?r.list:docList.concat(r.list);docTotal=r.total;docPage=page;
       D.docs=D.docs.filter(d=>!r.list.some(x=>x.id==d.id)).concat(r.list);   // نام پزشک برای بقیهٔ صفحه‌ها

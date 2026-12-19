@@ -2,7 +2,7 @@ package com.example.demo.admin.config;
 
 import com.example.demo.user.RoleName;
 import com.example.demo.user.User;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;

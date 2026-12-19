@@ -1,7 +1,7 @@
 const API_BASE = '/api';
 const TOKEN_KEY = 'hn_token';
 const ROLE_CODE = { PATIENT: 'p', DOCTOR: 'd', SECRETARY: 's', ADMIN: 'm' };
-const APPT_ST = { RESERVED: 'r', CANCELLED: 'c', COMPLETED: 'd' };
+const APPOINTMENT_STATUS_CODE = { RESERVED: 'r', CANCELLED: 'c', COMPLETED: 'd' };
 
 class ApiError extends Error {
     constructor(message, status) { super(message); this.status = status; }
@@ -58,7 +58,7 @@ async function apiAll(path, opts = {}) {
 /* ---------- تبدیل تاریخ: ISO میلادی بدون منطقهٔ زمانی -> شمسی (به‌صورت رشته، بدون Date) ---------- */
 const faDate = iso => {
     const [y, m, d] = iso.split('T')[0].split('-').map(Number);
-    const j = g2j(y, m, d);   // از utils.js
+    const j = gregorianToJalali(y, m, d);   // از utils.js
     return j[0] + '/' + String(j[1]).padStart(2, '0') + '/' + String(j[2]).padStart(2, '0');
 };
 const hhmm = iso => iso.split('T')[1].slice(0, 5);
@@ -73,7 +73,7 @@ function mapDoctor(d) {
 }
 function mapAppt(a) {
     return { id: a.id, doc: a.doctorId, pid: a.patientId, pt: a.patientName, ph: a.patientPhone,
-        day: faDate(a.startAt), tm: hhmm(a.startAt), st: APPT_ST[a.status] || 'r' };
+        day: faDate(a.startAt), tm: hhmm(a.startAt), st: APPOINTMENT_STATUS_CODE[a.status] || 'r' };
 }
 
 /* ---------- بارگذاری داده‌ها در D (همان ساختاری که صفحه‌ها می‌خوانند) ---------- */
@@ -100,7 +100,7 @@ async function loadSlots(docId) {
 // قوانین از سرور: مهلت لغو نوبت توسط بیمار (NFR-24)
 async function loadConfig() {
     const cfg = await api('/public/config', { auth: false });
-    CANCEL_HRS = cfg.cancelMinHours;
+    CANCEL_MIN_HOURS = cfg.cancelMinHours;
 }
 async function loadMyAppointments() {
     const l = await apiAll('/patients/me/appointments');
