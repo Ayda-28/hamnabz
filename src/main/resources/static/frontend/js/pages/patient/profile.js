@@ -264,7 +264,7 @@ function renderPatientVisits() {
   `).join(''));
 }
 
-function renderPage(){const t=S.tab;
+function renderPage(){const t=S.tab;$('#me-name').textContent=S.me.n;
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t);
   if(t==='a'){$('#n1').value=S.me.n;$('#n2').value=S.me.ph;$('#n3').value=S.me.nc}
