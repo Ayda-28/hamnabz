@@ -2,8 +2,8 @@ package com.example.demo.audit.service;
 
 import com.example.demo.audit.domain.AuditLog;
 import com.example.demo.audit.repository.AuditLogRepository;
-import com.example.demo.repository.PatientRepository;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.user.repository.PatientRepository;
+import com.example.demo.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

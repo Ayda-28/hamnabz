@@ -158,7 +158,8 @@ class PatientUser(HttpUser):
                               headers=self.headers,
                               name="POST /api/patients/me/appointments/[id]/cancel",
                               catch_response=True) as r:
-            if r.status_code == 200:
+            if r.status_code in (200, 204):
+                # 204 No Content is also a successful cancellation response.
                 r.success()
             else:
                 r.failure(f"HTTP {r.status_code}: {r.text[:120]}")

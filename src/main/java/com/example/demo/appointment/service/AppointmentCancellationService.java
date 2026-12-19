@@ -8,7 +8,7 @@ import com.example.demo.appointment.domain.AppointmentStatus;
 import com.example.demo.schedule.domain.SlotStatus;
 import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.schedule.repository.TimeSlotRepository;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.user.repository.UserRepository;
 import com.example.demo.audit.service.AuditLogService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

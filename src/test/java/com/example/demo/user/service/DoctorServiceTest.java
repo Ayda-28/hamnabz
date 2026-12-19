@@ -5,8 +5,8 @@ import static org.mockito.Mockito.*;
 
 import com.example.demo.shared.exception.BusinessException;
 import com.example.demo.user.domain.Doctor;
-import com.example.demo.repository.DoctorRepository;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.user.repository.DoctorRepository;
+import com.example.demo.user.repository.UserRepository;
 import com.example.demo.user.dto.DoctorProfileUpdateRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

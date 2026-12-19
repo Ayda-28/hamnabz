@@ -3,7 +3,7 @@ package com.example.demo.auth.security;
 import com.example.demo.TestData;
 import com.example.demo.user.User;
 import com.example.demo.user.RoleName;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.user.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

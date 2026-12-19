@@ -8,13 +8,10 @@ function renderUserBar() {
   if (getToken() && S.role) {
     box.innerHTML =
       `<span class="ub-name">${esc(userName())}</span>` +
-      `<a class="btn" href="${ROOT + PAGES[HOME_OF[S.role]]}" data-go>ورود به پنل</a>` +
+      `<a class="btn" href="${ROOT + PAGES[HOME_PAGE_BY_ROLE_CODE[S.role]]}" data-go>ورود به پنل</a>` +
       `<a class="btn o" href="${ROOT}index.html" data-logout>خروج</a>`;
   } else {
-    box.innerHTML =
-      `<a class="btn o" href="${ROOT + PAGES.login}" data-go>ورود</a>` +
-      `<a class="btn o" href="${ROOT + PAGES.dreg}" data-go>ثبت‌نام پزشک</a>` +
-      `<a class="btn" href="${ROOT + PAGES.reg}" data-go>ثبت‌نام بیمار</a>`;
+    box.innerHTML = `<a class="btn" href="${ROOT + PAGES.login}" data-go>ورود / ثبت‌نام</a>`;
   }
 }
 

@@ -9,9 +9,9 @@ import com.example.demo.user.User;
 import com.example.demo.schedule.domain.SlotStatus;
 import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.schedule.repository.DoctorLeaveRepository;
-import com.example.demo.repository.DoctorRepository;
+import com.example.demo.user.repository.DoctorRepository;
 import com.example.demo.schedule.repository.TimeSlotRepository;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.user.repository.UserRepository;
 import com.example.demo.schedule.dto.LeaveResponse;
 import com.example.demo.schedule.dto.TimeSlotGenerateRequest;
 import com.example.demo.audit.service.AuditLogService;
@@ -50,6 +50,15 @@ public class TimeSlotService {
         this.appointmentRepository = appointmentRepository;
     }
 
+    /**
+     * برای هر تاریخ درخواست، بازهٔ [شروع، پایان] را به نوبت‌های هم‌اندازه تقسیم می‌کند.
+     * <ul>
+     *   <li>روزی که با مرخصی پزشک تداخل دارد رد می‌شود.</li>
+     *   <li>اگر سقف ظرفیت روزانه تعیین شده باشد، نوبت‌های قبلیِ همان روز هم در سقف حساب می‌شوند.</li>
+     *   <li>زمانی که قبلاً برای همان پزشک ساخته شده دوباره ساخته نمی‌شود، پس فراخوانی تکراری بی‌خطر است.</li>
+     * </ul>
+     * @return فقط نوبت‌های تازه‌ساخته‌شده
+     */
     @Transactional
     public List<TimeSlot> generateSlots(Long doctorId, Long actorUserId, TimeSlotGenerateRequest request) {
         // @Min روی DTO فقط در ورودی کنترلر (@Valid) اعمال می‌شود. این بررسی برای فراخوانی مستقیم سرویس
@@ -108,6 +117,12 @@ public class TimeSlotService {
         return createdSlots;
     }
 
+    /**
+     * مرخصی پزشک را برای بازهٔ [startDate, endDate] (هر دو روز شامل) ثبت می‌کند و
+     * زمان‌های آزاد آن بازه را «مسدود» می‌کند تا قابل رزرو نباشند.
+     * نوبت‌هایی که قبلاً رزرو شده‌اند دست‌نخورده می‌مانند و باید پزشک یا منشی
+     * خودشان لغو کنند (FR-31).
+     */
     @Transactional
     public void addLeave(Long doctorId, Long actorUserId, LocalDate startDate, LocalDate endDate) {
         if (startDate.isBefore(LocalDate.now())) {

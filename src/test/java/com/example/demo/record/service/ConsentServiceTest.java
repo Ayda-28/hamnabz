@@ -9,7 +9,7 @@ import com.example.demo.shared.exception.BusinessException;
 import com.example.demo.record.domain.Consent;
 import com.example.demo.user.domain.Patient;
 import com.example.demo.record.repository.ConsentRepository;
-import com.example.demo.repository.PatientRepository;
+import com.example.demo.user.repository.PatientRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
