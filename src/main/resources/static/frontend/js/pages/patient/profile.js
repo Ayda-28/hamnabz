@@ -5,13 +5,13 @@ let medicalInfo = [];
 let accessDoctors = [];
 // ویزیت‌های بیمار (از بک‌اند)
 let patientVisits = [];
-
+// تعریف دسته رابط-نوع در سرور
 const medicalTypes = {
   alg: 'ALLERGY',
   dis: 'DISEASE',
   drg: 'MEDICATION'
 };
-
+//برچسب فارسی هر دسته
 const medicalLabels = {
   alg: 'حساسیت دارویی',
   dis: 'بیماری قبلی',
@@ -93,7 +93,7 @@ function openMedicalForm(category, id = null) {
 
   const title = existing ? existing.title : '';
   const note = existing ? (existing.note || '') : '';
-
+// فرم خالی مودال
   const html = `
     <div>
       <label>عنوان</label>
@@ -263,7 +263,7 @@ function renderPatientVisits() {
     </tr>
   `).join(''));
 }
-
+// رندر صفحه
 function renderPage(){const t=S.tab;$('#me-name').textContent=S.me.n;
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t);
@@ -272,7 +272,7 @@ function renderPage(){const t=S.tab;$('#me-name').textContent=S.me.n;
   if(t==='v') renderPatientVisits();
   if(t==='k') renderAccessDoctors();
 }
-
+// تغییر تب
 on('click', '[data-tab]', t => {
   S.tab = t.dataset.tab;
   S.msg = null;
@@ -349,7 +349,7 @@ on('click', '[data-grant]', t => {
       () => changeAccess(id, 'restore')
   );
 });
-
+// نمایش خطا (پیام + هشدار)
 const err=m=>{say(m,'e');renderAlert()};
 $('#save-account').addEventListener('click',async()=>{
   if(!chk(['n1','n2','n3']))return err('نام، شماره تماس و کد ملی الزامی است.');
@@ -363,6 +363,7 @@ $('#save-account').addEventListener('click',async()=>{
     S.name=S.me.n;
   }catch(e){return err(e.message)}
   say('تغییرات ذخیره شد.');R()});
+  // درخواست حذف حساب
 $('#delete-account').addEventListener('click',()=>M('درخواست حذف حساب',tpl('tpl-delete'),async()=>{
   if(!chk(['pp']))return;
   try{
