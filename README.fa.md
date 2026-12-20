@@ -27,7 +27,7 @@ Java 17، Spring Boot 3.5 (Web، Security، Data JPA، Validation)، Hibernate،
 
 ## پیش‌نیازها
 
-- **JDK 17 یا بالاتر** (پیشنهاد: Eclipse Temurin 17 یا 21)
+- **JDK 17 یا بالاتر** (پیشنهاد: Eclipse Temurin 17)
 - **MySQL Server 8.x** (و MySQL Workbench برای دیدن جدول‌ها؛ اختیاری)
 - **Git**
 - **IntelliJ IDEA** (نسخه Community کافی است) یا هر IDE جاوا

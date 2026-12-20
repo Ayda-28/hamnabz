@@ -6,7 +6,7 @@
 
 - **تاریخ اجرا:** 28 آذر 1405
 - **سخت‌افزار:** Intel Core i7-1165G7 (4 هسته / 8 رشته)، 16 گیگابایت RAM، SSD
-- **نرم‌افزار:** Spring Boot 3.5.13 روی Java 21 (اجرا با `mvnw spring-boot:run`)، MySQL 8.0، همگی روی همان دستگاه (`localhost:8080`)
+- **نرم‌افزار:** Spring Boot 3.5.13 روی 17 (اجرا با `mvnw spring-boot:run`)، MySQL 8.0، همگی روی همان دستگاه (`localhost:8080`)
 - **ابزار:** Locust، حالت headless
 - **فایل‌های خام:** `docs/performance/run1_*.csv` و پوشه‌ی `docs/performance/screenshots/`
 

@@ -17,7 +17,7 @@ Java 17, Spring Boot 3.5 (Web, Security, Data JPA, Validation), Hibernate, MySQL
 
 ## Prerequisites
 
-- **JDK 17 or later** (recommended: Eclipse Temurin 17 or 21)
+- **JDK 17 or later** (recommended: Eclipse Temurin 17)
 - **MySQL Server 8.x** (and MySQL Workbench to inspect the tables; optional)
 - **Git**
 - **IntelliJ IDEA** (the Community edition is enough) or any Java IDE
