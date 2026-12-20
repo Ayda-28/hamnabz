@@ -102,7 +102,7 @@ async function apiAll(path, opts = {}) {
 // تبدیل تاریخ‌وزمان میلادی سرور به تاریخ شمسی «سال/ماه/روز»
 const faDate = (iso) => {
   const [y, m, d] = iso.split("T")[0].split("-").map(Number);
-  const j = gregorianToJalali(y, m, d); 
+  const j = gregorianToJalali(y, m, d);
   return (
     j[0] +
     "/" +
