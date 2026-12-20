@@ -211,7 +211,7 @@
         <div class="diagram-container">
             <svg viewBox="0 0 1280 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hamnabz-architecture-title hamnabz-architecture-desc">
                 <title id="hamnabz-architecture-title">HamNabz application runtime architecture</title>
-                <desc id="hamnabz-architecture-desc">Patients, doctors, secretaries, and administrators use static frontend pages served by Spring Boot. A shared client sends JSON requests through stateless JWT security and REST controllers to domain services, JPA repositories, and MySQL. Flyway manages migrations V1 through V12, Swagger documents the API, and a global exception handler returns error responses.</desc>
+                <desc id="hamnabz-architecture-desc">Patients, doctors, secretaries, and administrators use static frontend pages served by Spring Boot. A shared API client sends paginated JSON requests through stateless JWT security and REST controllers to domain services, JPA repositories, and MySQL. Flyway manages migrations V1 through V12, Swagger documents the API, notifications and access revocations are backed by dedicated modules, and a global exception handler returns error responses.</desc>
                 <defs>
                     <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
                         <path d="M0 0 L8 3 L0 6 Z" fill="#4d6280"/>
@@ -266,34 +266,34 @@
                     <text class="node-tag" x="304" y="145">PRESENTATION</text>
                     <text class="node-name" x="304" y="165">Role-based pages</text>
                     <text class="node-detail" x="304" y="183">Public · patient · staff</text>
-                    <text class="node-detail" x="304" y="196">HTML · CSS · JavaScript</text>
+                    <text class="node-detail" x="304" y="196">Guards · layout · shared JS modules</text>
                 </g>
                 <g aria-label="Shared API client">
                     <rect class="node-focus" x="220" y="270" width="168" height="80" rx="6"/>
                     <text class="node-tag" x="304" y="284">INTEGRATION</text>
                     <text class="node-name" x="304" y="304">Shared API client</text>
-                    <text class="node-detail" x="304" y="322">/api · JSON · query params</text>
-                    <text class="node-detail" x="304" y="338">Token attached to requests</text>
+                    <text class="node-detail" x="304" y="322">/api · JSON · paging params</text>
+                    <text class="node-detail" x="304" y="338">Bearer JWT · X-Total-Count</text>
                 </g>
                 <g aria-label="Browser storage">
                     <rect class="node-box" x="220" y="380" width="168" height="72" rx="6"/>
                     <text class="node-tag" x="304" y="393">BROWSER STATE</text>
                     <text class="node-name" x="304" y="412">Session + local storage</text>
-                    <text class="node-detail" x="304" y="430">JWT + role context in sessionStorage</text>
-                    <text class="node-detail" x="304" y="444">No application data in localStorage</text>
+                    <text class="node-detail" x="304" y="430">JWT + lightweight UI context</text>
+                    <text class="node-detail" x="304" y="444">Server records are not stored locally</text>
                 </g>
                 <g aria-label="Spring Security and JWT authentication">
                     <rect class="node-box" x="440" y="270" width="136" height="80" rx="6"/>
                     <text class="node-tag" x="508" y="284">SECURITY</text>
                     <text class="node-name" x="508" y="304">Spring Security</text>
-                    <text class="node-detail" x="508" y="322">JWT authentication</text>
-                    <text class="node-detail" x="508" y="338">Stateless role checks</text>
+                    <text class="node-detail" x="508" y="322">JWT authentication · CORS</text>
+                    <text class="node-detail" x="508" y="338">Stateless role checks · 401/403</text>
                 </g>
                 <g aria-label="REST controllers">
                     <rect class="node-box" x="600" y="270" width="136" height="80" rx="6"/>
                     <text class="node-tag" x="668" y="284">HTTP API</text>
                     <text class="node-name" x="668" y="304">REST controllers</text>
-                    <text class="node-detail" x="668" y="322">Auth · admin · users</text>
+                    <text class="node-detail" x="668" y="322">Auth · public config · users</text>
                     <text class="node-detail" x="668" y="338">Appointments · slots · records · access</text>
                 </g>
                 <g aria-label="Business services">
@@ -301,16 +301,16 @@
                     <text class="node-tag" x="832" y="273">BUSINESS RULES</text>
                     <text class="node-name" x="832" y="293">Service layer</text>
                     <text class="node-detail" x="832" y="311">Booking · time slots</text>
-                    <text class="node-detail" x="832" y="327">Accounts · profiles · secrets</text>
-                    <text class="node-detail" x="832" y="343">Medical records · visits · consent</text>
-                    <text class="node-detail" x="832" y="357">Audit · notifications · access</text>
+                    <text class="node-detail" x="832" y="327">Accounts · profiles · secretaries</text>
+                    <text class="node-detail" x="832" y="343">Medical info · visits · prescription versions</text>
+                    <text class="node-detail" x="832" y="357">Audit · notifications · access revocations</text>
                 </g>
                 <g aria-label="JPA repositories and entities">
                     <rect class="node-box" x="928" y="270" width="120" height="80" rx="6"/>
                     <text class="node-tag" x="988" y="284">PERSISTENCE</text>
                     <text class="node-name" x="988" y="304">Repositories</text>
                     <text class="node-detail" x="988" y="322">Spring Data JPA</text>
-                    <text class="node-detail" x="988" y="338">Domain entities</text>
+                    <text class="node-detail" x="988" y="338">Domain entities · paging</text>
                 </g>
                 <g aria-label="MySQL database">
                     <rect class="node-soft" x="1104" y="270" width="136" height="80" rx="6"/>
@@ -350,12 +350,12 @@
         <article class="card">
             <p class="eyebrow">DATA ACCESS</p>
             <h3>Separate runtime and migration privileges</h3>
-            <p><code>hamnabz_app</code> reads and changes rows only. <code>hamnabz_migrator</code> applies Flyway schema and seed changes; V7 makes <code>audit_logs</code> immutable with database triggers.</p>
+            <p><code>hamnabz_app</code> has row-level CRUD privileges only. <code>hamnabz_migrator</code> applies Flyway schema and seed changes; V7 makes <code>audit_logs</code> append-only with database triggers. V12 adds valid demo patient national codes.</p>
         </article>
         <article class="card">
             <p class="eyebrow">AUTHENTICATION</p>
             <h3>JWT-backed role access</h3>
-            <p>Spring Security validates tokens and roles before controller logic. The browser keeps the token in <code>sessionStorage</code>, cleared on sign-out.</p>
+            <p>Spring Security validates tokens and roles before controller logic. The browser keeps the token and lightweight UI session context in <code>sessionStorage</code>, both cleared on sign-out.</p>
         </article>
         <article class="card">
             <p class="eyebrow">DELIVERY &amp; TESTING</p>
