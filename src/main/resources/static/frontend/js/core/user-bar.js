@@ -1,8 +1,10 @@
+// «نام نمایشی کاربر واردشده؛ برای پزشک با پیشوند «دکتر
 function userName() {
   if (!S.role) return "";
   return S.role === "d" ? drName(S.name) : S.name;
 }
 
+// رندر نوار کاربر صفحهٔ اصلی: نام و دکمه‌های «ورود به پنل» و «خروج» یا دکمهٔ «ورود / ثبت‌نام» برای مهمان
 function renderUserBar() {
   const box = $("#user-bar");
   if (!box) return;
@@ -16,6 +18,7 @@ function renderUserBar() {
   }
 }
 
+// بازیابی نشست از روی توکن (مثلاً پس از بازکردن دوبارهٔ صفحه): نقش و نام از سرور خوانده می‌شود و در خطا کاربر خارج می‌شود
 async function restoreSession() {
   if (!getToken() || (S.role && userName())) return;
   try {
@@ -49,5 +52,6 @@ async function restoreSession() {
   renderUserBar();
 }
 
+// اجرای اولیه: رسم نوار کاربر و تلاش برای بازیابی نشست
 renderUserBar();
 restoreSession();
