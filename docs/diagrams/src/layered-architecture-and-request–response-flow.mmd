@@ -6,37 +6,37 @@ flowchart TD
     users["Patients · Doctors · Secretaries · Administrators"]
 
     subgraph frontend ["Web frontend — HTML, CSS, JavaScript"]
-        pages["Static public pages and role-based dashboards"]
-        client["Shared API client<br/>JWT and session context"]
+        pages["Static public pages and role-based dashboards<br/>Guards, layout and shared UI modules"]
+        client["Shared API client<br/>Bearer JWT, pagination and session context"]
         pages --> client
     end
 
     subgraph backend ["Spring Boot 3.5.13 application — Java 17"]
-        security["Spring Security<br/>Stateless JWT authentication and role authorization"]
-        apiDocs["Swagger UI and OpenAPI 3"]
+        security["Spring Security<br/>Stateless JWT filter, CORS and role authorization"]
+        apiDocs["Swagger UI and OpenAPI 3 — springdoc 2.8.14"]
 
         subgraph controllers ["REST controller layer"]
             authAPI["Authentication and public configuration"]
-            appointmentAPI["Appointment controllers"]
-            scheduleAPI["Schedule controllers"]
-            userAPI["User, profile and secretary controllers"]
-            recordAPI["Medical record, visit and consent controllers"]
+            appointmentAPI["Patient, doctor and secretary appointments"]
+            scheduleAPI["Public slots, leave and schedule controllers"]
+            userAPI["Public doctors, profiles and secretary controllers"]
+            recordAPI["Medical info, visits and prescriptions"]
             adminAPI["Administrator and doctor-review controllers"]
-            accessAPI["Patient access and notification controllers"]
+            accessAPI["Patient access revocation and notifications"]
         end
 
         subgraph services ["Domain service layer — business rules"]
             appointments["Appointment booking, queries and cancellation"]
             schedules["Time-slot and leave management"]
             accounts["Authentication, users and profiles"]
-            records["Medical records, visits and prescriptions"]
+            records["Medical info, visit and prescription versioning"]
             consent["Patient access revocation and consent"]
             administration["Doctor approval and activation"]
             shared["Audit logging and user notifications"]
         end
 
         repositories["Spring Data JPA repositories"]
-        entities["User, doctor, patient, appointment,<br/>schedule, record, audit and notification entities"]
+        entities["Users and role profiles, appointments and schedules,<br/>visits, prescriptions, consent, audit and notifications"]
         errors["Global exception handler<br/>JSON error responses"]
     end
 
@@ -80,7 +80,7 @@ flowchart TD
     database -.->|Rows or write outcome| repositories
     repositories -.->|Entities or query results| services
     services -.->|Result data for response DTOs| controllers
-    controllers -.->|HTTP status and JSON response| client
+    controllers -.->|HTTP status, JSON and X-Total-Count| client
 
     migratorAccount -->|Schema and seed changes| migrations
     migrations -.->|Applies schema and seed data| database
