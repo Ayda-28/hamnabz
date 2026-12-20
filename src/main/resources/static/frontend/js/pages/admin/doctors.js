@@ -1,6 +1,8 @@
+//تعریف کدهای وضعیت حساب پرشک
 const STM = { PENDING: 'w', APPROVED: 'a', REJECTED: 'j', INACTIVE: 'x' };
+//نگهداری فهرست درخواست های ثبت شده پرشکان
 let list = [];
-
+//  دریافت پزشکان از سرور و تبدیل به ساختار مورد نیاز جدول
 async function loadDoctors() {
   const l = await api('/admin/doctors');
   list = l.map(d => ({
@@ -11,7 +13,7 @@ async function loadDoctors() {
    : d.approvalStatus === 'REJECTED' ? (d.rejectionReason || ''): ''
   }));
 }
-
+// ساخت ردیف های جدول
 function renderPage() {
   fill('docs', list.map(x => `<tr>
     <td>${esc(x.n)}</td>
@@ -23,7 +25,7 @@ function renderPage() {
       : ''
     }</td></tr>`).join(''));
 }
-
+// باز کردن مودال غیر‌ فعال‌سازی و نوشتن دلیل(اجباری)
 function deact(id) {
   M('غیرفعال‌سازی حساب پزشک',
     'نوبت‌های رزروشده لغو نمی‌شوند و رزرو جدید بسته می‌شود. پزشک و منشی تا فعال‌سازی مجدد به آن‌ها دسترسی ندارند.' + tpl('tpl-deact-reason'),
@@ -41,7 +43,7 @@ function deact(id) {
       S.m = null; R();
     }, 'd');
 }
-
+//فعال‌سازی مجدد پزشک غیر‌فعال
 async function activate(id) {
   try {
     await api('/admin/doctors/' + id + '/activate', { method: 'POST' });
@@ -53,7 +55,7 @@ async function activate(id) {
 
 on('click', '[data-deact]', t => deact(Number(t.dataset.deact)));
 on('click', '[data-act]', t => activate(Number(t.dataset.act)));
-
+//بارگذاری اولیه هنگام باز شدن صفحه
 (async function () {
   try { await loadDoctors(); } catch (e) { say(e.message, 'e'); }
   R();

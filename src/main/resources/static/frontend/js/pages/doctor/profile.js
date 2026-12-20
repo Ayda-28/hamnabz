@@ -1,14 +1,15 @@
+//جدا کردن نام و نام‌خانوادگی از نام کامل (حذف پیشوند دکتر)
 const splitName = full => {
   const p = full.replace(/^دکتر\s+/, '').trim().split(/\s+/).filter(Boolean);
   return { firstName: p[0] || '', lastName: p.slice(1).join(' ') };
 };
-
+//دریافت پروفایل پزشک از سرور و ذخیره کردن ان
 async function loadMyProfile() {
   const m = mapDoctor(await api('/doctors/me'));
   D.docs = D.docs.filter(x => x.id != m.id).concat(m);
   S.name = m.n;
 }
-
+// پرکردن فرم پروفایل با اطلاعات پزشک
 function renderPage() {
   const d = dn(S.did), set = (i, v) => { $('#' + i).value = v; };
   set('f0n', (d.n || '').replace(/^دکتر\s+/, ''));
@@ -19,7 +20,7 @@ function renderPage() {
   set('f5', d.ex ?? '');
   set('f6', d.ed || '');
 }
-
+//اعتبار سنجی فرم و ذخیره پروفایل پزشک روی سرور
 async function saveP() {
   if (!chk(['f0n', 'f1', 'f2', 'f3', 'f5', 'f6'])) { say('فیلدهای الزامی را کامل کنید.', 'e'); return R(); }
   const v = i => $('#' + i).value.trim();
@@ -37,9 +38,9 @@ async function saveP() {
   } catch (e) { say(e.message || 'ذخیره انجام نشد.', 'e'); }
   R();
 }
-
+//دکمه دخیره پروفایل
 $('#save-profile').addEventListener('click', saveP);
-
+//شروع صفحه؛بارگذاری پروفایل و رندر
 (async function init() {
   try { await loadMyProfile(); } catch (e) { say(e.message, 'e'); }
   R();
