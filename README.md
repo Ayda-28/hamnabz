@@ -4,19 +4,12 @@
 
 # Hamnabz | هم‌نبض
 
-[![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
+[![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
 
 An online appointment booking system for cardiologists (pilot city: Isfahan).
 A Software Engineering course project.
 
 Patients find a cardiologist, see their available time slots and book an appointment. Doctors and secretaries manage working hours, and the system administrator reviews doctors' registration requests.
-
-## Features (v1.0.0)
-
-- **Patient:** sign up and log in, search doctors, view free slots, book and cancel appointments (up to 24 hours before), record medical information, revoke a doctor's access, notifications
-- **Doctor:** registration request, working hours and appointments, records of related patients, visits and prescriptions, secretary management
-- **Secretary:** schedule and appointments of their own doctor, with no access to medical information
-- **Administrator:** approve, reject and deactivate doctor accounts
 
 ## Technologies
 
@@ -38,7 +31,7 @@ Java 17, Spring Boot 3.5 (Web, Security, Data JPA, Validation), Hibernate, MySQL
 ```bash
 git clone https://github.com/Ayda-28/hamnabz
 cd hamnabz
-git checkout main
+git checkout develop
 ```
 
 **2. Prepare MySQL**
@@ -133,8 +126,6 @@ Be sure to open it from this exact address (not from Live Server or directly fro
 
 ## Demo accounts
 
-> Demo accounts are for local use only and are deactivated under the `prod` profile.
-
 The password of **all** demo users is: `Demo@12345`
 
 | Role | Username | Notes |
@@ -179,16 +170,6 @@ curl.exe -s http://localhost:8080/v3/api-docs -o docs/api/openapi.json
 
 To test protected endpoints, first get a token from `/api/auth/login`, then click Authorize and enter the token **without** the word `Bearer`.
 
-## Deploying to a server
-
-Set `SPRING_PROFILES_ACTIVE=prod`. This disables Swagger and deactivates the demo accounts. Use a separate, empty database and also set:
-
-- `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`
-- `SPRING_FLYWAY_USER`, `SPRING_FLYWAY_PASSWORD`
-- `ADMIN_USERNAME`, `ADMIN_PASSWORD` (a strong password; the admin account is created on first run)
-- `JWT_SECRET` (random, at least 32 characters)
-- `APP_CORS_ALLOWED_ORIGINS` (the HTTPS address of the site)
-
 ## Tests and code coverage report
 
 ```bash
@@ -206,6 +187,10 @@ pip install -r tests/api/requirements.txt
 pytest tests/api -v
 ```
 
+## Public deployment
+
+On a public server, also enable the `prod` profile (`SPRING_PROFILES_ACTIVE=local,prod`, or only `prod` if all settings come from environment variables) and set `DEMO_PASSWORD` (at least 12 characters). Swagger is then disabled, and demo accounts that still use `Demo@12345` get `DEMO_PASSWORD` instead. This change is permanent in that database. Also use a strong `ADMIN_PASSWORD` before the first run and a new `JWT_SECRET`.
+
 ## Continuous integration (CI)
 
 The file `.github/workflows/ci.yml` runs on every push and pull request to the `develop` and `main` branches: it starts a `mysql:8` service and JDK 17, runs `./mvnw verify`, builds and starts the application, waits until it is ready (a `curl` loop on `/api/public/doctors`), and finally runs `pytest tests/api`. The JaCoCo report is stored as an artifact.
@@ -218,6 +203,7 @@ The application also reads its settings from environment variables (Spring maps 
 | `SPRING_FLYWAY_USER` / `SPRING_FLYWAY_PASSWORD` | `spring.flyway.user` / `.password` |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin.username` / `admin.password` |
 | `JWT_SECRET` (at least 32 characters) | `jwt.secret` |
+| `DEMO_PASSWORD` (`prod` profile only) | `app.demo.password` |
 
 ## Frontend
 

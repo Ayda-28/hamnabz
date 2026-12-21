@@ -8,7 +8,7 @@
 
 <div dir="ltr">
 
-[![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
+[![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
 
 </div>
 
@@ -16,13 +16,6 @@
 پروژه درس مهندسی نرم‌افزار
 
 بیماران پزشک متخصص قلب را پیدا می‌کنند، زمان‌های آزاد او را می‌بینند و نوبت می‌گیرند. پزشک و منشی زمان‌های کاری را مدیریت می‌کنند و مدیر سامانه درخواست عضویت پزشکان را بررسی می‌کند.
-
-## امکانات (نسخه v1.0.0)
-
-- **بیمار:** ثبت‌نام و ورود، جست‌وجوی پزشک، مشاهده زمان‌های آزاد، رزرو و لغو نوبت (تا ۲۴ ساعت قبل)، ثبت اطلاعات پزشکی، لغو دسترسی پزشک و اعلان‌ها
-- **پزشک:** درخواست عضویت، برنامه کاری و نوبت‌ها، پرونده بیماران مرتبط، ثبت ویزیت و نسخه، مدیریت منشی
-- **منشی:** برنامه و نوبت‌های پزشک مرتبط، بدون دسترسی به اطلاعات پزشکی
-- **مدیر:** تأیید، رد و غیرفعال‌سازی حساب پزشکان
 
 ## فناوری‌ها
 
@@ -50,7 +43,7 @@ Java 17، Spring Boot 3.5 (Web، Security، Data JPA، Validation)، Hibernate،
 ```bash
 git clone https://github.com/Ayda-28/hamnabz
 cd hamnabz
-git checkout main
+git checkout develop
 ```
 
 </div>
@@ -163,8 +156,6 @@ http://localhost:8080/frontend/index.html
 
 ## حساب‌های دمو
 
-> حساب‌های دمو فقط برای اجرای محلی‌اند و در پروفایل `prod` غیرفعال می‌شوند.
-
 رمز **همهٔ** کاربران دمو: `Demo@12345`
 
 | نقش | نام کاربری | توضیح |
@@ -217,16 +208,6 @@ curl.exe -s http://localhost:8080/v3/api-docs -o docs/api/openapi.json
 
 برای تست endpointهای محافظت‌شده، ابتدا با `/api/auth/login` توکن بگیرید، سپس روی Authorize بزنید و توکن را **بدون** کلمهٔ `Bearer` وارد کنید.
 
-## استقرار روی سرور
-
-متغیر `SPRING_PROFILES_ACTIVE=prod` را تنظیم کنید. در این حالت Swagger بسته می‌شود و حساب‌های دمو غیرفعال می‌شوند. از یک دیتابیس جدا و خالی استفاده کنید و متغیرهای زیر را هم تنظیم کنید:
-
-- `SPRING_DATASOURCE_URL`، `SPRING_DATASOURCE_USERNAME`، `SPRING_DATASOURCE_PASSWORD`
-- `SPRING_FLYWAY_USER`، `SPRING_FLYWAY_PASSWORD`
-- `ADMIN_USERNAME`، `ADMIN_PASSWORD` (رمز قوی؛ حساب مدیر در اولین اجرا ساخته می‌شود)
-- `JWT_SECRET` (تصادفی، حداقل ۳۲ کاراکتر)
-- `APP_CORS_ALLOWED_ORIGINS` (آدرس HTTPS سایت)
-
 ## تست‌ها و گزارش پوشش کد
 
 <div dir="ltr">
@@ -252,6 +233,10 @@ pytest tests/api -v
 
 </div>
 
+## استقرار عمومی
+
+روی سرور عمومی پروفایل `prod` را هم فعال کنید (`SPRING_PROFILES_ACTIVE=local,prod`، یا اگر همهٔ تنظیمات از متغیرهای محیطی می‌آید فقط `prod`) و متغیر `DEMO_PASSWORD` (حداقل ۱۲ کاراکتر) را تنظیم کنید. در این حالت Swagger بسته است و رمز حساب‌های دمویی که هنوز `Demo@12345` است با `DEMO_PASSWORD` جایگزین می‌شود. این تغییر در همان دیتابیس دائمی است. پیش از اولین اجرا `ADMIN_PASSWORD` قوی و `JWT_SECRET` تازه هم انتخاب کنید.
+
 ## یکپارچه‌سازی مداوم (CI)
 
 فایل `.github/workflows/ci.yml` روی هر push و pull request به شاخه‌های `develop` و `main` اجرا می‌شود: سرویس `mysql:8` و JDK 17 را بالا می‌آورد، `./mvnw verify` را اجرا می‌کند، برنامه را می‌سازد و بالا می‌آورد، تا آماده‌شدن آن صبر می‌کند (حلقهٔ `curl` روی `/api/public/doctors`) و در آخر `pytest tests/api` را اجرا می‌کند. گزارش JaCoCo به‌صورت artifact ذخیره می‌شود.
@@ -266,6 +251,7 @@ pytest tests/api -v
 | `SPRING_FLYWAY_USER` / `SPRING_FLYWAY_PASSWORD` | `spring.flyway.user` / `.password` |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin.username` / `admin.password` |
 | `JWT_SECRET` (حداقل ۳۲ کاراکتر) | `jwt.secret` |
+| `DEMO_PASSWORD` (فقط پروفایل `prod`) | `app.demo.password` |
 
 </div>
 
