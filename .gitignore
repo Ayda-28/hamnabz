@@ -11,6 +11,12 @@ __pycache__/
 *.pyc
 tests/load/users.json
 tests/load/results*.csv
+htmlReport/
+*.log
+.env
+.DS_Store
+Thumbs.db
+~$*
 
 ### STS ###
 .apt_generated
