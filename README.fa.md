@@ -8,7 +8,7 @@
 
 <div dir="ltr">
 
-[![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
+[![CI](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ayda-28/hamnabz/actions/workflows/ci.yml)
 
 </div>
 
@@ -16,6 +16,13 @@
 پروژه درس مهندسی نرم‌افزار
 
 بیماران پزشک متخصص قلب را پیدا می‌کنند، زمان‌های آزاد او را می‌بینند و نوبت می‌گیرند. پزشک و منشی زمان‌های کاری را مدیریت می‌کنند و مدیر سامانه درخواست عضویت پزشکان را بررسی می‌کند.
+
+## امکانات (نسخه v1.0.0)
+
+- **بیمار:** ثبت‌نام و ورود، جست‌وجوی پزشک، مشاهده زمان‌های آزاد، رزرو و لغو نوبت (تا ۲۴ ساعت قبل)، ثبت اطلاعات پزشکی، لغو دسترسی پزشک و اعلان‌ها
+- **پزشک:** درخواست عضویت، برنامه کاری و نوبت‌ها، پرونده بیماران مرتبط، ثبت ویزیت و نسخه، مدیریت منشی
+- **منشی:** برنامه و نوبت‌های پزشک مرتبط، بدون دسترسی به اطلاعات پزشکی
+- **مدیر:** تأیید، رد و غیرفعال‌سازی حساب پزشکان
 
 ## فناوری‌ها
 
@@ -43,7 +50,7 @@ Java 17، Spring Boot 3.5 (Web، Security، Data JPA، Validation)، Hibernate،
 ```bash
 git clone https://github.com/Ayda-28/hamnabz
 cd hamnabz
-git checkout develop
+git checkout main
 ```
 
 </div>
@@ -156,6 +163,8 @@ http://localhost:8080/frontend/index.html
 
 ## حساب‌های دمو
 
+> حساب‌های دمو فقط برای اجرای محلی‌اند و در پروفایل `prod` غیرفعال می‌شوند.
+
 رمز **همهٔ** کاربران دمو: `Demo@12345`
 
 | نقش | نام کاربری | توضیح |
@@ -207,6 +216,16 @@ curl.exe -s http://localhost:8080/v3/api-docs -o docs/api/openapi.json
 </div>
 
 برای تست endpointهای محافظت‌شده، ابتدا با `/api/auth/login` توکن بگیرید، سپس روی Authorize بزنید و توکن را **بدون** کلمهٔ `Bearer` وارد کنید.
+
+## استقرار روی سرور
+
+متغیر `SPRING_PROFILES_ACTIVE=prod` را تنظیم کنید. در این حالت Swagger بسته می‌شود و حساب‌های دمو غیرفعال می‌شوند. از یک دیتابیس جدا و خالی استفاده کنید و متغیرهای زیر را هم تنظیم کنید:
+
+- `SPRING_DATASOURCE_URL`، `SPRING_DATASOURCE_USERNAME`، `SPRING_DATASOURCE_PASSWORD`
+- `SPRING_FLYWAY_USER`، `SPRING_FLYWAY_PASSWORD`
+- `ADMIN_USERNAME`، `ADMIN_PASSWORD` (رمز قوی؛ حساب مدیر در اولین اجرا ساخته می‌شود)
+- `JWT_SECRET` (تصادفی، حداقل ۳۲ کاراکتر)
+- `APP_CORS_ALLOWED_ORIGINS` (آدرس HTTPS سایت)
 
 ## تست‌ها و گزارش پوشش کد
 
