@@ -135,6 +135,8 @@ class PatientUser(HttpUser):
             if r.status_code == 200:
                 r.success()
             elif r.status_code == 409:
+                # تداخل در آمار با نام جدا ثبت می‌شود تا با رزرو موفق جمع نشود
+                r.request_meta["name"] = "POST /api/patients/me/appointments [409]"
                 # زمان هم‌زمان توسط کاربر دیگری یا قاعدهٔ ۶۰ دقیقه گرفته شده؛ پاسخ معتبر است
                 r.success()
             else:
