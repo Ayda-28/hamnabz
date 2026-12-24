@@ -7,6 +7,7 @@ import com.example.demo.schedule.domain.TimeSlot;
 import com.example.demo.appointment.domain.AppointmentStatus;
 import com.example.demo.schedule.domain.SlotStatus;
 import com.example.demo.appointment.repository.AppointmentRepository;
+import com.example.demo.schedule.repository.DoctorLeaveRepository;
 import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.user.repository.UserRepository;
 import com.example.demo.audit.service.AuditLogService;
@@ -27,15 +28,18 @@ public class AppointmentCancellationService {
     private final TimeSlotRepository timeSlotRepository;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final DoctorLeaveRepository doctorLeaveRepository;
 
     public AppointmentCancellationService(AppointmentRepository appointmentRepository,
                                           TimeSlotRepository timeSlotRepository,
                                           UserRepository userRepository,
-                                          AuditLogService auditLogService) {
+                                          AuditLogService auditLogService,
+                                          DoctorLeaveRepository doctorLeaveRepository) {
         this.appointmentRepository = appointmentRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
+        this.doctorLeaveRepository = doctorLeaveRepository;
     }
 
     /**
@@ -44,7 +48,8 @@ public class AppointmentCancellationService {
      * @param appointment  نوبت برای لغو
      * @param actorUserId  کاربری که لغو می‌کند
      * @param reason       دلیل (اختیاری)
-     * @param slotAfter    وضعیت اسلات بعد از لغو (AVAILABLE یا BLOCKED)
+     * @param slotAfter    وضعیت اسلات بعد از لغو (AVAILABLE یا BLOCKED)؛
+     *                     اگر زمان در مرخصی پزشک باشد همیشه BLOCKED می‌شود
      * @param roleTag      برچسب نقش برای audit ("PATIENT", "SECRETARY", "DOCTOR_OR_SECRETARY", ...)
      */
     @Transactional
@@ -58,7 +63,8 @@ public class AppointmentCancellationService {
 
         TimeSlot slot = appointment.getSlot();
         if (slot.getStatus() == SlotStatus.BOOKED) {
-            slot.setStatus(slotAfter);
+            // زمانِ داخل مرخصی نباید با لغو نوبت دوباره قابل رزرو شود (FR-30)
+            slot.setStatus(doctorLeaveRepository.isOnLeave(slot) ? SlotStatus.BLOCKED : slotAfter);
             timeSlotRepository.save(slot);
         }
 

@@ -1,6 +1,7 @@
 package com.example.demo.schedule.repository;
 
 import com.example.demo.schedule.domain.DoctorLeave;
+import com.example.demo.schedule.domain.TimeSlot;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,4 +25,9 @@ public interface DoctorLeaveRepository extends JpaRepository<DoctorLeave, Long> 
     long countOverlapping(@Param("doctorId") Long doctorId,
                           @Param("start") LocalDateTime start,
                           @Param("end") LocalDateTime end);
+
+    /** آیا بازه‌ی این زمان با یکی از مرخصی‌های پزشک تداخل دارد؟ */
+    default boolean isOnLeave(TimeSlot slot) {
+        return countOverlapping(slot.getDoctor().getId(), slot.getStartAt(), slot.getEndAt()) > 0;
+    }
 }

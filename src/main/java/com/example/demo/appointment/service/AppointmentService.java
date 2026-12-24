@@ -13,6 +13,7 @@ import com.example.demo.user.ApprovalStatus;
 import com.example.demo.schedule.domain.SlotStatus;
 import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.user.repository.PatientRepository;
+import com.example.demo.schedule.repository.DoctorLeaveRepository;
 import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.user.repository.UserRepository;
 import com.example.demo.notification.service.NotificationService;
@@ -40,22 +41,25 @@ public class AppointmentService {
     private final UserRepository userRepository;
     private final NotificationService notificationService;
     private final AppointmentRules rules;
+    private final DoctorLeaveRepository doctorLeaveRepository;
 
     public AppointmentService(AppointmentRepository appointmentRepository,
                               TimeSlotRepository timeSlotRepository,
                               PatientRepository patientRepository,
                               UserRepository userRepository,
                               NotificationService notificationService,
-                              AppointmentRules rules) {
+                              AppointmentRules rules,
+                              DoctorLeaveRepository doctorLeaveRepository) {
         this.appointmentRepository = appointmentRepository;
         this.timeSlotRepository = timeSlotRepository;
         this.patientRepository = patientRepository;
         this.userRepository = userRepository;
         this.notificationService = notificationService;
         this.rules = rules;
+        this.doctorLeaveRepository = doctorLeaveRepository;
     }
 
-    // ---------------- رزرو توسط خود بیمار
+    // رزرو توسط خود بیمار
 
     @Transactional
     public String bookAppointment(Long userId, Long slotId) {
@@ -80,7 +84,7 @@ public class AppointmentService {
         return "نوبت با موفقیت رزرو شد";
     }
 
-    // ---------------- ثبت توسط پزشک یا منشی (FR-28)
+    // ثبت توسط پزشک یا منشی (FR-28)
 
     @Transactional
     public AppointmentView bookByStaff(Long staffUserId, Long staffDoctorId, StaffBookRequest request) {
@@ -112,7 +116,7 @@ public class AppointmentService {
         return AppointmentView.from(appointment);
     }
 
-    // ---------------- کمکی
+    // کمکی
 
     /** زمان را با قفل ردیف می‌گیرد تا دو رزرو هم‌زمان یک زمان را نگیرند. */
     private TimeSlot lockSlot(Long slotId) {
@@ -121,7 +125,7 @@ public class AppointmentService {
     }
 
     /**
-     * قابلیت رزرو را چک می‌کند: وضعیت زمان، گذشته نبودن، و تأیید شدن پزشک.
+     * قابلیت رزرو را چک می‌کند: وضعیت زمان، گذشته نبودن، مرخصی نبودن و تأیید شدن پزشک.
      * (NFR-22: رزرو فقط با پزشک تأییدشده)
      */
     private void requireBookable(TimeSlot slot) {
@@ -132,6 +136,9 @@ public class AppointmentService {
         }
         if (slot.getStartAt().isBefore(LocalDateTime.now())) {
             throw new BusinessException(HttpStatus.CONFLICT, "این زمان گذشته است");
+        }
+        if (doctorLeaveRepository.isOnLeave(slot)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "پزشک در این تاریخ مرخصی است");
         }
     }
 

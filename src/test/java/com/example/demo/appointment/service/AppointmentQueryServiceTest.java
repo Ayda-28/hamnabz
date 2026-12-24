@@ -61,7 +61,7 @@ class AppointmentQueryServiceTest {
 
         // سرویس واقعی لغو (B2-1) که از mocks بالا استفاده می‌کند
         cancellationService = new AppointmentCancellationService(
-                appointmentRepository, timeSlotRepository, userRepository, audit);
+                appointmentRepository, timeSlotRepository, userRepository, audit, mock(com.example.demo.schedule.repository.DoctorLeaveRepository.class));
 
         rules = new AppointmentRules(); // مقدارهای پیش‌فرض: ۲۴ ساعت و ۶۰ دقیقه
         service = new AppointmentQueryService(
@@ -336,7 +336,7 @@ class AppointmentQueryServiceTest {
         assertTrue(page.getContent().isEmpty());
     }
 
-    // ---------------- NFR-24: حداقل ساعت لغو از تنظیمات می‌آید
+    // NFR-24: حداقل ساعت لغو از تنظیمات می‌آید
 
     @Test
     void cancelWindowComesFromRules_largerWindowRejectsWhatDefaultAllows() {

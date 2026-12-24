@@ -13,6 +13,7 @@ import com.example.demo.user.User;
 import com.example.demo.appointment.domain.AppointmentStatus;
 import com.example.demo.schedule.domain.SlotStatus;
 import com.example.demo.appointment.repository.AppointmentRepository;
+import com.example.demo.schedule.repository.DoctorLeaveRepository;
 import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.user.repository.UserRepository;
 import com.example.demo.audit.service.AuditLogService;
@@ -29,6 +30,7 @@ class AppointmentCancellationServiceTest {
     private TimeSlotRepository slots;
     private UserRepository users;
     private AuditLogService audit;
+    private DoctorLeaveRepository leaves;
     private AppointmentCancellationService service;
     private User actor;
 
@@ -38,7 +40,8 @@ class AppointmentCancellationServiceTest {
         slots = mock(TimeSlotRepository.class);
         users = mock(UserRepository.class);
         audit = mock(AuditLogService.class);
-        service = new AppointmentCancellationService(appointments, slots, users, audit);
+        leaves = mock(DoctorLeaveRepository.class);
+        service = new AppointmentCancellationService(appointments, slots, users, audit, leaves);
 
         actor = TestData.user(ACTOR_ID, "منشی", "نمونه", "09120000100");
         when(users.getReferenceById(ACTOR_ID)).thenReturn(actor);
@@ -85,6 +88,16 @@ class AppointmentCancellationServiceTest {
 
         assertEquals(SlotStatus.BLOCKED, a.getSlot().getStatus());
         verify(slots, never()).save(any());
+    }
+
+    @Test
+    void cancelDuringDoctorLeaveBlocksTheSlot() {
+        Appointment a = appointment(SlotStatus.BOOKED);
+        when(leaves.isOnLeave(a.getSlot())).thenReturn(true);
+
+        service.cancel(a, ACTOR_ID, null, SlotStatus.AVAILABLE, "PATIENT");
+
+        assertEquals(SlotStatus.BLOCKED, a.getSlot().getStatus());
     }
 
     @Test

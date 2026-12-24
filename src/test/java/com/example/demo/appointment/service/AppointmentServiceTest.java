@@ -19,6 +19,7 @@ import com.example.demo.user.ApprovalStatus;
 import com.example.demo.schedule.domain.SlotStatus;
 import com.example.demo.appointment.repository.AppointmentRepository;
 import com.example.demo.user.repository.PatientRepository;
+import com.example.demo.schedule.repository.DoctorLeaveRepository;
 import com.example.demo.schedule.repository.TimeSlotRepository;
 import com.example.demo.user.repository.UserRepository;
 import com.example.demo.notification.service.NotificationService;
@@ -46,6 +47,7 @@ class AppointmentServiceTest {
     private NotificationService notificationService;
     private AppointmentService service;
     private AppointmentRules rules;
+    private DoctorLeaveRepository leaves;
 
     private User doctorUser;
     private User patientUser;
@@ -61,8 +63,9 @@ class AppointmentServiceTest {
         userRepository = mock(UserRepository.class);
         notificationService = mock(NotificationService.class);
         rules = new AppointmentRules(); // مقدارهای پیش‌فرض: ۲۴ ساعت و ۶۰ دقیقه
+        leaves = mock(DoctorLeaveRepository.class);
         service = new AppointmentService(appointmentRepository, timeSlotRepository,
-                patientRepository, userRepository, notificationService, rules);
+                patientRepository, userRepository, notificationService, rules, leaves);
 
         doctorUser = TestData.user(70L, "سارا", "رضایی", "09120000007");
         patientUser = TestData.user(200L, "علی", "احمدی", PHONE);
@@ -94,7 +97,21 @@ class AppointmentServiceTest {
         return new StaffBookRequest(SLOT_ID, nationalCode, phone);
     }
 
-    // ---------------- رزرو توسط منشی/پزشک
+    // مرخصی پزشک
+
+    @Test
+    void bookingDuringDoctorLeaveIsRejected() {
+        TimeSlot s = slot(futureSlotTime(), SlotStatus.AVAILABLE);
+        when(leaves.isOnLeave(s)).thenReturn(true);
+
+        var ex = assertThrows(BusinessException.class, () -> service.bookAppointment(200L, SLOT_ID));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatus());
+        assertEquals(SlotStatus.AVAILABLE, s.getStatus());
+        verify(appointmentRepository, never()).save(any(Appointment.class));
+    }
+
+    // رزرو توسط منشی/پزشک
 
     @Test
     void secretaryBooksForRegisteredPatient() {
@@ -234,7 +251,7 @@ class AppointmentServiceTest {
         verifyNoInteractions(notificationService);
     }
 
-    // ---------------- رزرو توسط بیمار
+    // رزرو توسط بیمار
 
     @Test
     void patientSelfBookingStillWorks() {
@@ -292,7 +309,7 @@ class AppointmentServiceTest {
         assertEquals(HttpStatus.CONFLICT, ex.getStatus());
     }
 
-    // ---------------- NFR-22: پزشک تأییدنشده
+    //  NFR-22: پزشک تأییدنشده
 
     @Test
     void pendingDoctorCannotBeBookedByPatient() {
@@ -324,7 +341,7 @@ class AppointmentServiceTest {
         assertEquals(HttpStatus.CONFLICT, ex.getStatus());
     }
 
-    // ---------------- مرز قانون فاصلهٔ یک‌ساعته (patientConflictMinutes = 60)
+    // مرز قانون فاصلهٔ یک‌ساعته (patientConflictMinutes = 60)
 
     private void patientHasReservedAppointmentAt(LocalDateTime time) {
         TimeSlot other = TestData.slot(11L, doctor, time, SlotStatus.BOOKED);
@@ -372,7 +389,7 @@ class AppointmentServiceTest {
         assertEquals(SlotStatus.BOOKED, s.getStatus());
     }
 
-    // ---------------- NFR-24: فاصلهٔ مجاز دو نوبت از تنظیمات می‌آید
+    // NFR-24: فاصلهٔ مجاز دو نوبت از تنظیمات می‌آید
 
     @Test
     void conflictGapComesFromRules_largerGapRejectsWhatDefaultAllows() {
@@ -399,7 +416,7 @@ class AppointmentServiceTest {
         assertEquals("RESERVED", view.status());
     }
 
-    // ---------------- Q-6: مسیرهای ردشدنِ رزرو توسط خود بیمار (NFR-32)
+    // Q-6: مسیرهای ردشدنِ رزرو توسط خود بیمار (NFR-32)
 
     @Test
     void selfBookingOfBookedSlotIsRejectedAndLeavesNoTrace() {
