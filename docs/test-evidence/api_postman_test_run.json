@@ -1,7 +1,7 @@
 {
-	"id": "6b2696c021fa1638847379e3",
+	"id": "6b2d5c46187b854fb69192c8",
 	"name": "Hamnabz API",
-	"timestamp": "2026-12-19T14:38:05.340Z",
+	"timestamp": "2026-12-24T17:54:23.396Z",
 	"collection_id": "a25ae2Fe900CAE040f5d2eE1",
 	"folder_id": 0,
 	"environment_id": "3ba29cb2-221f-43a5-b0ac-3099f63892cb",
@@ -9,7 +9,7 @@
 	"delay": 0,
 	"persist": true,
 	"status": "finished",
-	"startedAt": "2026-12-19T14:37:52.428Z",
+	"startedAt": "2026-12-24T17:54:14.901Z",
 	"totalFail": 0,
 	"results": [],
 	"count": 1,
