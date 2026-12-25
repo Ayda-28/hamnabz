@@ -2,7 +2,7 @@
 
 # مستندات آزمون (NFR-32 تا NFR-35)
 
-این سند ابزارها، تست‌های نوشته‌شده، سناریوهای کلیدی با ورودی و نتیجه‌ی مورد انتظار، و پوشش کد را مستند می‌کند. نتایج واقعی از اجرای 28 آذر (JUnit، Pytest و Postman) آمده و شواهد در بخش ۷ فهرست شده است.
+این سند ابزارها، تست‌های نوشته‌شده، سناریوهای کلیدی با ورودی و نتیجه‌ی مورد انتظار، و پوشش کد را مستند می‌کند. نتایج واقعی از اجرای 3 دی (JUnit، Pytest و Postman) آمده و شواهد در بخش ۷ فهرست شده است.
 
 ## ۱. ابزارها و روش اجرا
 
@@ -16,19 +16,20 @@
 
 ## ۲. تست‌های واحد (JUnit)
 
-**۲۸۷ تست در ۳۶ کلاس، همگی قبول** (خروجی `mvnw verify`، ۱۹ دسامبر ۲۰۲۶ ساعت ۱۷:۵۸):
+**۲۸۹ تست در ۳۶ کلاس، همگی قبول** (خروجی `mvnw verify`، ۲۴ دسامبر ۲۰۲۶ ساعت ۲۱:۱۷):
+<div dir="ltr">
 
 ```
-[INFO] Tests run: 287, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 289, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
-[INFO] Total time: 38.625 s
+[INFO] Total time: 32.556 s
 ```
-
+</div>
 نکته: در خروجی یک خط `ERROR ... Unexpected error` دیده می‌شود. این لاگ عمدی است و از `GlobalExceptionHandlerTest.testHandleGenericException_ShouldReturn500` می‌آید (آن تست رفتار برنامه در خطای ناشناخته را می‌آزماید)؛ خود تست قبول شده است.
 
 | بخش | کلاس‌های تست | تعداد |
 |---|---|---|
-| نوبت‌دهی (appointment) | AppointmentServiceTest (32)، AppointmentQueryServiceTest (24)، AppointmentCancellationServiceTest (5)، PatientAppointmentControllerTest (3)، AppointmentRulesTest (2) | 66 |
+| نوبت‌دهی (appointment) | AppointmentServiceTest (33)، AppointmentQueryServiceTest (24)، AppointmentCancellationServiceTest (6)، PatientAppointmentControllerTest (3)، AppointmentRulesTest (2) | 68 |
 | برنامه و اسلات (schedule) | TimeSlotServiceTest | 32 |
 | احراز هویت (auth) | UserServiceTest (19)، JwtAuthenticationFilterTest (9)، JwtServiceTest (8)، AuthControllerTest (5)، CustomUserDetailsServiceTest (4) | 45 |
 | کاربران (user) | PatientServiceTest (13)، SecretaryServiceTest (9)، RegisterRequestValidationTest (5)، DoctorServiceTest (3)، DoctorMeControllerTest (3) | 33 |
@@ -40,19 +41,19 @@
 | اعلان | NotificationServiceTest | 6 |
 | ثبت رویداد (audit) | AuditLogServiceTest (2)، AuditLogImmutabilityTest (3) | 5 |
 | راه‌اندازی برنامه | DemoApplicationTests | 1 |
-| **جمع** | | **287** |
+| **جمع** | | **289** |
 
 تست‌های مربوط به نیازمندی‌های کلیدی: رزرو و لغو (`AppointmentServiceTest`، `AppointmentCancellationServiceTest`، NFR-32)، قاعده‌ی «بیمار مرتبط» و لغو دسترسی (`RelatedPatientCheckerTest`، `AccessRevocationServiceTest`)، تغییرناپذیری لاگ (`AuditLogImmutabilityTest`، NFR-05).
 
 ## ۳. پوشش کد (NFR-35)
 
-گزارش JaCoCo (`index.pdf`، تولیدشده از `target/site/jacoco`):
+گزارش JaCoCo (`target/site/jacoco/index.html`):
 
 | معیار | مقدار |
 |---|---|
-| دستورها (Instructions) | **۸۰٪** (۱٬۴۹۲ از ۷٬۶۳۷ پوشش داده نشده) |
-| شاخه‌ها (Branches) | **۷۹٪** (۷۱ از ۳۴۱) |
-| خطوط پوشش‌داده‌نشده | ۳۲۹ از ۱٬۸۲۳ |
+| دستورها (Instructions) | **۸۰٪** (۱٬۵۳۳ از ۷٬۷۳۹ پوشش داده نشده) |
+| شاخه‌ها (Branches) | **۷۷٪** (۷۹ از ۳۵۳) |
+| خطوط پوشش‌داده‌نشده | ۳۳۶ از ۱٬۸۴۳ |
 
 بسته‌هایی که منطق اصلی دارند پوشش بالایی دارند:
 
@@ -77,11 +78,11 @@
 | record.controller | 31٪ | همان دلیل |
 | appointment.controller | 30٪ | همان دلیل |
 
-گزارش JaCoCo در همان اجرای `mvnw verify` ساخته شد (`Analyzed bundle '' with 108 classes`، همان ۱۰۸ کلاس گزارش PDF). **نکته درباره‌ی دو گزارش HTML:** گزارش قبلی `htmlReport` ۸۹٪ نشان می‌داد، چون خود کلاس‌های تست را هم جزو کد شمرده بود. گزارش درست، `target/site/jacoco/index.html` است که همان ۸۰٪ (۱٬۴۹۲ از ۷٬۶۳۷ دستور) و ۷۹٪ شاخه (۷۱ از ۳۴۱) را نشان می‌دهد و با `index.pdf` یکی است. در سند نهایی فقط همین گزارش را بگذارید.
+گزارش JaCoCo در همان اجرای `mvnw verify` ساخته شد (`Analyzed bundle '' with 110 classes`).
 
 ## ۴. تست‌های خودکار API (Pytest)
 
-اجرا: `pytest tests/api/test_e2e.py -v` (Python 3.14.7، pytest 9.2.0)، روی برنامه‌ی در حال اجرا. **۵۱ تست، همگی قبول و بدون هیچ تست skip‌شده** (`51 passed in 13.22s`)؛ یعنی تست‌های وابسته به اعتبارنامه‌ی مدیر و `JWT_SECRET` هم اجرا شدند. گزارش HTML: `docs/test-evidence/pytest-report.html`.
+اجرا: `pytest tests/api/test_e2e.py -v` (Python 3.14.7، pytest 9.2.0)، روی برنامه‌ی در حال اجرا. **۵۱ تست، همگی قبول و بدون هیچ تست skip‌شده** (`51 passed in 13.32s`)؛ یعنی تست‌های وابسته به اعتبارنامه‌ی مدیر و `JWT_SECRET` هم اجرا شدند. گزارش HTML: `docs/test-evidence/pytest-report.html`.
 
 توضیح هر تست با کد `tests/api/test_e2e.py` تطبیق داده شده است.
 
@@ -139,7 +140,7 @@
 
 منبع: کالکشن Postman (هر درخواست دارای `pm.test` است).
 
-**نتیجه‌ی اجرای Collection Runner** (۱۹ دسامبر ۲۰۲۶): کل کالکشن (۱۲۴ درخواست) اجرا شد؛ **۱۸۸ تأیید (assertion) قبول و ۰ رد** (`totalPass: 188`، `totalFail: 0`). فایل خروجی Postman فقط جمع کل را دارد و نتیجه‌ی تک‌تک درخواست‌ها در آن نیست؛ بنابراین ستون «نتیجه‌ی واقعی» جدول زیر بر پایه‌ی قبول‌شدن کل اجرا (بدون هیچ رد) پر شده است.
+**نتیجه‌ی اجرای Collection Runner** (۲۴ دسامبر ۲۰۲۶): کل کالکشن (۱۲۴ درخواست) اجرا شد؛ **۱۸۸ تأیید (assertion) قبول و ۰ رد** (`totalPass: 188`، `totalFail: 0`). فایل خروجی Postman فقط جمع کل را دارد و نتیجه‌ی تک‌تک درخواست‌ها در آن نیست؛ بنابراین ستون «نتیجه‌ی واقعی» جدول زیر بر پایه‌ی قبول‌شدن کل اجرا (بدون هیچ رد) پر شده است.
 
 | شناسه | سناریو | ورودی | نتیجه‌ی مورد انتظار | نتیجه‌ی واقعی | نیازمندی |
 |---|---|---|---|---|---|
@@ -206,19 +207,19 @@
 
 | شاهد | فایل | نتیجه |
 |---|---|---|
-| خروجی Maven | `docs/test-evidence/mvn-verify.txt` | ۲۸۷ تست، ۰ شکست، `BUILD SUCCESS` |
-| خروجی Pytest (متن) | `docs/test-evidence/pytest.txt` | `51 passed in 13.22s` |
+| خروجی Maven | `docs/test-evidence/mvn-verify.txt` | ۲۸۹ تست، ۰ شکست، `BUILD SUCCESS` |
+| خروجی Pytest (متن) | `docs/test-evidence/pytest.txt` | `51 passed in 13.32s` |
 | گزارش Pytest (HTML) | `docs/test-evidence/pytest-report.html` | ۵۱ قبول |
-| پوشش کد | `target/site/jacoco/index.html` (و `index.pdf`) | ۸۰٪ دستورها، ۷۹٪ شاخه‌ها |
-| نتایج Postman Runner | `docs/test-evidence/Hamnabz_API_postman_test_run.json` | ۱۲۴ درخواست، ۱۸۸ تأیید قبول، ۰ رد |
+| پوشش کد | `target/site/jacoco/index.html` | ۸۰٪ دستورها، ۷۷٪ شاخه‌ها |
+| نتایج Postman Runner | `docs/test-evidence/api_postman_test_run.json` | ۱۲۴ درخواست، ۱۸۸ تأیید قبول، ۰ رد |
 
 ## ۸. وضعیت نیازمندی‌ها
 
 | نیازمندی | وضعیت | شاهد |
 |---|---|---|
-| NFR-32 تست واحد رزرو، لغو، دسترسی | ✓ | ۲۸۷ تست JUnit، همگی قبول (بخش ۲) |
+| NFR-32 تست واحد رزرو، لغو، دسترسی | ✓ | ۲۸۹ تست JUnit، همگی قبول (بخش ۲) |
 | NFR-33 تست خودکار API | ✓ | ۵۱ تست Pytest، همگی قبول (بخش ۴) |
 | NFR-34 مستند ورودی/خروجی | ✓ | بخش ۴ (نتایج Pytest) و بخش ۵ (ورودی، انتظار و نتیجه‌ی Postman) |
-| NFR-35 گزارش پوشش | ✓ | ۸۰٪ دستورها، ۷۹٪ شاخه‌ها |
+| NFR-35 گزارش پوشش | ✓ | ۸۰٪ دستورها، ۷۷٪ شاخه‌ها |
 
 </div>
