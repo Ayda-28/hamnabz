@@ -129,10 +129,7 @@ function mapDoctor(d) {
     ex: d.experienceYears || 0,
     ed: d.education || "",
     no: d.medicalLicenseNo || "",
-    tel: d.phone || u.phone || "—",
     bio: "",
-    fl: [],
-    sv: [],
     st: "a",
   };
 }
@@ -212,10 +209,7 @@ async function loadMyAppointments() {
         ex: 0,
         ed: "",
         no: "",
-        tel: "",
         bio: "",
-        fl: [],
-        sv: [],
         st: "a",
       });
   });

@@ -1,5 +1,3 @@
-//تبدیل ارایه به برچسب های html
-const tags = (l) => l.map((x) => `<span class="tg">${esc(x)}</span>`).join(" ");
 // نمایش اطلاعات پزشک و انتخابگر زمان
 function renderPage() {
   const d = dn(S.doc);
@@ -8,10 +6,8 @@ function renderPage() {
   $("#doc-bio").textContent = d.bio;
   $("#doc-info").innerHTML =
     `تحصیلات: ${esc(d.ed)}<br>سابقه: ${esc(d.ex)} سال · شماره نظام پزشکی: ${esc(d.no)}`;
-  $("#doc-fl").innerHTML = tags(d.fl);
-  $("#doc-sv").innerHTML = tags(d.sv);
   $("#doc-clinic").innerHTML =
-    `${esc(d.cl)}<br>${esc(d.ad)}<br>تلفن: ${esc(d.tel)}<br>برنامه حضور: مطابق تاریخ‌ها و ساعت‌های اعلام‌شده توسط پزشک`;
+    `${esc(d.cl)}<br>${esc(d.ad)}<br>برنامه حضور: مطابق تاریخ‌ها و ساعت‌های اعلام‌شده توسط پزشک`;
   renderSlots(S.doc);
 }
 // رزرو نوبت و بررسی تداخل و ثبت در سرور
