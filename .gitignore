@@ -1,15 +1,10 @@
 HELP.md
 # Maven build output (jar, jacoco.exec, reports)
 .mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
 src/main/resources/application-local.properties
-report.html
 __pycache__/
 .pytest_cache/
 *.pyc
-tests/load/users.json
-tests/load/results*.csv
 *.log
 .env
 .DS_Store
@@ -34,7 +29,7 @@ Thumbs.db
 
 ### NetBeans ###
 /nbproject/private/
- /nbbuild/
+/nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
