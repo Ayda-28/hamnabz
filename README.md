@@ -180,7 +180,7 @@ To test protected endpoints, first get a token from `/api/auth/login`, then clic
 .\mvnw.cmd verify    # tests + JaCoCo coverage report
 ```
 
-- The code coverage report is generated at `target/site/jacoco/index.html` after `./mvnw verify` (NFR-35).
+- The code coverage report is generated at `docs/target` after `./mvnw verify` (NFR-35).
 - Automated API tests (Python): run the application, then:
 
 ```bash
@@ -209,5 +209,5 @@ The application also reads its settings from environment variables (Spring maps 
 - The frontend files are located **only** in `src/main/resources/static/frontend`, and this is the version served by Spring.
 - The backend communication layer is in `js/core/api.js` and must be loaded on every page after `config.js` and before `storage.js`.
 - The login token is kept in `sessionStorage` and is cleared on logout.
-- After any change to the frontend files, restart the application (the files are served from `target/classes`) and refresh the browser with Ctrl+Shift+R.
+- After any change to the frontend files, restart the application (the files are served from `docs/target`) and refresh the browser with Ctrl+Shift+R.
 - All pages (patient, doctor, secretary and administrator) work through the API and no data is stored in the browser; the only thing in `sessionStorage` is the login token.

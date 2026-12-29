@@ -1,6 +1,5 @@
 HELP.md
 # Maven build output (jar, jacoco.exec, reports)
-target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -11,7 +10,6 @@ __pycache__/
 *.pyc
 tests/load/users.json
 tests/load/results*.csv
-htmlReport/
 *.log
 .env
 .DS_Store

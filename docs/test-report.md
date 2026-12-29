@@ -9,7 +9,7 @@
 | ابزار | کاربرد | دستور اجرا |
 |---|---|---|
 | JUnit 5 + Mockito | تست واحد سرویس‌ها و کنترلرها | `.\mvnw.cmd verify` |
-| JaCoCo 0.8.13 | گزارش پوشش کد | خروجی در `target/site/jacoco/index.html` |
+| JaCoCo 0.8.13 | گزارش پوشش کد | خروجی در `target` |
 | Postman | تست دستی/نیمه‌خودکار API (۱۲۴ درخواست، ۹ پوشه) | Collection Runner با `postman/collections/Hamnabz API` |
 | Pytest + Requests | تست خودکار API (`tests/api/test_e2e.py`) | `pytest tests/api/test_e2e.py -v` |
 | Locust | تست بار (گزارش جدا: `performance-report.md`) | – |
@@ -47,7 +47,7 @@
 
 ## ۳. پوشش کد (NFR-35)
 
-گزارش JaCoCo (`target/site/jacoco/index.html`):
+گزارش JaCoCo (`target`):
 
 | معیار | مقدار |
 |---|---|
@@ -210,7 +210,7 @@
 | خروجی Maven | `docs/test-evidence/mvn-verify.txt` | ۲۸۹ تست، ۰ شکست، `BUILD SUCCESS` |
 | خروجی Pytest (متن) | `docs/test-evidence/pytest.txt` | `51 passed in 13.32s` |
 | گزارش Pytest (HTML) | `docs/test-evidence/pytest-report.html` | ۵۱ قبول |
-| پوشش کد | `target/site/jacoco/index.html` | ۸۰٪ دستورها، ۷۷٪ شاخه‌ها |
+| پوشش کد | `target` | ۸۰٪ دستورها، ۷۷٪ شاخه‌ها |
 | نتایج Postman Runner | `docs/test-evidence/api_postman_test_run.json` | ۱۲۴ درخواست، ۱۸۸ تأیید قبول، ۰ رد |
 
 ## ۸. وضعیت نیازمندی‌ها

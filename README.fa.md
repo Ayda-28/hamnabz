@@ -222,7 +222,7 @@ curl.exe -s http://localhost:8080/v3/api-docs -o docs/api/openapi.json
 
 </div>
 
-- گزارش پوشش کد بعد از `./mvnw verify` در `target/site/jacoco/index.html` ساخته می‌شود (NFR-35).
+- گزارش پوشش کد بعد از `./mvnw verify` در `docs/target` ساخته می‌شود (NFR-35).
 - تست‌های خودکار API (Python): برنامه را اجرا کنید و سپس:
 
 <div dir="ltr">
@@ -259,7 +259,7 @@ pytest tests/api -v
 - فایل‌های فرانت **فقط** در `src/main/resources/static/frontend` هستند و همین نسخه توسط Spring سرو می‌شود.
 - لایهٔ ارتباط با بک‌اند در `js/core/api.js` است و باید در هر صفحه بعد از `config.js` و قبل از `storage.js` لود شود.
 - توکن ورود در `sessionStorage` نگه‌داری می‌شود و با خروج پاک می‌شود.
-- بعد از هر تغییر در فایل‌های فرانت، برنامه را Restart کنید (فایل‌ها از `target/classes` سرو می‌شوند) و مرورگر را با Ctrl+Shift+R رفرش کنید.
+- بعد از هر تغییر در فایل‌های فرانت، برنامه را Restart کنید (فایل‌ها از `docs/target` سرو می‌شوند) و مرورگر را با Ctrl+Shift+R رفرش کنید.
 - همهٔ صفحه‌ها (بیمار، پزشک، منشی و مدیر) با API کار می‌کنند و داده‌ای در مرورگر ذخیره نمی‌شود؛ تنها توکن ورود در `sessionStorage` است.
 
 </div>

@@ -29,7 +29,7 @@ docs(NFR-31): update README setup steps
 - PR فقط وقتی ادغام می‌شود که **workflow «CI»** سبز باشد. این workflow شامل `mvn verify`
   (تست‌های Java با JaCoCo) و تست‌های pytest است.
 - قالب PR را کامل کنید: شناسهٔ نیازمندی، تست‌های اضافه‌شده، و تأیید اینکه فایل‌های
-  ساخته‌شده (`target/`، `users.json`، `__pycache__/`) در کامیت نیستند.
+  ساخته‌شده (`docs/target`، `users.json`، `__pycache__/`) در کامیت نیستند.
 - بعد از ادغام، شاخه‌ی کاری حذف می‌شود.
 
 ### تنظیم در GitHub (یک‌بار، توسط مالک مخزن)

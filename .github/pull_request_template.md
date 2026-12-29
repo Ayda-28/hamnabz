@@ -11,6 +11,6 @@
 
 ## Checklist
 - [ ] Commit messages follow CONTRIBUTING.md
-- [ ] Generated files (`target/`, `users.json`, `__pycache__/`) are not in this PR
+- [ ] Generated files (`../docs/target`, `users.json`, `__pycache__/`) are not in this PR
 - [ ] No real passwords or secrets in code or configuration
 - [ ] If an endpoint changed, `@Operation` and `../postman/collections/postman-collection.json` are updated
