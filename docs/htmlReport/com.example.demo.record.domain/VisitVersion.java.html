@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VisitVersion.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.record.domain</a> &gt; <span class="el_source">VisitVersion.java</span></div><h1>VisitVersion.java</h1><pre class="source lang-java linenums">package com.example.demo.record.domain;
+
+import com.example.demo.user.User;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Immutable;
+
+@Entity
+@Immutable
+@Table(name = &quot;visit_versions&quot;)
+// VisitVersion: وضعیت و داده‌های اصلی این موجودیت دامنه را نگه می‌دارد.
+<span class="fc" id="L13">public class VisitVersion {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = &quot;id&quot;)
+// نگاشت فیلدها به ستون‌های پایگاه داده باید با migrationهای متناظر سازگار باشد.
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;visit_id&quot;, nullable = false)
+// تغییر وضعیت موجودیت می‌تواند بر قواعد و ارتباط‌های سایر بخش‌ها اثر بگذارد.
+    private Visit visit;
+
+    @Column(name = &quot;version_no&quot;, nullable = false)
+    private Short versionNo;
+
+    @Column(name = &quot;patient_condition&quot;, nullable = false, columnDefinition = &quot;TEXT&quot;)
+    private String patientCondition;
+
+    @Column(name = &quot;treatment_actions&quot;, nullable = false, columnDefinition = &quot;TEXT&quot;)
+    private String treatmentActions;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;edited_by&quot;, nullable = false)
+    private User editedBy;
+
+    @CreationTimestamp
+    @Column(name = &quot;created_at&quot;, nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    public Long getId() {
+<span class="nc" id="L44">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="nc" id="L48">        this.id = id;</span>
+<span class="nc" id="L49">    }</span>
+
+    public Visit getVisit() {
+<span class="nc" id="L52">        return visit;</span>
+    }
+
+    public void setVisit(Visit visit) {
+<span class="fc" id="L56">        this.visit = visit;</span>
+<span class="fc" id="L57">    }</span>
+
+    public Short getVersionNo() {
+<span class="fc" id="L60">        return versionNo;</span>
+    }
+
+    public void setVersionNo(Short versionNo) {
+<span class="fc" id="L64">        this.versionNo = versionNo;</span>
+<span class="fc" id="L65">    }</span>
+
+    public String getPatientCondition() {
+<span class="fc" id="L68">        return patientCondition;</span>
+    }
+
+    public void setPatientCondition(String patientCondition) {
+<span class="fc" id="L72">        this.patientCondition = patientCondition;</span>
+<span class="fc" id="L73">    }</span>
+
+    public String getTreatmentActions() {
+<span class="fc" id="L76">        return treatmentActions;</span>
+    }
+
+    public void setTreatmentActions(String treatmentActions) {
+<span class="fc" id="L80">        this.treatmentActions = treatmentActions;</span>
+<span class="fc" id="L81">    }</span>
+
+    public User getEditedBy() {
+<span class="nc" id="L84">        return editedBy;</span>
+    }
+
+    public void setEditedBy(User editedBy) {
+<span class="fc" id="L88">        this.editedBy = editedBy;</span>
+<span class="fc" id="L89">    }</span>
+
+    public LocalDateTime getCreatedAt() {
+<span class="fc" id="L92">        return createdAt;</span>
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+<span class="nc" id="L96">        this.createdAt = createdAt;</span>
+<span class="nc" id="L97">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

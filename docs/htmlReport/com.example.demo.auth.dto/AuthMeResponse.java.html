@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthMeResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.auth.dto</a> &gt; <span class="el_source">AuthMeResponse.java</span></div><h1>AuthMeResponse.java</h1><pre class="source lang-java linenums">package com.example.demo.auth.dto;
+
+// AuthMeResponse: ساختار تبادل داده برای این سناریو را مشخص می‌کند.
+public class AuthMeResponse {
+    // محدودیت‌های اعتبارسنجی، بخشی از قرارداد ورودی API هستند و نباید بی‌دلیل تضعیف شوند.
+    private Long id;
+    // نام و نوع فیلدها باید با شکل داده‌ای مورد انتظار کلاینت هماهنگ بماند.
+    private String role;
+    private String fullName;
+    private Long doctorId;
+
+<span class="fc" id="L12">    public AuthMeResponse(Long id, String role, String fullName, Long doctorId) {</span>
+<span class="fc" id="L13">        this.id = id;</span>
+<span class="fc" id="L14">        this.role = role;</span>
+<span class="fc" id="L15">        this.fullName = fullName;</span>
+<span class="fc" id="L16">        this.doctorId = doctorId;</span>
+<span class="fc" id="L17">    }</span>
+
+<span class="fc" id="L19">    public Long getId() { return id; }</span>
+<span class="fc" id="L20">    public String getRole() { return role; }</span>
+<span class="fc" id="L21">    public String getFullName() { return fullName; }</span>
+<span class="fc" id="L22">    public Long getDoctorId() { return doctorId; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

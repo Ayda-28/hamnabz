@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PatientRecordServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.record.service</a> &gt; <span class="el_source">PatientRecordServiceTest.java</span></div><h1>PatientRecordServiceTest.java</h1><pre class="source lang-java linenums">package com.example.demo.record.service;
+
+import com.example.demo.audit.service.AuditLogService;
+import com.example.demo.access.service.RelatedPatientChecker;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.record.domain.MedicalInfo;
+import com.example.demo.record.domain.MedicalInfoType;
+import com.example.demo.record.repository.MedicalInfoRepository;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+<span class="fc" id="L18">class PatientRecordServiceTest {</span>
+
+    private RelatedPatientChecker checker;
+    private MedicalInfoRepository repository;
+    private AuditLogService audit;
+    private PatientRecordService service;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L27">        checker = mock(RelatedPatientChecker.class);</span>
+<span class="fc" id="L28">        repository = mock(MedicalInfoRepository.class);</span>
+<span class="fc" id="L29">        audit = mock(AuditLogService.class);</span>
+<span class="fc" id="L30">        service = new PatientRecordService(checker, repository, audit);</span>
+<span class="fc" id="L31">    }</span>
+
+    @Test
+    void unrelatedDoctorIsForbiddenAndNothingIsLogged() {
+<span class="fc" id="L35">        when(checker.isRelatedPatient(7L, 1L)).thenReturn(false);</span>
+
+<span class="pc" id="L37">        var ex = assertThrows(ResponseStatusException.class, () -&gt; service.viewMedicalInfo(100L, 7L, 1L));</span>
+
+<span class="fc" id="L39">        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());</span>
+<span class="fc" id="L40">        verifyNoInteractions(repository);</span>
+<span class="fc" id="L41">        verifyNoInteractions(audit);</span>
+<span class="fc" id="L42">    }</span>
+
+    @Test
+    void relatedDoctorSeesRecordAndAccessIsLogged() {
+<span class="fc" id="L46">        when(checker.isRelatedPatient(7L, 1L)).thenReturn(true);</span>
+<span class="fc" id="L47">        MedicalInfo info = new MedicalInfo();</span>
+<span class="fc" id="L48">        info.setType(MedicalInfoType.DISEASE);</span>
+<span class="fc" id="L49">        info.setTitle(&quot;فشار خون&quot;);</span>
+<span class="fc" id="L50">        when(repository.findByPatientId(1L)).thenReturn(List.of(info));</span>
+
+<span class="fc" id="L52">        var result = service.viewMedicalInfo(100L, 7L, 1L);</span>
+
+<span class="fc" id="L54">        assertEquals(1, result.size());</span>
+<span class="fc" id="L55">        assertEquals(&quot;فشار خون&quot;, result.get(0).title());</span>
+<span class="fc" id="L56">        verify(audit).log(eq(100L), eq(1L), eq(&quot;VIEW_MEDICAL_INFO&quot;), eq(&quot;patient&quot;), eq(1L), isNull());</span>
+<span class="fc" id="L57">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

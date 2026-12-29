@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.auth.security</a> &gt; <span class="el_source">JwtService.java</span></div><h1>JwtService.java</h1><pre class="source lang-java linenums">
+package com.example.demo.auth.security;
+
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
+
+@Service
+<span class="fc" id="L21">public class JwtService {</span>
+
+    @Value(&quot;${jwt.secret}&quot;)
+    private String secretKey;
+
+    @Value(&quot;${jwt.expiration}&quot;)
+    private long jwtExpiration;
+
+    /** حداقل طول کلید HS256 بر حسب بایت (۲۵۶ بیت). */
+    private static final int MIN_SECRET_BYTES = 32;
+
+    /**
+     * fail-fast: اگر jwt.secret خالی یا کوتاه‌تر از ۳۲ بایت باشد، برنامه
+     * همان ابتدای اجرا متوقف می‌شود، نه هنگام اولین ورود کاربر.
+     */
+    @PostConstruct
+    void validateSecret() {
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (secretKey == null</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">                || secretKey.getBytes(StandardCharsets.UTF_8).length &lt; MIN_SECRET_BYTES) {</span>
+<span class="nc" id="L40">            throw new IllegalStateException(</span>
+                    &quot;jwt.secret باید حداقل &quot; + MIN_SECRET_BYTES + &quot; بایت باشد؛ آن را در &quot;
+                            + &quot;application-local.properties یا متغیر JWT_SECRET تنظیم کنید.&quot;);
+        }
+<span class="fc" id="L44">    }</span>
+
+    public Long extractUserId(String token) {
+<span class="fc" id="L47">        return Long.parseLong(extractClaim(token, Claims::getSubject));</span>
+    }
+
+    public &lt;T&gt; T extractClaim(String token, Function&lt;Claims, T&gt; claimsResolver) {
+<span class="fc" id="L51">        final Claims claims = extractAllClaims(token);</span>
+<span class="fc" id="L52">        return claimsResolver.apply(claims);</span>
+    }
+
+    public String generateToken(Long userId, UserDetails userDetails) {
+<span class="fc" id="L56">        return generateToken(new HashMap&lt;&gt;(), userId, userDetails);</span>
+    }
+
+    public String generateToken(Map&lt;String, Object&gt; extraClaims, Long userId, UserDetails userDetails) {
+<span class="fc" id="L60">        return Jwts.builder()</span>
+<span class="fc" id="L61">                .claims(extraClaims)</span>
+<span class="fc" id="L62">                .subject(String.valueOf(userId)) // سابجکت حالا ID است</span>
+<span class="fc" id="L63">                .issuedAt(new Date(System.currentTimeMillis()))</span>
+<span class="fc" id="L64">                .expiration(new Date(System.currentTimeMillis() + jwtExpiration))</span>
+<span class="fc" id="L65">                .signWith(getSignInKey())</span>
+<span class="fc" id="L66">                .compact();</span>
+    }
+
+    public boolean isTokenValid(String token, UserDetails userDetails, Long userId) {
+<span class="fc" id="L70">        final Long extractedId = extractUserId(token);</span>
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        return (extractedId.equals(userId)) &amp;&amp; !isTokenExpired(token);</span>
+    }
+
+    private boolean isTokenExpired(String token) {
+<span class="fc" id="L75">        return extractClaim(token, Claims::getExpiration).before(new Date());</span>
+    }
+
+    private Claims extractAllClaims(String token) {
+<span class="fc" id="L79">        return Jwts.parser().verifyWith(getSignInKey()).build().parseSignedClaims(token).getPayload();</span>
+    }
+
+    private SecretKey getSignInKey() {
+<span class="fc" id="L83">        return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

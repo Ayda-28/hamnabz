@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoctorMeControllerTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.controller</a> &gt; <span class="el_source">DoctorMeControllerTest.java</span></div><h1>DoctorMeControllerTest.java</h1><pre class="source lang-java linenums">package com.example.demo.user.controller;
+
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.User;
+import com.example.demo.user.ApprovalStatus;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.shared.security.CurrentUserProvider;
+import com.example.demo.auth.security.CustomUserDetailsService;
+import com.example.demo.auth.security.JwtService;
+import com.example.demo.user.service.DoctorService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(DoctorMeController.class)
+<span class="fc" id="L30">class DoctorMeControllerTest {</span>
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private DoctorService doctorService;
+
+    @MockitoBean
+    private CurrentUserProvider currentUserProvider;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
+
+    @Test
+    @WithMockUser(roles = &quot;DOCTOR&quot;)
+    void testGetMe_ShouldReturnDoctor() throws Exception {
+<span class="fc" id="L50">        User user = new User();</span>
+<span class="fc" id="L51">        user.setId(1L);</span>
+
+<span class="fc" id="L53">        Doctor doctor = new Doctor();</span>
+<span class="fc" id="L54">        doctor.setId(10L);</span>
+<span class="fc" id="L55">        doctor.setUser(user);</span>
+<span class="fc" id="L56">        doctor.setSpecialty(&quot;قلب&quot;);</span>
+<span class="fc" id="L57">        doctor.setClinicName(&quot;مطب قلب&quot;);</span>
+<span class="fc" id="L58">        doctor.setApprovalStatus(ApprovalStatus.APPROVED);</span>
+
+<span class="fc" id="L60">        when(currentUserProvider.currentUserId()).thenReturn(1L);</span>
+<span class="fc" id="L61">        when(doctorService.getByUserId(1L)).thenReturn(doctor);</span>
+
+<span class="fc" id="L63">        mockMvc.perform(get(&quot;/api/doctors/me&quot;))</span>
+<span class="fc" id="L64">                .andExpect(status().isOk())</span>
+<span class="fc" id="L65">                .andExpect(jsonPath(&quot;$.specialty&quot;).value(&quot;قلب&quot;))</span>
+<span class="fc" id="L66">                .andExpect(jsonPath(&quot;$.clinicName&quot;).value(&quot;مطب قلب&quot;));</span>
+<span class="fc" id="L67">    }</span>
+
+    @Test
+    @WithMockUser(roles = &quot;DOCTOR&quot;)
+    void testGetMe_WhenDoctorNotFound_ShouldReturnError() throws Exception {
+<span class="fc" id="L72">        when(currentUserProvider.currentUserId()).thenReturn(1L);</span>
+<span class="fc" id="L73">        when(doctorService.getByUserId(1L))</span>
+<span class="fc" id="L74">                .thenThrow(new BusinessException(HttpStatus.NOT_FOUND, &quot;پزشک یافت نشد&quot;));</span>
+
+        // نبود پروفایل پزشک: BusinessException با وضعیت 404.
+<span class="fc" id="L77">        mockMvc.perform(get(&quot;/api/doctors/me&quot;))</span>
+<span class="fc" id="L78">                .andExpect(status().isNotFound());</span>
+<span class="fc" id="L79">    }</span>
+
+    @Test
+    @WithMockUser(roles = &quot;DOCTOR&quot;)
+    void testUpdateMe_ShouldReturnUpdatedDoctor() throws Exception {
+<span class="fc" id="L84">        User user = new User();</span>
+<span class="fc" id="L85">        user.setId(1L);</span>
+
+<span class="fc" id="L87">        Doctor updatedDoctor = new Doctor();</span>
+<span class="fc" id="L88">        updatedDoctor.setId(10L);</span>
+<span class="fc" id="L89">        updatedDoctor.setUser(user);</span>
+<span class="fc" id="L90">        updatedDoctor.setSpecialty(&quot;مغز و اعصاب&quot;);</span>
+<span class="fc" id="L91">        updatedDoctor.setClinicName(&quot;مطب جدید&quot;);</span>
+
+<span class="fc" id="L93">        String requestBody = &quot;&quot;&quot;</span>
+                {
+                    &quot;firstName&quot;: &quot;علی&quot;,
+                    &quot;lastName&quot;: &quot;رضایی&quot;,
+                    &quot;specialty&quot;: &quot;مغز و اعصاب&quot;,
+                    &quot;clinicName&quot;: &quot;مطب جدید&quot;,
+                    &quot;clinicAddress&quot;: &quot;اصفهان&quot;,
+                    &quot;experienceYears&quot;: 15,
+                    &quot;education&quot;: &quot;فوق تخصص&quot;
+                }
+                &quot;&quot;&quot;;
+
+<span class="fc" id="L105">        when(currentUserProvider.currentDoctorId()).thenReturn(10L);</span>
+<span class="fc" id="L106">        when(currentUserProvider.currentUserId()).thenReturn(1L);</span>
+<span class="fc" id="L107">        when(doctorService.updateProfile(anyLong(), any())).thenReturn(updatedDoctor);</span>
+
+<span class="fc" id="L109">        mockMvc.perform(put(&quot;/api/doctors/me&quot;)</span>
+<span class="fc" id="L110">                        .with(csrf())</span>
+<span class="fc" id="L111">                        .contentType(MediaType.APPLICATION_JSON)</span>
+<span class="fc" id="L112">                        .content(requestBody))</span>
+<span class="fc" id="L113">                .andExpect(status().isOk())</span>
+<span class="fc" id="L114">                .andExpect(jsonPath(&quot;$.specialty&quot;).value(&quot;مغز و اعصاب&quot;))</span>
+<span class="fc" id="L115">                .andExpect(jsonPath(&quot;$.clinicName&quot;).value(&quot;مطب جدید&quot;));</span>
+<span class="fc" id="L116">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

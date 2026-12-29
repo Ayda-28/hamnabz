@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoctorAppointmentController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.appointment.controller</a> &gt; <span class="el_source">DoctorAppointmentController.java</span></div><h1>DoctorAppointmentController.java</h1><pre class="source lang-java linenums">package com.example.demo.appointment.controller;
+
+import com.example.demo.shared.web.Paging;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
+import org.springframework.data.domain.Page;
+import com.example.demo.appointment.dto.AppointmentView;
+import com.example.demo.appointment.dto.StaffBookRequest;
+import com.example.demo.appointment.dto.StatusChangeRequest;
+import com.example.demo.appointment.service.AppointmentQueryService;
+import com.example.demo.appointment.service.AppointmentService;
+import com.example.demo.shared.security.CurrentUserProvider;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
+
+/**
+ * لیست نوبت‌های پزشک، ثبت نوبت برای بیمار، و تغییر وضعیت (انجام‌شده / لغوشده).
+ */
+@RestController
+@RequestMapping(&quot;/api/doctors/me/appointments&quot;)
+public class DoctorAppointmentController {
+
+    private final AppointmentQueryService service;
+    private final AppointmentService appointmentService;
+    private final CurrentUserProvider currentUser;
+
+    public DoctorAppointmentController(AppointmentQueryService service,
+                                       AppointmentService appointmentService,
+<span class="fc" id="L32">                                       CurrentUserProvider currentUser) {</span>
+<span class="fc" id="L33">        this.service = service;</span>
+<span class="fc" id="L34">        this.appointmentService = appointmentService;</span>
+<span class="fc" id="L35">        this.currentUser = currentUser;</span>
+<span class="fc" id="L36">    }</span>
+
+    @Operation(summary = &quot;فهرست نوبت‌های من (پزشک)&quot;, description = &quot;نوبت‌های پزشک جاری را برمی‌گرداند. پارامترهای اختیاری page (از ۰) و size (پیش‌فرض ۲۰، حداکثر ۱۰۰)؛ تعداد کل در هدر X-Total-Count.&quot;)
+    @GetMapping
+    public ResponseEntity&lt;List&lt;AppointmentView&gt;&gt; list(
+            @RequestParam(defaultValue = &quot;0&quot;) int page,
+            @RequestParam(defaultValue = &quot;20&quot;) int size) {
+<span class="nc" id="L43">        Page&lt;AppointmentView&gt; result = service.doctorAppointments(currentUser.currentDoctorId(),</span>
+<span class="nc" id="L44">                Paging.of(page, size, Sort.by(Sort.Direction.DESC, &quot;slot.startAt&quot;)));</span>
+<span class="nc" id="L45">        return ResponseEntity.ok()</span>
+<span class="nc" id="L46">                .header(Paging.TOTAL_COUNT_HEADER, String.valueOf(result.getTotalElements()))</span>
+<span class="nc" id="L47">                .body(result.getContent());</span>
+    }
+
+    /**
+     * FR-28: ثبت نوبت برای بیمارِ ثبت‌نام‌شده.
+     */
+    @Operation(summary = &quot;ثبت نوبت برای بیمار توسط پزشک&quot;, description = &quot;نوبت را با کد ملی و تلفن بیمار ثبت‌شده برای یکی از زمان‌های آزاد خود رزرو می‌کند.&quot;)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public AppointmentView book(@Valid @RequestBody StaffBookRequest request) {
+<span class="nc" id="L57">        return appointmentService.bookByStaff(currentUser.currentUserId(),</span>
+<span class="nc" id="L58">                currentUser.currentDoctorId(), request);</span>
+    }
+
+    @Operation(summary = &quot;تغییر وضعیت نوبت&quot;, description = &quot;وضعیت یک نوبت را به‌روز می‌کند (مثلاً لغو یا انجام‌شده).&quot;)
+    @PatchMapping(&quot;/{id}/status&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeStatus(@PathVariable Long id, @Valid @RequestBody StatusChangeRequest request) {
+<span class="nc" id="L65">        service.changeStatusByDoctor(id, currentUser.currentDoctorId(), currentUser.currentUserId(),</span>
+<span class="nc" id="L66">                request.status(), request.reason());</span>
+<span class="nc" id="L67">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

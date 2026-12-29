@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PublicDoctorController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.controller</a> &gt; <span class="el_source">PublicDoctorController.java</span></div><h1>PublicDoctorController.java</h1><pre class="source lang-java linenums">package com.example.demo.user.controller;
+
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.dto.DoctorPublicView;
+import com.example.demo.user.service.DoctorService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+/**
+ * فهرست عمومی پزشکان تأییدشده؛ بدون نیاز به ورود.
+ * پارامترها: query (نام یا نام خانوادگی)، city، page (از ۰) و size (پیش‌فرض ۲۰، حداکثر ۱۰۰).
+ * تعداد کل نتایج در هدر X-Total-Count برمی‌گردد.
+ */
+@RestController
+@RequestMapping(&quot;/api/public/doctors&quot;)
+public class PublicDoctorController {
+
+    private static final int DEFAULT_SIZE = 20;
+    private static final int MAX_SIZE = 100;
+
+    private final DoctorService doctorService;
+
+<span class="fc" id="L32">    public PublicDoctorController(DoctorService doctorService) {</span>
+<span class="fc" id="L33">        this.doctorService = doctorService;</span>
+<span class="fc" id="L34">    }</span>
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;DoctorPublicView&gt;&gt; getApprovedDoctors(
+            @RequestParam(defaultValue = &quot;&quot;) String query,
+            @RequestParam(defaultValue = &quot;&quot;) String city,
+            @RequestParam(defaultValue = &quot;0&quot;) int page,
+            @RequestParam(defaultValue = &quot;20&quot;) int size) {
+
+<span class="nc" id="L43">        int safePage = Math.max(page, 0);</span>
+<span class="nc" id="L44">        int safeSize = Math.min(Math.max(size, 1), MAX_SIZE);</span>
+<span class="nc" id="L45">        Pageable pageable = PageRequest.of(safePage, safeSize,</span>
+<span class="nc" id="L46">                Sort.by(&quot;user.lastName&quot;, &quot;user.firstName&quot;));</span>
+
+<span class="nc" id="L48">        String cleanQuery = query.trim().replaceAll(&quot;\\s+&quot;, &quot; &quot;);</span>
+<span class="nc" id="L49">        Page&lt;Doctor&gt; result = doctorService.searchApproved(cleanQuery, city.trim(), pageable);</span>
+<span class="nc" id="L50">        List&lt;DoctorPublicView&gt; body = result.getContent().stream()</span>
+<span class="nc" id="L51">                .map(DoctorPublicView::from)</span>
+<span class="nc" id="L52">                .toList();</span>
+
+<span class="nc" id="L54">        return ResponseEntity.ok()</span>
+<span class="nc" id="L55">                .header(&quot;X-Total-Count&quot;, String.valueOf(result.getTotalElements()))</span>
+<span class="nc" id="L56">                .body(body);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

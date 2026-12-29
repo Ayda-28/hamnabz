@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PatientAccessControllerTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.access.controller</a> &gt; <span class="el_source">PatientAccessControllerTest.java</span></div><h1>PatientAccessControllerTest.java</h1><pre class="source lang-java linenums">
+package com.example.demo.access.controller;
+
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.demo.shared.security.CurrentUserProvider;
+import com.example.demo.auth.security.CustomUserDetailsService;
+import com.example.demo.auth.security.JwtService;
+import com.example.demo.user.dto.PatientProfileRequest;
+import com.example.demo.user.dto.PatientProfileResponse;
+import com.example.demo.access.service.AccessDoctorService;
+import com.example.demo.access.service.AccessRevocationService;
+import com.example.demo.user.service.PatientService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+@WebMvcTest(PatientAccessController.class)
+<span class="fc" id="L33">class PatientAccessControllerTest {</span>
+
+    private static final String VALID_BODY =
+            &quot;{\&quot;firstName\&quot;:\&quot;Mobina\&quot;,\&quot;lastName\&quot;:\&quot;Mohammadi\&quot;,&quot;
+          + &quot;\&quot;nationalCode\&quot;:\&quot;1234567891\&quot;,\&quot;phone\&quot;:\&quot;09123456789\&quot;}&quot;;
+
+    @Autowired
+    private MockMvc mockMvc;
+    @MockitoBean
+    private PatientService patientService;
+    @MockitoBean
+    private AccessRevocationService revocationService;
+    @MockitoBean
+    private AccessDoctorService accessDoctorService;
+    @MockitoBean
+    private CurrentUserProvider currentUserProvider;
+    @MockitoBean
+    private JwtService jwtService;
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
+
+    @Test
+    @WithMockUser(roles = &quot;PATIENT&quot;)
+    void getProfile_returnsProfile() throws Exception {
+<span class="fc" id="L57">        when(currentUserProvider.currentUserId()).thenReturn(1L);</span>
+<span class="fc" id="L58">        when(patientService.getProfile(1L)).thenReturn(</span>
+<span class="fc" id="L59">                new PatientProfileResponse(10L, &quot;Mobina&quot;, &quot;Mohammadi&quot;, &quot;1234567891&quot;, &quot;09123456789&quot;));</span>
+
+<span class="fc" id="L61">        mockMvc.perform(get(&quot;/api/patients/me&quot;))</span>
+<span class="fc" id="L62">                .andExpect(status().isOk())</span>
+<span class="fc" id="L63">                .andExpect(jsonPath(&quot;$.firstName&quot;).value(&quot;Mobina&quot;))</span>
+<span class="fc" id="L64">                .andExpect(jsonPath(&quot;$.nationalCode&quot;).value(&quot;1234567891&quot;));</span>
+<span class="fc" id="L65">    }</span>
+
+    @Test
+    @WithMockUser(roles = &quot;PATIENT&quot;)
+    void putProfile_updatesAndReturnsProfile() throws Exception {
+<span class="fc" id="L70">        when(currentUserProvider.currentUserId()).thenReturn(1L);</span>
+<span class="fc" id="L71">        when(patientService.updateProfile(eq(1L), any(PatientProfileRequest.class))).thenReturn(</span>
+<span class="fc" id="L72">                new PatientProfileResponse(10L, &quot;Mobina&quot;, &quot;Mohammadi&quot;, &quot;1234567891&quot;, &quot;09123456789&quot;));</span>
+
+<span class="fc" id="L74">        mockMvc.perform(put(&quot;/api/patients/me&quot;).with(csrf())</span>
+<span class="fc" id="L75">                        .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))</span>
+<span class="fc" id="L76">                .andExpect(status().isOk())</span>
+<span class="fc" id="L77">                .andExpect(jsonPath(&quot;$.lastName&quot;).value(&quot;Mohammadi&quot;))</span>
+<span class="fc" id="L78">                .andExpect(jsonPath(&quot;$.phone&quot;).value(&quot;09123456789&quot;));</span>
+<span class="fc" id="L79">    }</span>
+
+    @Test
+    @WithMockUser(roles = &quot;PATIENT&quot;)
+    void putProfile_withInvalidPhone_isRejectedBeforeReachingTheService() throws Exception {
+<span class="fc" id="L84">        String badBody = VALID_BODY.replace(&quot;09123456789&quot;, &quot;12345&quot;);</span>
+
+<span class="fc" id="L86">        mockMvc.perform(put(&quot;/api/patients/me&quot;).with(csrf())</span>
+<span class="fc" id="L87">                        .contentType(MediaType.APPLICATION_JSON).content(badBody))</span>
+<span class="fc" id="L88">                .andExpect(status().isBadRequest());</span>
+
+<span class="fc" id="L90">        verify(patientService, never()).updateProfile(eq(1L), any(PatientProfileRequest.class));</span>
+<span class="fc" id="L91">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
