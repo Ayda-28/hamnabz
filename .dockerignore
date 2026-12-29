@@ -2,3 +2,4 @@ src/main/resources/application-local.properties
 target
 .git
 .idea
+htmlReport

@@ -9,6 +9,8 @@
 An online appointment booking system for cardiologists (pilot city: Isfahan).
 A Software Engineering course project.
 
+**Live site:** [https://hamnabz-web.gerdoo.app/](https://hamnabz-web.gerdoo.app/)
+
 Patients find a cardiologist, see their available time slots and book an appointment. Doctors and secretaries manage working hours, and the system administrator reviews doctors' registration requests.
 
 ## Technologies
@@ -57,7 +59,7 @@ The `audit_logs` table is made immutable at the database level by migration `V7`
 
 **3. Create your personal configuration file**
 
-In the `src/main/resources` folder, copy the file `application-example.properties` and name the copy `application-local.properties`. The database URL is already in that file and usually needs no change. Just fill in the passwords and the following values:
+In the `src/main/resources` folder, copy the file `application-example.properties` and name the copy `src/main/resources/application-local.properties`. The database URL is already in that file and usually needs no change. Just fill in the passwords and the following values:
 
 ```properties
 # Application user (the hamnabz_app user you created in step 2)
@@ -97,7 +99,7 @@ Put the output after `jwt.secret=` without spaces or quotation marks. After chan
 
 **CORS configuration:** `app.cors.allowed-origins` lists the frontend origins allowed to call the backend from a browser. The default is `http://localhost:8080`. If you run the frontend on a different host or port, replace it with the frontend's exact origin (including `http://` or `https://` and the port, if any). For multiple origins, separate them with commas and do not add spaces.
 
-> The file `application-local.properties` is in `.gitignore` and must **never** be committed (it contains your passwords). Do not put database passwords, the admin password or `jwt.secret` in `application.properties`, `application-example.properties` or any other file that gets committed. The example file must contain only empty values or placeholders.
+> The file `src/main/resources/application-local.properties` is in `.gitignore` and must **never** be committed (it contains your passwords). Do not put database passwords, the admin password or `jwt.secret` in `application.properties`, `application-example.properties` or any other file that gets committed. The example file must contain only empty values or placeholders.
 
 > The values `admin.username`, `admin.password` and `jwt.secret`, as well as the passwords of both database users, are mandatory; the application will not start without them. If you see an `Access denied` error for `hamnabz_app` or `hamnabz_migrator`, check the passwords and the `GRANT` statements from step 2. If `jwt.secret` is empty or shorter than 32 characters, token creation fails and login fails for all users.
 
@@ -126,7 +128,7 @@ Be sure to open it from this exact address (not from Live Server or directly fro
 
 ## Demo accounts
 
-The password of **all** demo users is: `Demo@12345`
+The password of **all** demo users in a local setup is: `Demo@12345` (the live site uses a different one)
 
 | Role | Username | Notes |
 |---|---|---|
@@ -186,10 +188,6 @@ pip install -r tests/api/requirements.txt
 #   set ADMIN_USERNAME and ADMIN_PASSWORD to admin.username and admin.password
 pytest tests/api -v
 ```
-
-## Public deployment
-
-On a public server, also enable the `prod` profile (`SPRING_PROFILES_ACTIVE=local,prod`, or only `prod` if all settings come from environment variables) and set `DEMO_PASSWORD` (at least 12 characters). Swagger is then disabled, and demo accounts that still use `Demo@12345` get `DEMO_PASSWORD` instead. This change is permanent in that database. Also use a strong `ADMIN_PASSWORD` before the first run and a new `JWT_SECRET`.
 
 ## Continuous integration (CI)
 

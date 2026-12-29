@@ -17,6 +17,7 @@ htmlReport/
 .DS_Store
 Thumbs.db
 ~$*
+.gerdoo
 
 ### STS ###
 .apt_generated

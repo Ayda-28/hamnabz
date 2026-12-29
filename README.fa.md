@@ -15,6 +15,8 @@
 سامانه نوبت‌دهی آنلاین متخصصان قلب و عروق (پایلوت شهر اصفهان)  
 پروژه درس مهندسی نرم‌افزار
 
+**نسخهٔ آنلاین:** [https://hamnabz-web.gerdoo.app/](https://hamnabz-web.gerdoo.app/)
+
 بیماران پزشک متخصص قلب را پیدا می‌کنند، زمان‌های آزاد او را می‌بینند و نوبت می‌گیرند. پزشک و منشی زمان‌های کاری را مدیریت می‌کنند و مدیر سامانه درخواست عضویت پزشکان را بررسی می‌کند.
 
 ## فناوری‌ها
@@ -75,7 +77,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON hamnabz.* TO 'hamnabz_app'@'localhost';
 
 **۳. ساخت فایل تنظیمات شخصی**
 
-در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `application-local.properties`. آدرس دیتابیس در همان فایل آمده و معمولاً نیازی به تغییر ندارد. فقط رمزها و مقدارهای زیر را پر کنید:
+در پوشهٔ `src/main/resources` فایل `application-example.properties` را کپی کنید و اسم کپی را بگذارید `src/main/resources/application-local.properties`. آدرس دیتابیس در همان فایل آمده و معمولاً نیازی به تغییر ندارد. فقط رمزها و مقدارهای زیر را پر کنید:
 
 <div dir="ltr">
 
@@ -123,7 +125,7 @@ openssl rand -base64 48
 
 مقدار پیش‌فرض برای اجرای یکپارچه Frontend و Backend روی localhost:8080 تنظیم شده است. اگر Frontend را روی آدرس دیگری اجرا می‌کنید، آدرس آن را در این تنظیم قرار دهید. برای چند دامنه، آدرس‌ها را با کاما جدا کنید.
 
-> فایل `application-local.properties` در `.gitignore` است و **هرگز** نباید commit شود (رمزهای شما در آن است). رمزهای دیتابیس، رمز ادمین و `jwt.secret` را در `application.properties`، `application-example.properties` یا هر فایل دیگری که commit می‌شود نگذارید. فایل example فقط باید مقدار خالی یا placeholder داشته باشد.
+> فایل `src/main/resources/application-local.properties` در `.gitignore` است و **هرگز** نباید commit شود (رمزهای شما در آن است). رمزهای دیتابیس، رمز ادمین و `jwt.secret` را در `application.properties`، `application-example.properties` یا هر فایل دیگری که commit می‌شود نگذارید. فایل example فقط باید مقدار خالی یا placeholder داشته باشد.
 
 > مقدارهای `admin.username`، `admin.password` و `jwt.secret` و همچنین رمز هر دو کاربر دیتابیس الزامی‌اند؛ بدون آن‌ها برنامه بالا نمی‌آید. اگر خطای `Access denied` برای `hamnabz_app` یا `hamnabz_migrator` دیدید، رمزها و `GRANT`های گام ۲ را بررسی کنید. اگر `jwt.secret` خالی یا کوتاه‌تر از ۳۲ کاراکتر باشد، ساخت توکن خطا می‌دهد و ورود همهٔ کاربران ناموفق می‌شود.
 
@@ -156,7 +158,7 @@ http://localhost:8080/frontend/index.html
 
 ## حساب‌های دمو
 
-رمز **همهٔ** کاربران دمو: `Demo@12345`
+رمز **همهٔ** کاربران دمو در اجرای محلی: `Demo@12345` (در نسخهٔ آنلاین رمز دیگری تنظیم شده است)
 
 | نقش | نام کاربری | توضیح |
 |---|---|---|
@@ -232,10 +234,6 @@ pytest tests/api -v
 ```
 
 </div>
-
-## استقرار عمومی
-
-روی سرور عمومی پروفایل `prod` را هم فعال کنید (`SPRING_PROFILES_ACTIVE=local,prod`، یا اگر همهٔ تنظیمات از متغیرهای محیطی می‌آید فقط `prod`) و متغیر `DEMO_PASSWORD` (حداقل ۱۲ کاراکتر) را تنظیم کنید. در این حالت Swagger بسته است و رمز حساب‌های دمویی که هنوز `Demo@12345` است با `DEMO_PASSWORD` جایگزین می‌شود. این تغییر در همان دیتابیس دائمی است. پیش از اولین اجرا `ADMIN_PASSWORD` قوی و `JWT_SECRET` تازه هم انتخاب کنید.
 
 ## یکپارچه‌سازی مداوم (CI)
 
