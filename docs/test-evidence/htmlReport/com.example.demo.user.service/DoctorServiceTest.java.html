@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoctorServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.service</a> &gt; <span class="el_source">DoctorServiceTest.java</span></div><h1>DoctorServiceTest.java</h1><pre class="source lang-java linenums">package com.example.demo.user.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.repository.DoctorRepository;
+import com.example.demo.user.repository.UserRepository;
+import com.example.demo.user.dto.DoctorProfileUpdateRequest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.List;
+import java.util.Optional;
+
+<span class="fc" id="L25">class DoctorServiceTest {</span>
+
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private DoctorRepository doctorRepository;
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    private DoctorService service;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L38">        MockitoAnnotations.openMocks(this);</span>
+<span class="fc" id="L39">        service = new DoctorService(userRepository, doctorRepository, passwordEncoder);</span>
+<span class="fc" id="L40">    }</span>
+
+    @Test
+    void searchApprovedDelegatesToRepository() {
+<span class="fc" id="L44">        Pageable pageable = PageRequest.of(0, 10);</span>
+<span class="fc" id="L45">        Page&lt;Doctor&gt; page = new PageImpl&lt;&gt;(List.of(new Doctor()));</span>
+<span class="fc" id="L46">        String query = &quot;قلب&quot;;</span>
+<span class="fc" id="L47">        String city = &quot;اصفهان&quot;;</span>
+
+<span class="fc" id="L49">        when(doctorRepository.searchApproved(query, city, pageable)).thenReturn(page);</span>
+
+<span class="fc" id="L51">        assertSame(page, service.searchApproved(query, city, pageable));</span>
+<span class="fc" id="L52">    }</span>
+
+    @Test
+    void updateProfileOfUnknownDoctorIsNotFound() {
+<span class="fc" id="L56">        when(doctorRepository.findByUserId(5L)).thenReturn(Optional.empty());</span>
+
+<span class="fc" id="L58">        var ex = assertThrows(BusinessException.class,</span>
+<span class="nc" id="L59">                () -&gt; service.updateProfile(5L, new DoctorProfileUpdateRequest()));</span>
+
+<span class="fc" id="L61">        assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());</span>
+<span class="fc" id="L62">    }</span>
+
+    @Test
+    void getByUserId_returnsDoctorOrNotFound() {
+<span class="fc" id="L66">        Doctor doctor = new Doctor();</span>
+<span class="fc" id="L67">        when(doctorRepository.findByUserId(5L)).thenReturn(Optional.of(doctor));</span>
+<span class="fc" id="L68">        when(doctorRepository.findByUserId(6L)).thenReturn(Optional.empty());</span>
+
+<span class="fc" id="L70">        assertSame(doctor, service.getByUserId(5L));</span>
+<span class="pc" id="L71">        var ex = assertThrows(BusinessException.class, () -&gt; service.getByUserId(6L));</span>
+<span class="fc" id="L72">        assertEquals(HttpStatus.NOT_FOUND, ex.getStatus());</span>
+<span class="fc" id="L73">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

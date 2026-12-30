@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.auth.service</a> &gt; <span class="el_source">AuthService.java</span></div><h1>AuthService.java</h1><pre class="source lang-java linenums">package com.example.demo.auth.service;
+
+import com.example.demo.auth.dto.AuthMeResponse;
+import com.example.demo.user.repository.DoctorRepository;
+import com.example.demo.user.repository.SecretaryRepository;
+import com.example.demo.user.repository.UserRepository;
+import com.example.demo.user.RoleName;
+import com.example.demo.user.User;
+import com.example.demo.user.domain.Doctor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+/** وضعیت نشست کاربر واردشده. */
+@Service
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final DoctorRepository doctorRepository;
+    private final SecretaryRepository secretaryRepository;
+
+    public AuthService(UserRepository userRepository,
+                       DoctorRepository doctorRepository,
+<span class="fc" id="L24">                       SecretaryRepository secretaryRepository) {</span>
+<span class="fc" id="L25">        this.userRepository = userRepository;</span>
+<span class="fc" id="L26">        this.doctorRepository = doctorRepository;</span>
+<span class="fc" id="L27">        this.secretaryRepository = secretaryRepository;</span>
+<span class="fc" id="L28">    }</span>
+
+    /** نقش، نام کامل و شناسه‌ی پزشک (برای پزشک و منشی). کاربر ناموجود ۴۰۱ می‌گیرد. */
+    public AuthMeResponse getCurrentUser(Long userId) {
+<span class="fc" id="L32">        User user = userRepository.findById(userId)</span>
+<span class="pc" id="L33">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.UNAUTHORIZED, &quot;کاربر یافت نشد&quot;));</span>
+
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">        String fullName = (user.getFirstName() != null ? user.getFirstName() : &quot;&quot;) + &quot; &quot; +</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">                (user.getLastName() != null ? user.getLastName() : &quot;&quot;);</span>
+<span class="fc" id="L37">        fullName = fullName.trim();</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (fullName.isEmpty()) {</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">            fullName = user.getUsername() != null ? user.getUsername() : &quot;کاربر&quot;;</span>
+        }
+
+<span class="fc" id="L42">        Long doctorId = null;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (user.getRole() == RoleName.DOCTOR) {</span>
+<span class="fc" id="L44">            doctorId = doctorRepository.findByUserId(userId).map(Doctor::getId).orElse(null);</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        } else if (user.getRole() == RoleName.SECRETARY) {</span>
+<span class="fc" id="L46">            doctorId = secretaryRepository.findByUserId(userId)</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">                    .map(sec -&gt; sec.getDoctor() != null ? sec.getDoctor().getId() : null).orElse(null);</span>
+        }
+
+<span class="fc" id="L50">        return new AuthMeResponse(user.getId(), user.getRole().name(), fullName, doctorId);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

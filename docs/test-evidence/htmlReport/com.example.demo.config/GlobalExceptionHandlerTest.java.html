@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandlerTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.config</a> &gt; <span class="el_source">GlobalExceptionHandlerTest.java</span></div><h1>GlobalExceptionHandlerTest.java</h1><pre class="source lang-java linenums">package com.example.demo.config;
+
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.shared.exception.GlobalExceptionHandler;
+import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+<span class="fc" id="L26">class GlobalExceptionHandlerTest {</span>
+
+<span class="fc" id="L28">    private final GlobalExceptionHandler handler = new GlobalExceptionHandler();</span>
+
+    @Test
+    void testHandleValidation_ShouldReturn400() {
+<span class="fc" id="L32">        MethodArgumentNotValidException exception = mock(MethodArgumentNotValidException.class);</span>
+<span class="fc" id="L33">        BindingResult bindingResult = mock(BindingResult.class);</span>
+<span class="fc" id="L34">        FieldError fieldError = new FieldError(&quot;object&quot;, &quot;username&quot;, &quot;نباید خالی باشد&quot;);</span>
+<span class="fc" id="L35">        when(bindingResult.getFieldErrors()).thenReturn(List.of(fieldError));</span>
+<span class="fc" id="L36">        when(exception.getBindingResult()).thenReturn(bindingResult);</span>
+
+<span class="fc" id="L38">        ResponseEntity&lt;?&gt; response = handler.handleValidation(exception);</span>
+
+<span class="fc" id="L40">        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());</span>
+<span class="fc" id="L41">        Map&lt;?, ?&gt; body = (Map&lt;?, ?&gt;) response.getBody();</span>
+<span class="fc" id="L42">        assertEquals(&quot;نباید خالی باشد&quot;, body.get(&quot;error&quot;));</span>
+<span class="fc" id="L43">    }</span>
+
+    @Test
+    void testHandleBusinessException_ShouldUseProvidedStatus() {
+<span class="fc" id="L47">        BusinessException ex = new BusinessException(HttpStatus.CONFLICT, &quot;این زمان قبلاً رزرو شده است&quot;);</span>
+
+<span class="fc" id="L49">        ResponseEntity&lt;?&gt; response = handler.handleBusinessException(ex);</span>
+
+<span class="fc" id="L51">        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());</span>
+<span class="fc" id="L52">        Map&lt;?, ?&gt; body = (Map&lt;?, ?&gt;) response.getBody();</span>
+<span class="fc" id="L53">        assertEquals(&quot;این زمان قبلاً رزرو شده است&quot;, body.get(&quot;error&quot;));</span>
+<span class="fc" id="L54">    }</span>
+
+    @Test
+    void testHandleDataIntegrityViolation_ShouldReturn409() {
+<span class="fc" id="L58">        DataIntegrityViolationException ex = new DataIntegrityViolationException(&quot;constraint violation&quot;);</span>
+
+<span class="fc" id="L60">        ResponseEntity&lt;?&gt; response = handler.handleDataIntegrityViolation(ex);</span>
+
+<span class="fc" id="L62">        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());</span>
+<span class="fc" id="L63">        Map&lt;?, ?&gt; body = (Map&lt;?, ?&gt;) response.getBody();</span>
+<span class="fc" id="L64">        assertNotNull(body.get(&quot;error&quot;));</span>
+<span class="fc" id="L65">    }</span>
+
+    @Test
+    void testHandleAccessDenied_ShouldReturn403() {
+<span class="fc" id="L69">        AccessDeniedException ex = new AccessDeniedException(&quot;access denied&quot;);</span>
+
+<span class="fc" id="L71">        ResponseEntity&lt;?&gt; response = handler.handleAccessDenied(ex);</span>
+
+<span class="fc" id="L73">        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());</span>
+<span class="fc" id="L74">        Map&lt;?, ?&gt; body = (Map&lt;?, ?&gt;) response.getBody();</span>
+<span class="fc" id="L75">        assertEquals(&quot;شما دسترسی به این بخش ندارید&quot;, body.get(&quot;error&quot;));</span>
+<span class="fc" id="L76">    }</span>
+
+    @Test
+    void testHandleGenericException_ShouldReturn500() {
+<span class="fc" id="L80">        Exception ex = new Exception(&quot;unexpected&quot;);</span>
+
+<span class="fc" id="L82">        ResponseEntity&lt;?&gt; response = handler.handleGenericException(ex);</span>
+
+<span class="fc" id="L84">        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());</span>
+<span class="fc" id="L85">        Map&lt;?, ?&gt; body = (Map&lt;?, ?&gt;) response.getBody();</span>
+<span class="fc" id="L86">        assertEquals(&quot;خطای داخلی سرور&quot;, body.get(&quot;error&quot;));</span>
+<span class="fc" id="L87">    }</span>
+
+    @Test
+    void testHandleUnreadableBody_ShouldReturn400() {
+<span class="fc" id="L91">        HttpMessageNotReadableException ex = mock(HttpMessageNotReadableException.class);</span>
+
+<span class="fc" id="L93">        ResponseEntity&lt;?&gt; response = handler.handleUnreadableBody(ex);</span>
+
+<span class="fc" id="L95">        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());</span>
+<span class="fc" id="L96">        assertNotNull(((Map&lt;?, ?&gt;) response.getBody()).get(&quot;error&quot;));</span>
+<span class="fc" id="L97">    }</span>
+
+    @Test
+    void testHandleTypeMismatch_ShouldReturn400() {
+<span class="fc" id="L101">        MethodArgumentTypeMismatchException ex = mock(MethodArgumentTypeMismatchException.class);</span>
+
+<span class="fc" id="L103">        ResponseEntity&lt;?&gt; response = handler.handleTypeMismatch(ex);</span>
+
+<span class="fc" id="L105">        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());</span>
+<span class="fc" id="L106">    }</span>
+
+    @Test
+    void testHandleMissingParameter_ShouldReturn400() {
+<span class="fc" id="L110">        MissingServletRequestParameterException ex = mock(MissingServletRequestParameterException.class);</span>
+
+<span class="fc" id="L112">        ResponseEntity&lt;?&gt; response = handler.handleMissingParameter(ex);</span>
+
+<span class="fc" id="L114">        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());</span>
+<span class="fc" id="L115">    }</span>
+
+    @Test
+    void testHandleMethodNotSupported_ShouldReturn405() {
+<span class="fc" id="L119">        HttpRequestMethodNotSupportedException ex = mock(HttpRequestMethodNotSupportedException.class);</span>
+
+<span class="fc" id="L121">        ResponseEntity&lt;?&gt; response = handler.handleMethodNotSupported(ex);</span>
+
+<span class="fc" id="L123">        assertEquals(HttpStatus.METHOD_NOT_ALLOWED, response.getStatusCode());</span>
+<span class="fc" id="L124">    }</span>
+
+    @Test
+    void testHandleNotFound_ShouldReturn404() {
+<span class="fc" id="L128">        NoResourceFoundException ex = mock(NoResourceFoundException.class);</span>
+
+<span class="fc" id="L130">        ResponseEntity&lt;?&gt; response = handler.handleNotFound(ex);</span>
+
+<span class="fc" id="L132">        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());</span>
+<span class="fc" id="L133">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

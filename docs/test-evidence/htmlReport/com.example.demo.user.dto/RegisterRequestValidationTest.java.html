@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegisterRequestValidationTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.user.dto</a> &gt; <span class="el_source">RegisterRequestValidationTest.java</span></div><h1>RegisterRequestValidationTest.java</h1><pre class="source lang-java linenums">package com.example.demo.user.dto;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+/** B3-1: بدون پذیرش رضایت‌نامه، اعتبارسنجی درخواست ثبت‌نام رد می‌شود (در کنترلر یعنی پاسخ ۴۰۰). */
+<span class="fc" id="L12">class RegisterRequestValidationTest {</span>
+
+<span class="fc" id="L14">    private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();</span>
+
+    private RegisterRequest valid() {
+<span class="fc" id="L17">        RegisterRequest r = new RegisterRequest();</span>
+<span class="fc" id="L18">        r.setPhone(&quot;09120000001&quot;);</span>
+<span class="fc" id="L19">        r.setNationalCode(&quot;1234567891&quot;);</span>
+<span class="fc" id="L20">        r.setFirstName(&quot;علی&quot;);</span>
+<span class="fc" id="L21">        r.setLastName(&quot;احمدی&quot;);</span>
+<span class="fc" id="L22">        r.setPassword(&quot;Password123&quot;);</span>
+<span class="fc" id="L23">        r.setConsentAccepted(true);</span>
+<span class="fc" id="L24">        return r;</span>
+    }
+
+    @Test
+    void requestWithConsentIsValid() {
+<span class="fc" id="L29">        assertTrue(validator.validate(valid()).isEmpty());</span>
+<span class="fc" id="L30">    }</span>
+
+    @Test
+    void requestWithoutConsentIsInvalid() {
+<span class="fc" id="L34">        RegisterRequest r = valid();</span>
+<span class="fc" id="L35">        r.setConsentAccepted(false);</span>
+
+<span class="fc" id="L37">        Set&lt;ConstraintViolation&lt;RegisterRequest&gt;&gt; violations = validator.validate(r);</span>
+
+<span class="fc" id="L39">        assertEquals(1, violations.size());</span>
+<span class="fc" id="L40">        assertEquals(&quot;پذیرش رضایت‌نامه الزامی است&quot;, violations.iterator().next().getMessage());</span>
+<span class="fc" id="L41">    }</span>
+
+    @Test
+    void consentFieldMissingFromJsonDefaultsToNotAccepted() {
+<span class="fc" id="L45">        RegisterRequest r = new RegisterRequest();</span>
+<span class="fc" id="L46">        r.setPhone(&quot;09120000001&quot;);</span>
+<span class="fc" id="L47">        r.setNationalCode(&quot;1234567891&quot;);</span>
+<span class="fc" id="L48">        r.setFirstName(&quot;علی&quot;);</span>
+<span class="fc" id="L49">        r.setLastName(&quot;احمدی&quot;);</span>
+<span class="fc" id="L50">        r.setPassword(&quot;Password123&quot;);</span>
+
+<span class="fc" id="L52">        assertFalse(r.isConsentAccepted());</span>
+<span class="fc" id="L53">        assertFalse(validator.validate(r).isEmpty());</span>
+<span class="fc" id="L54">    }</span>
+
+    @Test
+    void wrongNationalCodeChecksumIsInvalid() {
+<span class="fc" id="L58">        RegisterRequest r = valid();</span>
+<span class="fc" id="L59">        r.setNationalCode(&quot;1234567890&quot;);</span>
+<span class="fc" id="L60">        assertTrue(validator.validate(r).stream().anyMatch(v -&gt; &quot;کد ملی نامعتبر است&quot;.equals(v.getMessage())));</span>
+<span class="fc" id="L61">    }</span>
+
+    @Test
+    void repeatedDigitNationalCodeIsInvalid() {
+<span class="fc" id="L65">        RegisterRequest r = valid();</span>
+<span class="fc" id="L66">        r.setNationalCode(&quot;1111111111&quot;);</span>
+<span class="fc" id="L67">        assertTrue(validator.validate(r).stream().anyMatch(v -&gt; &quot;کد ملی نامعتبر است&quot;.equals(v.getMessage())));</span>
+<span class="fc" id="L68">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

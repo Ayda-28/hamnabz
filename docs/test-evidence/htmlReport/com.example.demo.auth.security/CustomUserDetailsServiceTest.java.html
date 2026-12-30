@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CustomUserDetailsServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.auth.security</a> &gt; <span class="el_source">CustomUserDetailsServiceTest.java</span></div><h1>CustomUserDetailsServiceTest.java</h1><pre class="source lang-java linenums">package com.example.demo.auth.security;
+
+import com.example.demo.TestData;
+import com.example.demo.user.User;
+import com.example.demo.user.RoleName;
+import com.example.demo.user.repository.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+<span class="fc" id="L17">class CustomUserDetailsServiceTest {</span>
+
+<span class="fc" id="L19">    private final UserRepository repository = mock(UserRepository.class);</span>
+<span class="fc" id="L20">    private final CustomUserDetailsService service = new CustomUserDetailsService(repository);</span>
+
+    private User user(boolean active, LocalDateTime deletedAt) {
+<span class="fc" id="L23">        User u = TestData.user(5L, &quot;علی&quot;, &quot;رحیمی&quot;, &quot;09120000005&quot;);</span>
+<span class="fc" id="L24">        u.setRole(RoleName.DOCTOR);</span>
+<span class="fc" id="L25">        u.setPasswordHash(&quot;hash&quot;);</span>
+<span class="fc" id="L26">        u.setActive(active);</span>
+<span class="fc" id="L27">        u.setDeletedAt(deletedAt);</span>
+<span class="fc" id="L28">        return u;</span>
+    }
+
+    @Test
+    void activeUser_isEnabled_withRoleAuthority() {
+<span class="fc" id="L33">        when(repository.findById(5L)).thenReturn(Optional.of(user(true, null)));</span>
+
+<span class="fc" id="L35">        UserDetails details = service.loadUserByUsername(&quot;5&quot;);</span>
+
+<span class="fc" id="L37">        assertEquals(&quot;5&quot;, details.getUsername());</span>
+<span class="fc" id="L38">        assertEquals(&quot;hash&quot;, details.getPassword());</span>
+<span class="fc" id="L39">        assertTrue(details.isEnabled());</span>
+<span class="fc" id="L40">        assertTrue(details.getAuthorities().stream().anyMatch(a -&gt; a.getAuthority().equals(&quot;ROLE_DOCTOR&quot;)));</span>
+<span class="fc" id="L41">    }</span>
+
+    @Test
+    void inactiveUser_isDisabled() {
+<span class="fc" id="L45">        when(repository.findById(5L)).thenReturn(Optional.of(user(false, null)));</span>
+<span class="fc" id="L46">        assertFalse(service.loadUserByUsername(&quot;5&quot;).isEnabled());</span>
+<span class="fc" id="L47">    }</span>
+
+    @Test
+    void softDeletedUser_isDisabled_evenIfStillActive() {
+<span class="fc" id="L51">        when(repository.findById(5L)).thenReturn(Optional.of(user(true, LocalDateTime.now().minusDays(1))));</span>
+<span class="fc" id="L52">        assertFalse(service.loadUserByUsername(&quot;5&quot;).isEnabled());</span>
+<span class="fc" id="L53">    }</span>
+
+    @Test
+    void unknownUser_throwsUsernameNotFound() {
+<span class="fc" id="L57">        when(repository.findById(9L)).thenReturn(Optional.empty());</span>
+<span class="pc" id="L58">        assertThrows(UsernameNotFoundException.class, () -&gt; service.loadUserByUsername(&quot;9&quot;));</span>
+<span class="fc" id="L59">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

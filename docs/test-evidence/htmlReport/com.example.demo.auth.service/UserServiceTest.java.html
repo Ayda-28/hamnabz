@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserServiceTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.auth.service</a> &gt; <span class="el_source">UserServiceTest.java</span></div><h1>UserServiceTest.java</h1><pre class="source lang-java linenums">package com.example.demo.auth.service;
+
+import com.example.demo.record.service.ConsentService;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.*;
+
+import com.example.demo.TestData;
+import com.example.demo.shared.exception.BusinessException;
+import com.example.demo.user.domain.Doctor;
+import com.example.demo.user.domain.Patient;
+import com.example.demo.user.domain.Secretary;
+import com.example.demo.user.User;
+import com.example.demo.user.ApprovalStatus;
+import com.example.demo.user.RoleName;
+import com.example.demo.user.repository.DoctorRepository;
+import com.example.demo.user.repository.PatientRepository;
+import com.example.demo.user.repository.SecretaryRepository;
+import com.example.demo.user.repository.UserRepository;
+import com.example.demo.auth.security.JwtService;
+import com.example.demo.auth.dto.LoginRequest;
+import com.example.demo.user.dto.RegisterRequest;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+<span class="fc" id="L32">class UserServiceTest {</span>
+
+    private UserRepository users;
+    private PatientRepository patients;
+    private DoctorRepository doctors;
+    private SecretaryRepository secretaries;
+    private ConsentService consentService;
+    private PasswordEncoder encoder;
+    private JwtService jwtService;
+    private UserService service;
+
+    @BeforeEach
+    void setUp() {
+<span class="fc" id="L45">        users = mock(UserRepository.class);</span>
+<span class="fc" id="L46">        patients = mock(PatientRepository.class);</span>
+<span class="fc" id="L47">        doctors = mock(DoctorRepository.class);</span>
+<span class="fc" id="L48">        secretaries = mock(SecretaryRepository.class);</span>
+<span class="fc" id="L49">        consentService = mock(ConsentService.class);</span>
+<span class="fc" id="L50">        encoder = mock(PasswordEncoder.class);</span>
+<span class="fc" id="L51">        jwtService = mock(JwtService.class);</span>
+<span class="fc" id="L52">        service = new UserService(users, patients, doctors, secretaries, consentService, encoder, jwtService);</span>
+
+<span class="fc" id="L54">        when(encoder.encode(any())).thenReturn(&quot;hashed&quot;);</span>
+<span class="fc" id="L55">        when(users.save(any(User.class))).thenAnswer(i -&gt; i.getArgument(0));</span>
+<span class="fc" id="L56">        when(patients.save(any(Patient.class))).thenAnswer(i -&gt; {</span>
+<span class="fc" id="L57">            Patient p = i.getArgument(0);</span>
+<span class="fc" id="L58">            p.setId(5L);</span>
+<span class="fc" id="L59">            return p;</span>
+        });
+<span class="fc" id="L61">        when(jwtService.generateToken(anyLong(), any())).thenReturn(&quot;jwt-token&quot;);</span>
+<span class="fc" id="L62">    }</span>
+
+    // ---------------- ثبت‌نام بیمار (FR-01، FR-02)
+
+    private RegisterRequest registerRequest() {
+<span class="fc" id="L67">        RegisterRequest r = new RegisterRequest();</span>
+<span class="fc" id="L68">        r.setPhone(&quot;09120000001&quot;);</span>
+<span class="fc" id="L69">        r.setNationalCode(&quot;1234567890&quot;);</span>
+<span class="fc" id="L70">        r.setFirstName(&quot;علی&quot;);</span>
+<span class="fc" id="L71">        r.setLastName(&quot;احمدی&quot;);</span>
+<span class="fc" id="L72">        r.setPassword(&quot;Password123&quot;);</span>
+<span class="fc" id="L73">        r.setConsentAccepted(true);</span>
+<span class="fc" id="L74">        return r;</span>
+    }
+
+    @Test
+    void registerPatientCreatesUserPatientAndConsent() {
+<span class="fc" id="L79">        String message = service.registerPatient(registerRequest());</span>
+
+<span class="fc" id="L81">        assertEquals(&quot;ثبت‌نام بیمار با موفقیت انجام شد&quot;, message);</span>
+
+<span class="fc" id="L83">        ArgumentCaptor&lt;User&gt; userCaptor = ArgumentCaptor.forClass(User.class);</span>
+<span class="fc" id="L84">        verify(users).save(userCaptor.capture());</span>
+<span class="fc" id="L85">        assertEquals(RoleName.PATIENT, userCaptor.getValue().getRole());</span>
+<span class="fc" id="L86">        assertEquals(&quot;hashed&quot;, userCaptor.getValue().getPasswordHash());</span>
+<span class="fc" id="L87">        assertTrue(userCaptor.getValue().isActive());</span>
+
+<span class="fc" id="L89">        ArgumentCaptor&lt;Patient&gt; patientCaptor = ArgumentCaptor.forClass(Patient.class);</span>
+<span class="fc" id="L90">        verify(patients).save(patientCaptor.capture());</span>
+<span class="fc" id="L91">        assertEquals(&quot;1234567890&quot;, patientCaptor.getValue().getNationalCode());</span>
+
+<span class="fc" id="L93">        verify(consentService).accept(5L);</span>
+<span class="fc" id="L94">    }</span>
+
+    @Test
+    void registerPatientWithoutPhoneAndNationalCodeSkipsDuplicateChecks() {
+<span class="fc" id="L98">        RegisterRequest r = registerRequest();</span>
+<span class="fc" id="L99">        r.setPhone(null);</span>
+<span class="fc" id="L100">        r.setNationalCode(null);</span>
+
+<span class="fc" id="L102">        service.registerPatient(r);</span>
+
+<span class="fc" id="L104">        verify(users, never()).existsByPhone(any());</span>
+<span class="fc" id="L105">        verify(patients, never()).existsByNationalCode(any());</span>
+<span class="fc" id="L106">        verify(consentService).accept(5L);</span>
+<span class="fc" id="L107">    }</span>
+
+    @Test
+    void registerPatientWithoutConsentIsBadRequestAndCreatesNothing() {
+<span class="fc" id="L111">        RegisterRequest r = registerRequest();</span>
+<span class="fc" id="L112">        r.setConsentAccepted(false);</span>
+
+<span class="pc" id="L114">        var ex = assertThrows(BusinessException.class, () -&gt; service.registerPatient(r));</span>
+
+<span class="fc" id="L116">        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());</span>
+<span class="fc" id="L117">        verify(users, never()).save(any());</span>
+<span class="fc" id="L118">        verify(patients, never()).save(any());</span>
+<span class="fc" id="L119">        verifyNoInteractions(consentService);</span>
+<span class="fc" id="L120">    }</span>
+
+    @Test
+    void registerPatientWithDuplicatePhoneIsConflict() {
+<span class="fc" id="L124">        when(users.existsByPhone(&quot;09120000001&quot;)).thenReturn(true);</span>
+
+<span class="pc" id="L126">        var ex = assertThrows(BusinessException.class, () -&gt; service.registerPatient(registerRequest()));</span>
+
+<span class="fc" id="L128">        assertEquals(HttpStatus.CONFLICT, ex.getStatus());</span>
+<span class="fc" id="L129">        verify(users, never()).save(any());</span>
+<span class="fc" id="L130">        verifyNoInteractions(consentService);</span>
+<span class="fc" id="L131">    }</span>
+
+    @Test
+    void registerPatientWithDuplicateNationalCodeIsConflict() {
+<span class="fc" id="L135">        when(patients.existsByNationalCode(&quot;1234567890&quot;)).thenReturn(true);</span>
+
+<span class="pc" id="L137">        var ex = assertThrows(BusinessException.class, () -&gt; service.registerPatient(registerRequest()));</span>
+
+<span class="fc" id="L139">        assertEquals(HttpStatus.CONFLICT, ex.getStatus());</span>
+<span class="fc" id="L140">        verify(users, never()).save(any());</span>
+<span class="fc" id="L141">        verifyNoInteractions(consentService);</span>
+<span class="fc" id="L142">    }</span>
+
+    // ---------------- ورود (FR-03)
+
+    private User loginUser(RoleName role) {
+<span class="fc" id="L147">        User u = TestData.user(1L, &quot;علی&quot;, &quot;احمدی&quot;, &quot;09120000001&quot;);</span>
+<span class="fc" id="L148">        u.setUsername(&quot;ali&quot;);</span>
+<span class="fc" id="L149">        u.setPasswordHash(&quot;hash&quot;);</span>
+<span class="fc" id="L150">        u.setRole(role);</span>
+<span class="fc" id="L151">        u.setActive(true);</span>
+<span class="fc" id="L152">        return u;</span>
+    }
+
+    private LoginRequest loginRequest(String username, String password) {
+<span class="fc" id="L156">        LoginRequest r = new LoginRequest();</span>
+<span class="fc" id="L157">        r.setUsername(username);</span>
+<span class="fc" id="L158">        r.setPassword(password);</span>
+<span class="fc" id="L159">        return r;</span>
+    }
+
+    @Test
+    void loginByUsernameReturnsTokenForPatient() {
+<span class="fc" id="L164">        User u = loginUser(RoleName.PATIENT);</span>
+<span class="fc" id="L165">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L166">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+<span class="fc" id="L167">        when(patients.findByUserId(1L)).thenReturn(Optional.of(TestData.patient(8L, u)));</span>
+
+<span class="fc" id="L169">        assertNotNull(service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+
+<span class="fc" id="L171">        verify(patients).findByUserId(1L);</span>
+<span class="fc" id="L172">        verify(jwtService).generateToken(anyLong(), any());</span>
+<span class="fc" id="L173">    }</span>
+
+    @Test
+    void loginByPhoneWorks() {
+<span class="fc" id="L177">        User u = loginUser(RoleName.PATIENT);</span>
+<span class="fc" id="L178">        when(users.findByUsername(&quot;09120000001&quot;)).thenReturn(Optional.empty());</span>
+<span class="fc" id="L179">        when(users.findByPhone(&quot;09120000001&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L180">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+
+<span class="fc" id="L182">        assertNotNull(service.login(loginRequest(&quot;09120000001&quot;, &quot;secret&quot;)));</span>
+<span class="fc" id="L183">    }</span>
+
+    @Test
+    void loginByNationalCodeWorks() {
+<span class="fc" id="L187">        User u = loginUser(RoleName.PATIENT);</span>
+<span class="fc" id="L188">        when(users.findByUsername(&quot;1234567890&quot;)).thenReturn(Optional.empty());</span>
+<span class="fc" id="L189">        when(users.findByPhone(&quot;1234567890&quot;)).thenReturn(Optional.empty());</span>
+<span class="fc" id="L190">        when(patients.findByNationalCode(&quot;1234567890&quot;)).thenReturn(Optional.of(TestData.patient(8L, u)));</span>
+<span class="fc" id="L191">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+
+<span class="fc" id="L193">        assertNotNull(service.login(loginRequest(&quot;1234567890&quot;, &quot;secret&quot;)));</span>
+<span class="fc" id="L194">    }</span>
+
+    @Test
+    void loginWithUnknownIdentifierIsUnauthorized() {
+<span class="fc" id="L198">        when(users.findByUsername(&quot;nobody&quot;)).thenReturn(Optional.empty());</span>
+<span class="fc" id="L199">        when(users.findByPhone(&quot;nobody&quot;)).thenReturn(Optional.empty());</span>
+<span class="fc" id="L200">        when(patients.findByNationalCode(&quot;nobody&quot;)).thenReturn(Optional.empty());</span>
+
+<span class="pc" id="L202">        var ex = assertThrows(BusinessException.class, () -&gt; service.login(loginRequest(&quot;nobody&quot;, &quot;x&quot;)));</span>
+
+<span class="fc" id="L204">        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatus());</span>
+<span class="fc" id="L205">        verifyNoInteractions(jwtService);</span>
+<span class="fc" id="L206">    }</span>
+
+    @Test
+    void loginWithWrongPasswordIsUnauthorized() {
+<span class="fc" id="L210">        User u = loginUser(RoleName.PATIENT);</span>
+<span class="fc" id="L211">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L212">        when(encoder.matches(&quot;wrong&quot;, &quot;hash&quot;)).thenReturn(false);</span>
+
+<span class="pc" id="L214">        var ex = assertThrows(BusinessException.class, () -&gt; service.login(loginRequest(&quot;ali&quot;, &quot;wrong&quot;)));</span>
+
+<span class="fc" id="L216">        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatus());</span>
+<span class="fc" id="L217">        verifyNoInteractions(jwtService);</span>
+<span class="fc" id="L218">    }</span>
+
+    @Test
+    void loginWithInactiveUserIsForbidden() {
+<span class="fc" id="L222">        User u = loginUser(RoleName.PATIENT);</span>
+<span class="fc" id="L223">        u.setActive(false);</span>
+<span class="fc" id="L224">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L225">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+
+<span class="pc" id="L227">        var ex = assertThrows(BusinessException.class, () -&gt; service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+
+<span class="fc" id="L229">        assertEquals(HttpStatus.FORBIDDEN, ex.getStatus());</span>
+<span class="fc" id="L230">        verifyNoInteractions(jwtService);</span>
+<span class="fc" id="L231">    }</span>
+
+    @Test
+    void loginWithSoftDeletedUserIsForbidden() {
+<span class="fc" id="L235">        User u = loginUser(RoleName.PATIENT);</span>
+<span class="fc" id="L236">        u.setDeletedAt(LocalDateTime.now().minusDays(1));</span>
+<span class="fc" id="L237">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L238">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+
+<span class="pc" id="L240">        var ex = assertThrows(BusinessException.class, () -&gt; service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+
+<span class="fc" id="L242">        assertEquals(HttpStatus.FORBIDDEN, ex.getStatus());</span>
+<span class="fc" id="L243">    }</span>
+
+    @Test
+    void approvedDoctorCanLogin() {
+<span class="fc" id="L247">        User u = loginUser(RoleName.DOCTOR);</span>
+<span class="fc" id="L248">        Doctor d = TestData.doctor(7L, u, &quot;قلب&quot;);</span>
+<span class="fc" id="L249">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L250">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+<span class="fc" id="L251">        when(doctors.findByUserId(1L)).thenReturn(Optional.of(d));</span>
+
+<span class="fc" id="L253">        assertNotNull(service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+
+<span class="fc" id="L255">        verify(doctors).findByUserId(1L);</span>
+<span class="fc" id="L256">    }</span>
+
+    @Test
+    void pendingDoctorCanLoginToSeeStatus() {
+<span class="fc" id="L260">        User u = loginUser(RoleName.DOCTOR);</span>
+<span class="fc" id="L261">        Doctor d = TestData.doctor(7L, u, &quot;قلب&quot;);</span>
+<span class="fc" id="L262">        d.setApprovalStatus(ApprovalStatus.PENDING);</span>
+<span class="fc" id="L263">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L264">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+<span class="fc" id="L265">        when(doctors.findByUserId(1L)).thenReturn(Optional.of(d));</span>
+
+<span class="fc" id="L267">        assertNotNull(service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+<span class="fc" id="L268">    }</span>
+
+    @Test
+    void rejectedDoctorCanLoginToSeeReason() {
+<span class="fc" id="L272">        User u = loginUser(RoleName.DOCTOR);</span>
+<span class="fc" id="L273">        Doctor d = TestData.doctor(7L, u, &quot;قلب&quot;);</span>
+<span class="fc" id="L274">        d.setApprovalStatus(ApprovalStatus.REJECTED);</span>
+<span class="fc" id="L275">        d.setRejectionReason(&quot;مدارک ناقص&quot;);</span>
+<span class="fc" id="L276">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L277">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+<span class="fc" id="L278">        when(doctors.findByUserId(1L)).thenReturn(Optional.of(d));</span>
+
+<span class="fc" id="L280">        assertNotNull(service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+<span class="fc" id="L281">    }</span>
+
+    @Test
+    void inactiveDoctorCannotLogin() {
+<span class="fc" id="L285">        User u = loginUser(RoleName.DOCTOR);</span>
+<span class="fc" id="L286">        Doctor d = TestData.doctor(7L, u, &quot;قلب&quot;);</span>
+<span class="fc" id="L287">        d.setApprovalStatus(ApprovalStatus.INACTIVE);</span>
+<span class="fc" id="L288">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L289">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+<span class="fc" id="L290">        when(doctors.findByUserId(1L)).thenReturn(Optional.of(d));</span>
+
+<span class="pc" id="L292">        var ex = assertThrows(BusinessException.class, () -&gt; service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+
+<span class="fc" id="L294">        assertEquals(HttpStatus.UNAUTHORIZED, ex.getStatus());</span>
+<span class="fc" id="L295">        assertEquals(&quot;حساب پزشکی شما توسط مدیر غیرفعال شده است&quot;, ex.getMessage());</span>
+<span class="fc" id="L296">    }</span>
+
+    @Test
+    void doctorUserWithoutDoctorRowStillGetsToken() {
+<span class="fc" id="L300">        User u = loginUser(RoleName.DOCTOR);</span>
+<span class="fc" id="L301">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L302">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+<span class="fc" id="L303">        when(doctors.findByUserId(1L)).thenReturn(Optional.empty());</span>
+
+<span class="fc" id="L305">        assertNotNull(service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+<span class="fc" id="L306">    }</span>
+
+    @Test
+    void secretaryLoginUsesLinkedDoctor() {
+<span class="fc" id="L310">        User u = loginUser(RoleName.SECRETARY);</span>
+<span class="fc" id="L311">        Doctor d = TestData.doctor(7L, TestData.user(70L, &quot;سارا&quot;, &quot;رضایی&quot;, &quot;09120000007&quot;), &quot;قلب&quot;);</span>
+<span class="fc" id="L312">        Secretary s = new Secretary();</span>
+<span class="fc" id="L313">        s.setUser(u);</span>
+<span class="fc" id="L314">        s.setDoctor(d);</span>
+<span class="fc" id="L315">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L316">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+<span class="fc" id="L317">        when(secretaries.findByUserId(1L)).thenReturn(Optional.of(s));</span>
+
+<span class="fc" id="L319">        assertNotNull(service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+
+<span class="fc" id="L321">        verify(secretaries).findByUserId(1L);</span>
+<span class="fc" id="L322">    }</span>
+
+    @Test
+    void secretaryWithoutLinkStillGetsToken() {
+<span class="fc" id="L326">        User u = loginUser(RoleName.SECRETARY);</span>
+<span class="fc" id="L327">        when(users.findByUsername(&quot;ali&quot;)).thenReturn(Optional.of(u));</span>
+<span class="fc" id="L328">        when(encoder.matches(&quot;secret&quot;, &quot;hash&quot;)).thenReturn(true);</span>
+<span class="fc" id="L329">        when(secretaries.findByUserId(1L)).thenReturn(Optional.empty());</span>
+
+<span class="fc" id="L331">        assertNotNull(service.login(loginRequest(&quot;ali&quot;, &quot;secret&quot;)));</span>
+<span class="fc" id="L332">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

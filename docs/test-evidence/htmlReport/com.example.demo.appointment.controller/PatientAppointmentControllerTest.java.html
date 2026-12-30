@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PatientAppointmentControllerTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.example.demo.appointment.controller</a> &gt; <span class="el_source">PatientAppointmentControllerTest.java</span></div><h1>PatientAppointmentControllerTest.java</h1><pre class="source lang-java linenums">package com.example.demo.appointment.controller;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.example.demo.appointment.dto.AppointmentView;
+import com.example.demo.appointment.service.AppointmentQueryService;
+import com.example.demo.shared.security.CurrentUserProvider;
+import com.example.demo.auth.security.CustomUserDetailsService;
+import com.example.demo.auth.security.JwtService;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** NFR-14: فهرست نوبت‌های بیمار صفحه‌بندی می‌شود، بدنه فهرست می‌ماند و تعداد کل در هدر است. */
+@WebMvcTest(PatientAppointmentController.class)
+<span class="fc" id="L32">class PatientAppointmentControllerTest {</span>
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private AppointmentQueryService service;
+
+    @MockitoBean
+    private CurrentUserProvider currentUser;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
+
+    private AppointmentView view(long id) {
+<span class="fc" id="L50">        return new AppointmentView(id, LocalDateTime.now().plusDays(2), LocalDateTime.now().plusDays(2).plusMinutes(15),</span>
+<span class="fc" id="L51">                7L, &quot;سارا رضایی&quot;, 1L, &quot;علی احمدی&quot;, &quot;09120000001&quot;, &quot;RESERVED&quot;);</span>
+    }
+
+    @Test
+    @WithMockUser(roles = &quot;PATIENT&quot;)
+    void listReturnsPlainArrayWithTotalCountHeader() throws Exception {
+<span class="fc" id="L57">        when(currentUser.currentPatientId()).thenReturn(1L);</span>
+<span class="fc" id="L58">        when(service.myAppointments(eq(1L), any(Pageable.class)))</span>
+<span class="fc" id="L59">                .thenReturn(new PageImpl&lt;&gt;(List.of(view(1), view(2)), PageRequest.of(0, 20), 45));</span>
+
+<span class="fc" id="L61">        mockMvc.perform(get(&quot;/api/patients/me/appointments&quot;))</span>
+<span class="fc" id="L62">                .andExpect(status().isOk())</span>
+<span class="fc" id="L63">                .andExpect(header().string(&quot;X-Total-Count&quot;, &quot;45&quot;))</span>
+<span class="fc" id="L64">                .andExpect(jsonPath(&quot;$.length()&quot;).value(2))</span>
+<span class="fc" id="L65">                .andExpect(jsonPath(&quot;$[0].id&quot;).value(1));</span>
+<span class="fc" id="L66">    }</span>
+
+    @Test
+    @WithMockUser(roles = &quot;PATIENT&quot;)
+    void defaultPageIsFirstWithSizeTwenty() throws Exception {
+<span class="fc" id="L71">        when(currentUser.currentPatientId()).thenReturn(1L);</span>
+<span class="fc" id="L72">        when(service.myAppointments(eq(1L), any(Pageable.class)))</span>
+<span class="fc" id="L73">                .thenReturn(new PageImpl&lt;&gt;(List.of(), PageRequest.of(0, 20), 0));</span>
+
+<span class="fc" id="L75">        mockMvc.perform(get(&quot;/api/patients/me/appointments&quot;)).andExpect(status().isOk());</span>
+
+<span class="fc" id="L77">        ArgumentCaptor&lt;Pageable&gt; captor = ArgumentCaptor.forClass(Pageable.class);</span>
+<span class="fc" id="L78">        verify(service).myAppointments(eq(1L), captor.capture());</span>
+<span class="fc" id="L79">        org.junit.jupiter.api.Assertions.assertEquals(0, captor.getValue().getPageNumber());</span>
+<span class="fc" id="L80">        org.junit.jupiter.api.Assertions.assertEquals(20, captor.getValue().getPageSize());</span>
+<span class="fc" id="L81">    }</span>
+
+    @Test
+    @WithMockUser(roles = &quot;PATIENT&quot;)
+    void pageAndSizeParametersAreUsedAndSizeIsCapped() throws Exception {
+<span class="fc" id="L86">        when(currentUser.currentPatientId()).thenReturn(1L);</span>
+<span class="fc" id="L87">        when(service.myAppointments(eq(1L), any(Pageable.class)))</span>
+<span class="fc" id="L88">                .thenReturn(new PageImpl&lt;&gt;(List.of(), PageRequest.of(2, 5), 0));</span>
+
+<span class="fc" id="L90">        mockMvc.perform(get(&quot;/api/patients/me/appointments&quot;).param(&quot;page&quot;, &quot;2&quot;).param(&quot;size&quot;, &quot;5&quot;))</span>
+<span class="fc" id="L91">                .andExpect(status().isOk());</span>
+<span class="fc" id="L92">        mockMvc.perform(get(&quot;/api/patients/me/appointments&quot;).param(&quot;size&quot;, &quot;100000&quot;))</span>
+<span class="fc" id="L93">                .andExpect(status().isOk());</span>
+
+<span class="fc" id="L95">        ArgumentCaptor&lt;Pageable&gt; captor = ArgumentCaptor.forClass(Pageable.class);</span>
+<span class="fc" id="L96">        verify(service, org.mockito.Mockito.times(2)).myAppointments(eq(1L), captor.capture());</span>
+<span class="fc" id="L97">        org.junit.jupiter.api.Assertions.assertEquals(2, captor.getAllValues().get(0).getPageNumber());</span>
+<span class="fc" id="L98">        org.junit.jupiter.api.Assertions.assertEquals(5, captor.getAllValues().get(0).getPageSize());</span>
+<span class="fc" id="L99">        org.junit.jupiter.api.Assertions.assertEquals(100, captor.getAllValues().get(1).getPageSize());</span>
+<span class="fc" id="L100">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

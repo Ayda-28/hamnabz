@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppointmentRules.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.appointment.config</a> &gt; <span class="el_source">AppointmentRules.java</span></div><h1>AppointmentRules.java</h1><pre class="source lang-java linenums">package com.example.demo.appointment.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+/**
+ * NFR-24: قوانین نوبت‌دهی که با تغییر تنظیمات (بدون تغییر کد) عوض می‌شوند.
+ * مقدارها از app.appointment.* در application.properties خوانده می‌شوند؛
+ * مقدار پیش‌فرض اینجا فقط برای وقتی است که تنظیمی نوشته نشده باشد.
+ */
+@Component
+@ConfigurationProperties(prefix = &quot;app.appointment&quot;)
+<span class="fc" id="L13">public class AppointmentRules {</span>
+
+    /** FR-22: لغو توسط بیمار حداکثر تا این تعداد ساعت پیش از زمان نوبت. */
+<span class="fc" id="L16">    private long patientCancelMinHours = 24;</span>
+
+    /** حداقل فاصله‌ی دو نوبت یک بیمار در یک روز (دقیقه). */
+<span class="fc" id="L19">    private long patientConflictMinutes = 60;</span>
+
+    /** پزشک حداکثر این‌قدر دقیقه پیش از شروع نوبت می‌تواند آن را «انجام‌شده» کند یا ویزیت ثبت کند. */
+<span class="fc" id="L22">    private long completeEarlyMinutes = 60;</span>
+
+    public long getCompleteEarlyMinutes() {
+<span class="nc" id="L25">        return completeEarlyMinutes;</span>
+    }
+
+    public void setCompleteEarlyMinutes(long completeEarlyMinutes) {
+<span class="fc" id="L29">        this.completeEarlyMinutes = completeEarlyMinutes;</span>
+<span class="fc" id="L30">    }</span>
+
+    /** آیا زمان شروع نوبت آن‌قدر نزدیک (یا گذشته) است که بتوان آن را انجام‌شده کرد؟ */
+    public boolean canComplete(java.time.LocalDateTime startAt, java.time.LocalDateTime now) {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        return !startAt.isAfter(now.plusMinutes(completeEarlyMinutes));</span>
+    }
+
+    public long getPatientCancelMinHours() {
+<span class="fc" id="L38">        return patientCancelMinHours;</span>
+    }
+
+    public void setPatientCancelMinHours(long patientCancelMinHours) {
+<span class="fc" id="L42">        this.patientCancelMinHours = patientCancelMinHours;</span>
+<span class="fc" id="L43">    }</span>
+
+    public long getPatientConflictMinutes() {
+<span class="fc" id="L46">        return patientConflictMinutes;</span>
+    }
+
+    public void setPatientConflictMinutes(long patientConflictMinutes) {
+<span class="fc" id="L50">        this.patientConflictMinutes = patientConflictMinutes;</span>
+<span class="fc" id="L51">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
