@@ -1,0 +1,795 @@
+PowerShell 7.7.1
+PS C:\Windows\System32> cd C:\Users\Pc\IdeaProjects\hamnabz
+PS C:\Users\Pc\IdeaProjects\hamnabz> gerdoo services
+>> py -m pip install -r tests/load/requirements.txt
+hamnabz              container running      hamnabz          https://hamnabz.gerdoo.app
+Requirement already satisfied: requests in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from -r tests/load/requirements.txt (line 1)) (2.34.2)
+Requirement already satisfied: locust<3,>=2.20 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from -r tests/load/requirements.txt (line 2)) (2.48.0)
+Requirement already satisfied: certifi>=2026.10.19 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (2026.11.20)
+Requirement already satisfied: configargparse>=1.7.1 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (1.10.2)
+Requirement already satisfied: flask-cors>=3.0.10 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (6.0.5)
+Requirement already satisfied: flask-login>=0.6.3 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (0.6.3)
+Requirement already satisfied: flask>=2.0.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (3.1.3)
+Requirement already satisfied: gevent>=24.11.1 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (26.9.0)
+Requirement already satisfied: geventhttpclient>=2.5.1 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (2.6.2)
+Requirement already satisfied: msgpack>=1.0.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (1.2.4)
+Requirement already satisfied: psutil>=5.9.1 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (7.2.2)
+Requirement already satisfied: pytest<10,>=8.3.3 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (9.2.0)
+Requirement already satisfied: python-engineio>=4.12.2 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (4.15.3)
+Requirement already satisfied: python-socketio>=5.13.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from python-socketio[client]>=5.13.0->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (5.19.1)
+Requirement already satisfied: pywin32 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (312)
+Requirement already satisfied: pyzmq>=25.0.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (27.3.0)
+Requirement already satisfied: urllib3>=2.8.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (2.8.0)
+Requirement already satisfied: werkzeug>=2.0.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (3.1.9)
+Requirement already satisfied: colorama>=0.4 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from pytest<10,>=8.3.3->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (0.4.6)
+Requirement already satisfied: iniconfig>=2 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from pytest<10,>=8.3.3->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (2.3.1)
+Requirement already satisfied: packaging>=24 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from pytest<10,>=8.3.3->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (26.4)
+Requirement already satisfied: pluggy<2,>=1.6 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from pytest<10,>=8.3.3->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from pytest<10,>=8.3.3->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (2.21.0)
+Requirement already satisfied: charset_normalizer<4,>=2 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from requests->-r tests/load/requirements.txt (line 1)) (3.5.3)
+Requirement already satisfied: idna<4,>=2.5 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from requests->-r tests/load/requirements.txt (line 1)) (3.22)
+Requirement already satisfied: blinker>=1.9.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from flask>=2.0.0->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (1.9.0)
+Requirement already satisfied: click>=8.1.3 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from flask>=2.0.0->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (8.5.1)
+Requirement already satisfied: itsdangerous>=2.2.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from flask>=2.0.0->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (2.2.0)
+Requirement already satisfied: jinja2>=3.1.2 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from flask>=2.0.0->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (3.1.6)
+Requirement already satisfied: markupsafe>=2.1.1 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from flask>=2.0.0->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (3.0.4)
+Requirement already satisfied: greenlet>=3.2.2 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from gevent>=24.11.1->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (3.5.6)
+Requirement already satisfied: cffi>=2.1.1 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from gevent>=24.11.1->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (2.1.1)
+Requirement already satisfied: zope.event in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from gevent>=24.11.1->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (6.2)
+Requirement already satisfied: zope.interface in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from gevent>=24.11.1->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (8.7)
+Requirement already satisfied: pycparser in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from cffi>=2.1.1->gevent>=24.11.1->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (3.12)
+Requirement already satisfied: brotli in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from geventhttpclient>=2.5.1->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (1.2.1)
+Requirement already satisfied: simple-websocket>=0.10.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from python-engineio>=4.12.2->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (1.1.0)
+Requirement already satisfied: bidict>=0.21.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from python-socketio>=5.13.0->python-socketio[client]>=5.13.0->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (0.24.1)
+Requirement already satisfied: websocket-client>=0.54.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from python-socketio[client]>=5.13.0->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (1.9.2)
+Requirement already satisfied: wsproto in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from simple-websocket>=0.10.0->python-engineio>=4.12.2->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (1.3.2)
+Requirement already satisfied: h11<1,>=0.16.0 in C:\Users\Pc\AppData\Local\Programs\Python\Python314\Lib\site-packages (from wsproto->simple-websocket>=0.10.0->python-engineio>=4.12.2->locust<3,>=2.20->-r tests/load/requirements.txt (line 2)) (0.16.0)
+PS C:\Users\Pc\IdeaProjects\hamnabz> gerdoo service status hamnabz
+slug:    hamnabz
+status:  running
+image:   registry.gerdoo.cloud/gerdoo/hamnabz-web-03a1cd@sha256:75328e13f1c1d7dec1abc156df2361eab11b9e1ec93067691bbd32550d5f9f66
+url:     https://hamnabz.gerdoo.app
+min RAM: auto (plan limit 8192 MB)
+usage:   cpu 3m / 500m, mem 320.3 MiB / 512.0 MiB
+PS C:\Users\Pc\IdeaProjects\hamnabz> gerdoo service exec hamnabz df -h
+>> gerdoo service exec hamnabz du -sh /app/app.jar
+Filesystem      Size  Used Avail Use% Mounted on
+none            246G  211G   33G  87% /
+tmpfs            64M     0   64M   0% /dev
+kataShared      246G  211G   33G  87% /etc/hosts
+shm              72M     0   72M   0% /dev/shm
+63M     /app/app.jar
+PS C:\Users\Pc\IdeaProjects\hamnabz> py tests/load/seed_slots.py --base-url https://hamnabz.gerdoo.app --users 20 --days 2
+[slots] dr.rahimi (id=1): new days = ['2027-01-02', '2027-01-03']
+[slots] dr.karimi (id=2): new days = ['2027-01-02', '2027-01-03']
+[slots] dr.ahmadi (id=3): new days = ['2027-01-02', '2027-01-03']
+[patients] 20 test patients created and verified
+[free] dr.rahimi: 52 slot(s) available
+[free] dr.karimi: 77 slot(s) available
+[free] dr.ahmadi: 77 slot(s) available
+[done] wrote C:\Users\Pc\IdeaProjects\hamnabz\tests\load\users.json (20 users, 206 free slots)
+PS C:\Users\Pc\IdeaProjects\hamnabz> py -m locust -f tests/load/locustfile.py --headless -u 20 -r 5 -t 2m --host https://hamnabz.gerdoo.app --csv=docs/performance/server_u20
+[2026-12-30 11:30:04,290] SETH/INFO/locust.main: Starting Locust 2.48.0
+[2026-12-30 11:30:04,293] SETH/INFO/locust.main: Run time limit set to 120 seconds
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                 0     0(0.00%) |      0       0       0      0 |    0.00        0.00
+
+[2026-12-30 11:30:04,298] SETH/INFO/locust.runners: Ramping to 20 users at a rate of 5.00 per second
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments          1     0(0.00%) |    333     333     333    333 |    0.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots         3     0(0.00%) |    390     227     528    420 |    0.00        0.00
+POST     POST /api/auth/login                       5     0(0.00%) |   1427    1082    1702   1600 |    0.00        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                11     0(0.00%) |    833     174    1702    530 |    0.00        0.00
+
+[2026-12-30 11:30:07,337] SETH/INFO/locust.runners: All users spawned: {"PatientUser": 20} (20 total users)
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments          2     0(0.00%) |    357     333     380    380 |    0.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots         4     0(0.00%) |    418     227     528    500 |    0.00        0.00
+POST     POST /api/auth/login                       6     0(0.00%) |   1374    1082    1702   1600 |    0.00        0.00
+POST     POST /api/patients/me/appointments         3     0(0.00%) |   1244    1128    1305   1300 |    0.00        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                17     0(0.00%) |    876     174    1702   1100 |    0.00        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments          8     0(0.00%) |    366     109     584    380 |    0.50        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.50        0.00
+GET      GET /api/public/doctors/[id]/slots        18     0(0.00%) |    313      72     772    290 |    1.00        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    1.50        0.00
+POST     POST /api/patients/me/appointments         8     0(0.00%) |    752     114    1305    970 |    0.75        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                56     0(0.00%) |   1125      72    3221    580 |    4.25        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments          8     0(0.00%) |    366     109     584    380 |    1.17        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.33        0.00
+GET      GET /api/public/doctors/[id]/slots        28     0(0.00%) |    229      36     772    130 |    2.33        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    3.17        0.00
+POST     POST /api/patients/me/appointments        13     0(0.00%) |    514     105    1305    150 |    0.83        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                71     0(0.00%) |    908      36    3221    380 |    7.83        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         13     0(0.00%) |    296     100     584    330 |    1.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.25        0.00
+GET      GET /api/public/doctors/[id]/slots        35     0(0.00%) |    235      36     772    130 |    3.12        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    2.50        0.00
+POST     POST /api/patients/me/appointments        21     0(0.00%) |    417      92    1305    150 |    1.62        0.00
+POST     POST /api/patients/me/appointments [409]       1     0(0.00%) |    479     479     479    479 |    0.00        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel       3     0(0.00%) |    141      68     179    179 |    0.00        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                95     0(0.00%) |    739      36    3221    290 |    8.50        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         23     0(0.00%) |    215      66     584    120 |    1.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.20        0.00
+GET      GET /api/public/doctors/[id]/slots        43     0(0.00%) |    206      36     772    110 |    3.50        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    2.00        0.00
+POST     POST /api/patients/me/appointments        25     0(0.00%) |    366      67    1305    130 |    2.10        0.00
+POST     POST /api/patients/me/appointments [409]       1     0(0.00%) |    479     479     479    479 |    0.10        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      10     0(0.00%) |    114      68     179    100 |    0.00        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               124     0(0.00%) |    589      36    3221    140 |    8.90        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         27     0(0.00%) |    195      38     584    120 |    2.10        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots        49     0(0.00%) |    193      36     772    110 |    4.10        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    1.60        0.00
+POST     POST /api/patients/me/appointments        34     0(0.00%) |    312      67    1305    140 |    2.40        0.00
+POST     POST /api/patients/me/appointments [409]       1     0(0.00%) |    479     479     479    479 |    0.10        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      12     0(0.00%) |    116      68     179    100 |    0.80        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               145     0(0.00%) |    522      36    3221    140 |   11.10        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         31     0(0.00%) |    177      38     584    110 |    2.20        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots        57     0(0.00%) |    173      33     772     98 |    4.30        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    1.40        0.00
+POST     POST /api/patients/me/appointments        39     0(0.00%) |    286      67    1305    130 |    2.90        0.00
+POST     POST /api/patients/me/appointments [409]       1     0(0.00%) |    479     479     479    479 |    0.10        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      15     0(0.00%) |    109      63     179    100 |    1.10        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               165     0(0.00%) |    467      33    3221    120 |   12.00        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         32     0(0.00%) |    173      38     584    110 |    2.30        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots        71     0(0.00%) |    153      33     772     91 |    4.00        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.10        0.00
+POST     POST /api/patients/me/appointments        42     0(0.00%) |    273      67    1305    130 |    3.10        0.00
+POST     POST /api/patients/me/appointments [409]       3     0(0.00%) |    223      77     479    110 |    0.10        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      15     0(0.00%) |    109      63     179    100 |    1.40        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               185     0(0.00%) |    425      33    3221    110 |   11.00        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         35     0(0.00%) |    169      38     584    110 |    2.40        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots        82     0(0.00%) |    145      33     772     91 |    4.40        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        47     0(0.00%) |    256      52    1305    130 |    2.70        0.00
+POST     POST /api/patients/me/appointments [409]       3     0(0.00%) |    223      77     479    110 |    0.30        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      17     0(0.00%) |    107      63     179     98 |    1.50        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               206     0(0.00%) |    392      33    3221    110 |   11.30        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         41     0(0.00%) |    159      38     584    110 |    2.40        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots        89     0(0.00%) |    140      33     772     90 |    4.50        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        51     0(0.00%) |    245      52    1305    130 |    2.60        0.00
+POST     POST /api/patients/me/appointments [409]       4     0(0.00%) |    189      77     479    110 |    0.20        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      21     0(0.00%) |    103      63     179     97 |    1.60        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               228     0(0.00%) |    363      33    3221    110 |   11.30        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         48     0(0.00%) |    163      38     584    110 |    1.90        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots        97     0(0.00%) |    134      33     772     87 |    4.70        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        57     0(0.00%) |    246      52    1305    130 |    2.70        0.00
+POST     POST /api/patients/me/appointments [409]       4     0(0.00%) |    189      77     479    110 |    0.30        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      27     0(0.00%) |    118      63     559     97 |    1.30        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               255     0(0.00%) |    342      33    3221    110 |   10.90        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         52     0(0.00%) |    156      38     584    110 |    2.20        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       104     0(0.00%) |    128      30     772     83 |    4.80        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        64     0(0.00%) |    227      52    1305    120 |    2.30        0.00
+POST     POST /api/patients/me/appointments [409]       5     0(0.00%) |    164      64     479     89 |    0.30        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      29     0(0.00%) |    115      58     559     97 |    1.60        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               276     0(0.00%) |    321      30    3221    110 |   11.20        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         56     0(0.00%) |    152      38     584    110 |    2.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       114     0(0.00%) |    124      30     772     83 |    4.70        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        68     0(0.00%) |    220      52    1305    120 |    2.60        0.00
+POST     POST /api/patients/me/appointments [409]       7     0(0.00%) |    133      53     479     78 |    0.40        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      32     0(0.00%) |    113      58     559     97 |    1.30        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               299     0(0.00%) |    303      30    3221    100 |   11.00        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         59     0(0.00%) |    149      38     584    110 |    2.30        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       126     0(0.00%) |    119      30     772     82 |    4.50        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        76     0(0.00%) |    207      52    1305    120 |    2.70        0.00
+POST     POST /api/patients/me/appointments [409]       8     0(0.00%) |    130      53     479     89 |    0.30        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      35     0(0.00%) |    112      56     559     97 |    1.60        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               326     0(0.00%) |    285      30    3221    100 |   11.40        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         65     0(0.00%) |    143      38     584    100 |    2.20        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       130     0(0.00%) |    118      30     772     82 |    4.10        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        83     0(0.00%) |    199      52    1305    120 |    2.90        0.00
+POST     POST /api/patients/me/appointments [409]       8     0(0.00%) |    130      53     479     89 |    0.50        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      39     0(0.00%) |    109      56     559     97 |    1.60        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               347     0(0.00%) |    273      30    3221    100 |   11.30        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         71     0(0.00%) |    139      38     584    100 |    2.30        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       142     0(0.00%) |    114      30     772     82 |    4.10        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        87     0(0.00%) |    195      52    1305    120 |    2.90        0.00
+POST     POST /api/patients/me/appointments [409]       9     0(0.00%) |    129      53     479     89 |    0.40        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      45     0(0.00%) |    109      56     559     97 |    1.70        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               376     0(0.00%) |    260      30    3221    100 |   11.40        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         73     0(0.00%) |    139      38     584    100 |    2.30        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       150     0(0.00%) |    113      30     772     82 |    4.20        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        91     0(0.00%) |    190      52    1305    120 |    3.00        0.00
+POST     POST /api/patients/me/appointments [409]      11     0(0.00%) |    124      53     479     94 |    0.50        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      46     0(0.00%) |    110      56     559     97 |    1.60        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               393     0(0.00%) |    253      30    3221     99 |   11.60        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         75     0(0.00%) |    138      38     584    100 |    2.20        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       163     0(0.00%) |    110      30     772     82 |    4.70        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments        94     0(0.00%) |    188      52    1305    120 |    2.60        0.00
+POST     POST /api/patients/me/appointments [409]      11     0(0.00%) |    124      53     479     94 |    0.50        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      48     0(0.00%) |    109      56     559     97 |    1.90        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               413     0(0.00%) |    244      30    3221     97 |   11.90        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         79     0(0.00%) |    136      38     584    100 |    1.80        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       174     0(0.00%) |    107      30     772     81 |    4.90        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       102     0(0.00%) |    181      52    1305    110 |    2.60        0.00
+POST     POST /api/patients/me/appointments [409]      13     0(0.00%) |    118      53     479     94 |    0.50        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      51     0(0.00%) |    109      56     559     97 |    1.50        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               441     0(0.00%) |    234      30    3221     96 |   11.30        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         83     0(0.00%) |    134      38     584    100 |    2.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       180     0(0.00%) |    106      30     772     80 |    5.00        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       108     0(0.00%) |    176      52    1305    110 |    2.40        0.00
+POST     POST /api/patients/me/appointments [409]      14     0(0.00%) |    116      53     479     94 |    0.30        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      56     0(0.00%) |    108      56     559     97 |    1.70        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               463     0(0.00%) |    227      30    3221     96 |   11.40        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         86     0(0.00%) |    132      38     584    100 |    1.70        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       191     0(0.00%) |    104      30     772     79 |    4.70        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       112     0(0.00%) |    173      52    1305    110 |    2.70        0.00
+POST     POST /api/patients/me/appointments [409]      15     0(0.00%) |    115      53     479     94 |    0.50        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      59     0(0.00%) |    107      56     559     97 |    1.50        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               485     0(0.00%) |    221      30    3221     95 |   11.10        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         91     0(0.00%) |    131      38     584    100 |    1.70        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       199     0(0.00%) |    103      30     772     79 |    5.20        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       120     0(0.00%) |    168      52    1305    110 |    2.70        0.00
+POST     POST /api/patients/me/appointments [409]      17     0(0.00%) |    112      53     479     94 |    0.60        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      63     0(0.00%) |    107      56     559     97 |    1.60        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               512     0(0.00%) |    214      30    3221     95 |   11.80        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments         98     0(0.00%) |    127      38     584    100 |    1.70        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       203     0(0.00%) |    102      28     772     79 |    4.70        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       124     0(0.00%) |    166      52    1305    110 |    2.90        0.00
+POST     POST /api/patients/me/appointments [409]      18     0(0.00%) |    110      53     479     94 |    0.60        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      70     0(0.00%) |    105      56     559     97 |    1.60        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               535     0(0.00%) |    208      28    3221     94 |   11.50        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        101     0(0.00%) |    126      38     584     98 |    2.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       214     0(0.00%) |    101      28     772     79 |    3.80        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       130     0(0.00%) |    167      52    1305    110 |    3.00        0.00
+POST     POST /api/patients/me/appointments [409]      18     0(0.00%) |    110      53     479     94 |    0.70        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      73     0(0.00%) |    103      56     559     96 |    1.90        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               558     0(0.00%) |    204      28    3221     94 |   11.40        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        105     0(0.00%) |    124      38     584     94 |    2.20        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       223     0(0.00%) |    100      28     772     79 |    3.90        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       135     0(0.00%) |    166      52    1305    110 |    2.80        0.00
+POST     POST /api/patients/me/appointments [409]      21     0(0.00%) |    112      47     479     89 |    0.70        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      77     0(0.00%) |    103      56     559     96 |    2.10        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               583     0(0.00%) |    200      28    3221     94 |   11.70        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        109     0(0.00%) |    123      38     584     96 |    2.40        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       231     0(0.00%) |     99      28     772     79 |    4.30        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       141     0(0.00%) |    163      52    1305    110 |    2.50        0.00
+POST     POST /api/patients/me/appointments [409]      25     0(0.00%) |    109      47     479     89 |    0.70        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      80     0(0.00%) |    102      56     559     95 |    2.30        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               608     0(0.00%) |    195      28    3221     93 |   12.20        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        112     0(0.00%) |    122      38     584     98 |    2.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       242     0(0.00%) |     97      28     772     78 |    3.90        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       146     0(0.00%) |    161      52    1305    110 |    2.70        0.00
+POST     POST /api/patients/me/appointments [409]      25     0(0.00%) |    109      47     479     89 |    0.80        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      82     0(0.00%) |    102      56     559     96 |    1.90        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               629     0(0.00%) |    191      28    3221     93 |   11.30        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        117     0(0.00%) |    121      38     584     96 |    2.30        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       248     0(0.00%) |     97      28     772     78 |    4.20        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       150     0(0.00%) |    159      52    1305    110 |    2.50        0.00
+POST     POST /api/patients/me/appointments [409]      27     0(0.00%) |    110      47     479     94 |    0.90        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      86     0(0.00%) |    101      56     559     94 |    2.00        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               650     0(0.00%) |    188      28    3221     93 |   11.90        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        123     0(0.00%) |    121      38     584     98 |    2.10        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       259     0(0.00%) |     96      28     772     77 |    4.60        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       154     0(0.00%) |    158      52    1305    110 |    2.50        0.00
+POST     POST /api/patients/me/appointments [409]      27     0(0.00%) |    110      47     479     94 |    0.80        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      92     0(0.00%) |    100      56     559     93 |    1.80        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               677     0(0.00%) |    184      28    3221     93 |   11.80        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        126     0(0.00%) |    121      38     584     98 |    2.10        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       271     0(0.00%) |     96      28     772     77 |    4.50        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       160     0(0.00%) |    160      52    1305    110 |    2.40        0.00
+POST     POST /api/patients/me/appointments [409]      28     0(0.00%) |    108      47     479     94 |    0.90        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      95     0(0.00%) |    101      56     559     93 |    1.90        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               702     0(0.00%) |    182      28    3221     93 |   11.80        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        129     0(0.00%) |    120      38     584     96 |    2.10        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       280     0(0.00%) |     96      28     772     79 |    4.70        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       166     0(0.00%) |    158      52    1305    110 |    2.30        0.00
+POST     POST /api/patients/me/appointments [409]      30     0(0.00%) |    106      47     479     94 |    0.70        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel      98     0(0.00%) |    103      56     559     93 |    1.80        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               725     0(0.00%) |    180      28    3221     93 |   11.60        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        138     0(0.00%) |    118      38     584     94 |    2.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       291     0(0.00%) |     95      28     772     79 |    4.90        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       168     0(0.00%) |    158      52    1305    110 |    2.50        0.00
+POST     POST /api/patients/me/appointments [409]      30     0(0.00%) |    106      47     479     94 |    0.40        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     105     0(0.00%) |    102      56     559     93 |    1.80        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               754     0(0.00%) |    176      28    3221     92 |   11.60        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        144     0(0.00%) |    116      38     584     93 |    2.50        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       295     0(0.00%) |     95      28     772     79 |    4.80        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       173     0(0.00%) |    156      52    1305    110 |    2.10        0.00
+POST     POST /api/patients/me/appointments [409]      31     0(0.00%) |    106      47     479     94 |    0.50        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     109     0(0.00%) |    100      56     559     91 |    2.30        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               774     0(0.00%) |    174      28    3221     92 |   12.20        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        151     0(0.00%) |    116      38     584     94 |    2.60        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       304     0(0.00%) |     95      28     772     79 |    4.70        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       176     0(0.00%) |    155      52    1305    110 |    2.20        0.00
+POST     POST /api/patients/me/appointments [409]      31     0(0.00%) |    106      47     479     94 |    0.40        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     114     0(0.00%) |    100      56     559     91 |    2.30        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               798     0(0.00%) |    171      28    3221     91 |   12.20        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        157     0(0.00%) |    116      38     584     94 |    2.80        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       314     0(0.00%) |     94      28     772     79 |    4.40        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       178     0(0.00%) |    154      52    1305    110 |    2.20        0.00
+POST     POST /api/patients/me/appointments [409]      34     0(0.00%) |    104      47     479     94 |    0.40        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     118     0(0.00%) |    100      56     559     90 |    2.10        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               823     0(0.00%) |    169      28    3221     90 |   11.90        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        160     0(0.00%) |    116      38     584     94 |    2.90        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       322     0(0.00%) |     95      28     772     79 |    4.40        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       184     0(0.00%) |    161      52    1305    110 |    2.00        0.00
+POST     POST /api/patients/me/appointments [409]      35     0(0.00%) |    115      47     485     94 |    0.30        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     122     0(0.00%) |    101      56     559     90 |    2.20        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               845     0(0.00%) |    170      28    3221     91 |   11.80        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        164     0(0.00%) |    115      38     584     94 |    3.10        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       330     0(0.00%) |     94      28     772     79 |    4.20        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       190     0(0.00%) |    159      52    1305    110 |    1.80        0.00
+POST     POST /api/patients/me/appointments [409]      36     0(0.00%) |    114      47     485     94 |    0.60        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     125     0(0.00%) |    101      56     559     90 |    2.40        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               867     0(0.00%) |    168      28    3221     90 |   12.10        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        166     0(0.00%) |    115      38     584     94 |    2.60        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       339     0(0.00%) |     94      28     772     78 |    3.80        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       199     0(0.00%) |    157      52    1305    110 |    2.30        0.00
+POST     POST /api/patients/me/appointments [409]      40     0(0.00%) |    113      47     485     98 |    0.60        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     127     0(0.00%) |    100      56     559     90 |    2.00        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               893     0(0.00%) |    165      28    3221     91 |   11.30        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        171     0(0.00%) |    115      38     584     94 |    2.20        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       344     0(0.00%) |     93      28     772     78 |    3.90        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       202     0(0.00%) |    156      52    1305    110 |    2.50        0.00
+POST     POST /api/patients/me/appointments [409]      43     0(0.00%) |    111      47     485     94 |    0.90        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     132     0(0.00%) |    100      56     559     90 |    1.70        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               914     0(0.00%) |    164      28    3221     91 |   11.20        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        173     0(0.00%) |    114      38     584     94 |    2.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       351     0(0.00%) |     93      28     772     78 |    3.90        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       209     0(0.00%) |    154      52    1305    110 |    2.50        0.00
+POST     POST /api/patients/me/appointments [409]      43     0(0.00%) |    111      47     485     94 |    1.20        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     134     0(0.00%) |    100      56     559     90 |    1.70        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               932     0(0.00%) |    162      28    3221     91 |   11.30        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        177     0(0.00%) |    115      38     584     94 |    1.70        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       361     0(0.00%) |     92      28     772     78 |    3.60        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       216     0(0.00%) |    152      52    1305    110 |    3.10        0.00
+POST     POST /api/patients/me/appointments [409]      43     0(0.00%) |    111      47     485     94 |    1.00        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     138     0(0.00%) |     99      56     559     90 |    1.50        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               957     0(0.00%) |    160      28    3221     90 |   10.90        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        182     0(0.00%) |    115      38     584     94 |    1.70        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       367     0(0.00%) |     92      28     772     78 |    3.50        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       220     0(0.00%) |    152      52    1305    110 |    2.90        0.00
+POST     POST /api/patients/me/appointments [409]      43     0(0.00%) |    111      47     485     94 |    0.80        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     142     0(0.00%) |     99      56     559     90 |    1.60        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               976     0(0.00%) |    159      28    3221     90 |   10.50        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        184     0(0.00%) |    117      38     584     95 |    1.90        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       377     0(0.00%) |     93      28     772     79 |    3.60        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       227     0(0.00%) |    151      52    1305    110 |    2.90        0.00
+POST     POST /api/patients/me/appointments [409]      44     0(0.00%) |    114      47     485     98 |    0.70        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     144     0(0.00%) |     99      56     559     90 |    1.70        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                               998     0(0.00%) |    159      28    3221     91 |   10.80        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        187     0(0.00%) |    117      38     584     95 |    1.80        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       387     0(0.00%) |     93      28     772     79 |    4.00        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       229     0(0.00%) |    151      52    1305    110 |    2.70        0.00
+POST     POST /api/patients/me/appointments [409]      50     0(0.00%) |    113      47     485     99 |    0.40        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     147     0(0.00%) |     99      56     559     89 |    1.70        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1022     0(0.00%) |    157      28    3221     91 |   10.60        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        194     0(0.00%) |    117      38     584     96 |    1.60        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       393     0(0.00%) |     93      28     772     79 |    4.30        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       232     0(0.00%) |    150      52    1305    110 |    2.70        0.00
+POST     POST /api/patients/me/appointments [409]      52     0(0.00%) |    112      47     485     98 |    0.70        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     153     0(0.00%) |    100      56     559     90 |    1.70        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1046     0(0.00%) |    156      28    3221     92 |   11.00        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        200     0(0.00%) |    116      38     584     96 |    2.10        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       404     0(0.00%) |     92      28     772     78 |    4.20        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       236     0(0.00%) |    149      52    1305    110 |    2.20        0.00
+POST     POST /api/patients/me/appointments [409]      54     0(0.00%) |    112      47     485     98 |    0.90        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     159     0(0.00%) |     99      56     559     90 |    2.00        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1075     0(0.00%) |    154      28    3221     91 |   11.40        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        207     0(0.00%) |    116      38     584     96 |    2.10        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       413     0(0.00%) |     92      28     772     77 |    4.40        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       240     0(0.00%) |    148      52    1305    110 |    2.10        0.00
+POST     POST /api/patients/me/appointments [409]      55     0(0.00%) |    111      47     485     98 |    1.10        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     164     0(0.00%) |     99      56     559     90 |    1.80        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1101     0(0.00%) |    153      28    3221     91 |   11.50        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        212     0(0.00%) |    115      38     584     96 |    2.30        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       420     0(0.00%) |     91      28     772     77 |    4.70        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       243     0(0.00%) |    148      52    1305    110 |    2.00        0.00
+POST     POST /api/patients/me/appointments [409]      59     0(0.00%) |    110      47     485     98 |    1.20        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     167     0(0.00%) |     99      56     559     90 |    2.10        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1123     0(0.00%) |    152      28    3221     91 |   12.30        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        216     0(0.00%) |    115      38     584     96 |    2.80        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       427     0(0.00%) |     91      28     772     77 |    4.20        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       248     0(0.00%) |    147      52    1305    110 |    1.80        0.00
+POST     POST /api/patients/me/appointments [409]      61     0(0.00%) |    110      47     485     98 |    1.40        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     172     0(0.00%) |     99      54     559     90 |    2.40        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1146     0(0.00%) |    150      28    3221     91 |   12.60        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        222     0(0.00%) |    115      38     584     96 |    2.80        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       435     0(0.00%) |     91      28     772     77 |    3.80        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       252     0(0.00%) |    146      52    1305    110 |    2.00        0.00
+POST     POST /api/patients/me/appointments [409]      63     0(0.00%) |    110      47     485     98 |    1.10        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     177     0(0.00%) |    100      54     559     90 |    2.40        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1171     0(0.00%) |    149      28    3221     91 |   12.10        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        227     0(0.00%) |    116      38     584     96 |    2.60        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       443     0(0.00%) |     91      28     772     77 |    4.00        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       255     0(0.00%) |    146      52    1305    110 |    2.10        0.00
+POST     POST /api/patients/me/appointments [409]      66     0(0.00%) |    109      47     485     98 |    1.10        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     181     0(0.00%) |    100      54     559     90 |    2.20        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1194     0(0.00%) |    149      28    3221     91 |   12.00        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        235     0(0.00%) |    116      38     584     96 |    2.70        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       452     0(0.00%) |     91      28     772     77 |    3.90        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       257     0(0.00%) |    145      52    1305    110 |    1.90        0.00
+POST     POST /api/patients/me/appointments [409]      68     0(0.00%) |    108      47     485     98 |    1.10        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     188     0(0.00%) |    100      51     559     90 |    2.40        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1222     0(0.00%) |    147      28    3221     91 |   12.00        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        236     0(0.00%) |    116      38     584     96 |    2.70        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       462     0(0.00%) |     90      28     772     77 |    3.70        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       263     0(0.00%) |    144      52    1305    110 |    1.70        0.00
+POST     POST /api/patients/me/appointments [409]      69     0(0.00%) |    108      47     485     98 |    1.20        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     190     0(0.00%) |     99      51     559     90 |    2.30        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1242     0(0.00%) |    146      28    3221     91 |   11.60        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        242     0(0.00%) |    115      38     584     96 |    2.50        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       470     0(0.00%) |     90      28     772     77 |    4.10        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       268     0(0.00%) |    143      52    1305    110 |    1.80        0.00
+POST     POST /api/patients/me/appointments [409]      69     0(0.00%) |    108      47     485     98 |    1.10        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     193     0(0.00%) |     99      51     559     89 |    2.30        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1264     0(0.00%) |    145      28    3221     90 |   11.80        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        246     0(0.00%) |    115      38     584     96 |    2.40        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       482     0(0.00%) |     89      28     772     76 |    4.30        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       271     0(0.00%) |    143      52    1305    110 |    1.90        0.00
+POST     POST /api/patients/me/appointments [409]      71     0(0.00%) |    108      47     485     98 |    0.80        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     197     0(0.00%) |     99      51     559     89 |    2.10        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1289     0(0.00%) |    144      28    3221     90 |   11.50        0.00
+
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        249     0(0.00%) |    114      38     584     96 |    2.40        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       491     0(0.00%) |     89      28     772     76 |    4.60        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       277     0(0.00%) |    142      52    1305    110 |    1.80        0.00
+POST     POST /api/patients/me/appointments [409]      74     0(0.00%) |    106      47     485     94 |    0.80        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     200     0(0.00%) |     99      51     559     89 |    2.00        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1313     0(0.00%) |    143      28    3221     90 |   11.60        0.00
+
+[2026-12-30 11:32:01,680] SETH/INFO/locust.main: --run-time limit reached, shutting down
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        251     0(0.00%) |    114      38     584     96 |    2.00        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.00        0.00
+GET      GET /api/public/doctors/[id]/slots       498     0(0.00%) |     89      28     772     76 |    4.80        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.00        0.00
+POST     POST /api/patients/me/appointments       283     0(0.00%) |    143      52    1305    110 |    2.10        0.00
+POST     POST /api/patients/me/appointments [409]      76     0(0.00%) |    105      47     485     94 |    0.70        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     202     0(0.00%) |    101      51     574     89 |    1.70        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1332     0(0.00%) |    143      28    3221     90 |   11.30        0.00
+
+[2026-12-30 11:32:02,269] SETH/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                  # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /api/patients/me/appointments        251     0(0.00%) |    114      38     584     96 |    2.13        0.00
+GET      GET /api/public/doctors                    2     0(0.00%) |    265     174     355    355 |    0.02        0.00
+GET      GET /api/public/doctors/[id]/slots       498     0(0.00%) |     89      28     772     76 |    4.22        0.00
+POST     POST /api/auth/login                      20     0(0.00%) |   2396    1082    3221   2700 |    0.17        0.00
+POST     POST /api/patients/me/appointments       283     0(0.00%) |    143      52    1305    110 |    2.40        0.00
+POST     POST /api/patients/me/appointments [409]      76     0(0.00%) |    105      47     485     94 |    0.64        0.00
+POST     POST /api/patients/me/appointments/[id]/cancel     202     0(0.00%) |    101      51     574     89 |    1.71        0.00
+--------|------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                              1332     0(0.00%) |    143      28    3221     90 |   11.29        0.00
+
+Response time percentiles (approximated)
+Type     Name                                          50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|----------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /api/patients/me/appointments              96    110    120    130    160    290    390    490    580    580    580    251
+GET      GET /api/public/doctors                       355    355    355    355    355    355    355    355    355    355    355      2
+GET      GET /api/public/doctors/[id]/slots             76     89     97    100    120    170    410    520    770    770    770    498
+POST     POST /api/auth/login                         2700   3000   3000   3000   3200   3200   3200   3200   3200   3200   3200     20
+POST     POST /api/patients/me/appointments            110    120    130    140    180    310    610   1100   1300   1300   1300    283
+POST     POST /api/patients/me/appointments [409]       94    110    110    120    130    240    480    485    485    485    485     76
+POST     POST /api/patients/me/appointments/[id]/cancel       89     98    110    110    140    170    220    280    570    570    570    202
+--------|----------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                     90    110    120    120    150    290    670   2100   3200   3200   3200   1332
+
+PS C:\Users\Pc\IdeaProjects\hamnabz> 

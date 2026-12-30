@@ -1,0 +1,120 @@
+{
+  "base_url": "https://hamnabz.gerdoo.app",
+  "generated_at": "2026-12-30T11:28:58",
+  "users": [
+    {
+      "nationalCode": "2285029241",
+      "phone": "09608573159",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "5889518720",
+      "phone": "09262070315",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "3420294735",
+      "phone": "09591395320",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "1785158260",
+      "phone": "09544187437",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "9948551265",
+      "phone": "09183341206",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "1080816437",
+      "phone": "09522060591",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "9369692371",
+      "phone": "09588504467",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "6070112792",
+      "phone": "09591257590",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "6046720729",
+      "phone": "09522518415",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "7816175159",
+      "phone": "09608401354",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "5934019473",
+      "phone": "09514248241",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "0794120709",
+      "phone": "09870415378",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "9222418980",
+      "phone": "09338399036",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "8532519822",
+      "phone": "09170993353",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "0326301471",
+      "phone": "09854136557",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "9763110076",
+      "phone": "09512412469",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "3408104931",
+      "phone": "09288613057",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "6369166200",
+      "phone": "09959191931",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "6215430021",
+      "phone": "09575593595",
+      "password": "Silica5,Superior7"
+    },
+    {
+      "nationalCode": "1621827811",
+      "phone": "09968501745",
+      "password": "Silica5,Superior7"
+    }
+  ],
+  "doctors": [
+    {
+      "username": "dr.rahimi",
+      "doctorId": 1
+    },
+    {
+      "username": "dr.karimi",
+      "doctorId": 2
+    },
+    {
+      "username": "dr.ahmadi",
+      "doctorId": 3
+    }
+  ]
+}

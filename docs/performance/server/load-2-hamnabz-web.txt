@@ -1,0 +1,16 @@
+PowerShell 7.7.1
+PS C:\Windows\System32> cd C:\Users\Pc\IdeaProjects\hamnabz
+PS C:\Users\Pc\IdeaProjects\hamnabz> gerdoo service status hamnabz
+slug:    hamnabz
+status:  running
+image:   registry.gerdoo.cloud/gerdoo/hamnabz-web-03a1cd@sha256:75328e13f1c1d7dec1abc156df2361eab11b9e1ec93067691bbd32550d5f9f66
+url:     https://hamnabz.gerdoo.app
+min RAM: auto (plan limit 8192 MB)
+usage:   cpu 258m / 500m, mem 333.0 MiB / 512.0 MiB
+PS C:\Users\Pc\IdeaProjects\hamnabz> gerdoo service status hamnabz
+slug:    hamnabz
+status:  running
+image:   registry.gerdoo.cloud/gerdoo/hamnabz-web-03a1cd@sha256:75328e13f1c1d7dec1abc156df2361eab11b9e1ec93067691bbd32550d5f9f66
+url:     https://hamnabz.gerdoo.app
+min RAM: auto (plan limit 8192 MB)
+usage:   cpu 179m / 500m, mem 333.7 MiB / 512.0 MiB
