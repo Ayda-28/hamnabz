@@ -1,5 +1,4 @@
 src/main/resources/application-local.properties
-docs/target
+docs
 .git
 .idea
-docs/htmlReport
