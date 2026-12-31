@@ -2,7 +2,7 @@
 
 # مستندات آزمون (NFR-32 تا NFR-35)
 
-این سند ابزارها، تست‌های نوشته‌شده، سناریوهای کلیدی با ورودی و نتیجه‌ی مورد انتظار، و پوشش کد را مستند می‌کند. نتایج واقعی از اجرای 3 دی (JUnit، Pytest و Postman) آمده و شواهد در بخش ۷ فهرست شده است.
+این سند ابزارها، تست‌های نوشته‌شده، سناریوهای کلیدی با ورودی و نتیجه‌ی مورد انتظار، و پوشش کد را مستند می‌کند. نتایج واقعی از اجرای ۱۰ دی ۱۴۰۵ (JUnit، Pytest و Postman) آمده و شواهد در بخش ۷ فهرست شده است.
 
 ## ۱. ابزارها و روش اجرا
 
@@ -16,13 +16,13 @@
 
 ## ۲. تست‌های واحد (JUnit)
 
-**۲۸۹ تست در ۳۶ کلاس، همگی قبول** (خروجی `mvnw verify`، سوم دی 1405 ساعت ۲۱:۱۷):
+**۲۸۹ تست در ۳۶ کلاس، همگی قبول** (خروجی `mvnw verify`، دهم دی ۱۴۰۵ ساعت ۱۸:۴۵):
 <div dir="ltr">
 
 ```
 [INFO] Tests run: 289, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
-[INFO] Total time: 32.556 s
+[INFO] Total time: 01:14 min
 ```
 </div>
 نکته: در خروجی یک خط `ERROR ... Unexpected error` دیده می‌شود. این لاگ عمدی است و از `GlobalExceptionHandlerTest.testHandleGenericException_ShouldReturn500` می‌آید (آن تست رفتار برنامه در خطای ناشناخته را می‌آزماید)؛ خود تست قبول شده است.
@@ -47,13 +47,13 @@
 
 ## ۳. پوشش کد (NFR-35)
 
-گزارش JaCoCo (`target`):
+گزارش JaCoCo (`docs/test-evidence/target/site/jacoco/index.html`):
 
 | معیار | مقدار |
 |---|---|
-| دستورها (Instructions) | **۸۰٪** (۱٬۵۳۳ از ۷٬۷۳۹ پوشش داده نشده) |
+| دستورها (Instructions) | **۷۹٪** (۱٬۵۷۲ از ۷٬۷۴۴ پوشش داده نشده) |
 | شاخه‌ها (Branches) | **۷۷٪** (۷۹ از ۳۵۳) |
-| خطوط پوشش‌داده‌نشده | ۳۳۶ از ۱٬۸۴۳ |
+| خطوط پوشش‌داده‌نشده | ۳۴۶ از ۱٬۸۴۵ |
 
 بسته‌هایی که منطق اصلی دارند پوشش بالایی دارند:
 
@@ -78,11 +78,11 @@
 | record.controller | 31٪ | همان دلیل |
 | appointment.controller | 30٪ | همان دلیل |
 
-گزارش JaCoCo در همان اجرای `mvnw verify` ساخته شد (`Analyzed bundle '' with 110 classes`).
+گزارش JaCoCo در همان اجرای `mvnw verify` ساخته شد (`Analyzed bundle '' with 111 classes`).
 
 ## ۴. تست‌های خودکار API (Pytest)
 
-اجرا: `pytest tests/api/test_e2e.py -v` (Python 3.14.7، pytest 9.2.0)، روی برنامه‌ی در حال اجرا. **۵۱ تست، همگی قبول و بدون هیچ تست skip‌شده** (`51 passed in 13.32s`)؛ یعنی تست‌های وابسته به اعتبارنامه‌ی مدیر و `JWT_SECRET` هم اجرا شدند. گزارش HTML: `docs/test-evidence/pytest-report.html`.
+اجرا: `pytest tests/api/test_e2e.py -v` (Python 3.14.7، pytest 9.2.0)، روی برنامه‌ی در حال اجرا. **۵۱ تست، همگی قبول و بدون هیچ تست skip‌شده** (`51 passed in 16.94s`)؛ یعنی تست‌های وابسته به اعتبارنامه‌ی مدیر و `JWT_SECRET` هم اجرا شدند. گزارش HTML: `docs/test-evidence/pytest-report.html`.
 
 توضیح هر تست با کد `tests/api/test_e2e.py` تطبیق داده شده است.
 
@@ -140,7 +140,7 @@
 
 منبع: کالکشن Postman (هر درخواست دارای `pm.test` است).
 
-**نتیجه‌ی اجرای Collection Runner** (سوم دی 1405): کل کالکشن (۱۲۴ درخواست) اجرا شد؛ **۱۸۸ تأیید (assertion) قبول و ۰ رد** (`totalPass: 188`، `totalFail: 0`). فایل خروجی Postman فقط جمع کل را دارد و نتیجه‌ی تک‌تک درخواست‌ها در آن نیست؛ بنابراین ستون «نتیجه‌ی واقعی» جدول زیر بر پایه‌ی قبول‌شدن کل اجرا (بدون هیچ رد) پر شده است.
+**نتیجه‌ی اجرای Collection Runner** (دهم دی ۱۴۰۵): کل کالکشن (۱۲۴ درخواست) اجرا شد؛ **۱۸۸ تأیید (assertion) قبول و ۰ رد** (`totalPass: 188`، `totalFail: 0`). فایل خروجی Postman فقط جمع کل را دارد و نتیجه‌ی تک‌تک درخواست‌ها در آن نیست؛ بنابراین ستون «نتیجه‌ی واقعی» جدول زیر بر پایه‌ی قبول‌شدن کل اجرا (بدون هیچ رد) پر شده است.
 
 | شناسه | سناریو | ورودی | نتیجه‌ی مورد انتظار | نتیجه‌ی واقعی | نیازمندی |
 |---|---|---|---|---|---|
@@ -197,7 +197,7 @@
 
 | موضوع | روش آزمون |
 |---|---|
-| رزرو هم‌زمان (NFR-21) | `test_concurrent_booking_only_one_wins` و `test_fr31_...concurrently_without_500` در `tests/api/test_e2e.py` (قبول)؛ تست بار Locust هم ۳۷۳ رزرو بدون خطا |
+| رزرو هم‌زمان (NFR-21) | `test_concurrent_booking_only_one_wins` و `test_fr31_...concurrently_without_500` در `tests/api/test_e2e.py` (قبول)؛ تست بار Locust هم ۴۰۴ تلاش رزرو بدون خطا (۳۰۹ موفق و ۹۵ پاسخ ۴۰۹) |
 | عدم تغییر لاگ (NFR-05) | `AuditLogImmutabilityTest` (۳ تست) |
 | دسترسی نقش‌ها (NFR-03، NFR-07) | سناریوهای T-18، T-23، T-25، T-26، T-42 و تست‌های `CurrentUserProviderTest` (۱۹) |
 | لغو فوری دسترسی (NFR-08) | T-28 و T-29، `AccessRevocationServiceTest` |
@@ -208,10 +208,11 @@
 | شاهد | فایل | نتیجه |
 |---|---|---|
 | خروجی Maven | `docs/test-evidence/mvn-verify.txt` | ۲۸۹ تست، ۰ شکست، `BUILD SUCCESS` |
-| خروجی Pytest (متن) | `docs/test-evidence/pytest.txt` | `51 passed in 13.32s` |
+| خروجی Pytest (متن) | `docs/test-evidence/pytest.txt` | `51 passed in 16.94s` |
 | گزارش Pytest (HTML) | `docs/test-evidence/pytest-report.html` | ۵۱ قبول |
-| پوشش کد | `target` | ۸۰٪ دستورها، ۷۷٪ شاخه‌ها |
+| پوشش کد | `docs/test-evidence/target/site/jacoco/index.html` | ۷۹٪ دستورها، ۷۷٪ شاخه‌ها |
 | نتایج Postman Runner | `docs/test-evidence/api_postman_test_run.json` | ۱۲۴ درخواست، ۱۸۸ تأیید قبول، ۰ رد |
+| تصاویر اجرا | `docs/test-evidence/screenshots/` | Maven، Pytest، Postman و حجم jar |
 
 ## ۸. وضعیت نیازمندی‌ها
 
@@ -220,6 +221,6 @@
 | NFR-32 تست واحد رزرو، لغو، دسترسی | ✓ | ۲۸۹ تست JUnit، همگی قبول (بخش ۲) |
 | NFR-33 تست خودکار API | ✓ | ۵۱ تست Pytest، همگی قبول (بخش ۴) |
 | NFR-34 مستند ورودی/خروجی | ✓ | بخش ۴ (نتایج Pytest) و بخش ۵ (ورودی، انتظار و نتیجه‌ی Postman) |
-| NFR-35 گزارش پوشش | ✓ | ۸۰٪ دستورها، ۷۷٪ شاخه‌ها |
+| NFR-35 گزارش پوشش | ✓ | ۷۹٪ دستورها، ۷۷٪ شاخه‌ها |
 
 </div>
