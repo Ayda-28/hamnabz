@@ -10,7 +10,7 @@ An online appointment booking system for cardiologists (pilot city: Isfahan).
 A Software Engineering course project.
 
 **Live site:** 
-[hamnabz-web](https://hamnabz-web.gerdoo.app/)
+[hamnabz](https://hamnabz.gerdoo.app/)
 
 Patients find a cardiologist, see their available time slots and book an appointment. Doctors and secretaries manage working hours, and the system administrator reviews doctors' registration requests.
 
