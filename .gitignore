@@ -11,6 +11,7 @@ __pycache__/
 Thumbs.db
 ~$*
 .gerdoo
+tests/load/users.json
 
 ### STS ###
 .apt_generated
