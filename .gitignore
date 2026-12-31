@@ -44,3 +44,5 @@ build/
 src - Copy/
 src - Copy.txt
 *.zip
+
+/target/classes/application-local.properties
