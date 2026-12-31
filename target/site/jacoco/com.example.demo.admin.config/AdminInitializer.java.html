@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AdminInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.admin.config</a> &gt; <span class="el_source">AdminInitializer.java</span></div><h1>AdminInitializer.java</h1><pre class="source lang-java linenums">package com.example.demo.admin.config;
+
+import com.example.demo.user.RoleName;
+import com.example.demo.user.User;
+import com.example.demo.user.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+@Component
+// AdminInitializer: پیکربندی زیرساختی موردنیاز این بخش را تعریف می‌کند.
+public class AdminInitializer implements CommandLineRunner {
+
+    // مقادیر حساس و وابسته به محیط باید از تنظیمات بیرونی تأمین شوند.
+    private final UserRepository userRepository;
+    // تغییر این تنظیمات می‌تواند بر رفتار سراسری برنامه اثر بگذارد.
+    private final PasswordEncoder passwordEncoder;
+
+    @Value(&quot;${admin.username}&quot;)
+    private String adminUsername;
+
+    @Value(&quot;${admin.password}&quot;)
+    private String adminPassword;
+
+<span class="fc" id="L26">    public AdminInitializer(UserRepository userRepository, PasswordEncoder passwordEncoder) {</span>
+<span class="fc" id="L27">        this.userRepository = userRepository;</span>
+<span class="fc" id="L28">        this.passwordEncoder = passwordEncoder;</span>
+<span class="fc" id="L29">    }</span>
+
+    @Override
+    public void run(String... args) {
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">        if (userRepository.findByUsername(adminUsername).isEmpty()) {</span>
+<span class="nc" id="L34">            User admin = new User();</span>
+<span class="nc" id="L35">            admin.setUsername(adminUsername);</span>
+<span class="nc" id="L36">            admin.setPasswordHash(passwordEncoder.encode(adminPassword));</span>
+<span class="nc" id="L37">            admin.setFirstName(&quot;مدیر&quot;);</span>
+<span class="nc" id="L38">            admin.setLastName(&quot;سامانه&quot;);</span>
+<span class="nc" id="L39">            admin.setRole(RoleName.ADMIN);</span>
+<span class="nc" id="L40">            admin.setActive(true);</span>
+<span class="nc" id="L41">            userRepository.save(admin);</span>
+<span class="nc" id="L42">            System.out.println(&quot;✅ Admin account created with username: &quot; + adminUsername);</span>
+        }
+<span class="fc" id="L44">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,10 @@
+# Use this workspace to collaborate
+workspace:
+  id: ff90ccda-c327-40da-8b49-09e92d0014ae
+
+localResources:
+  collections:
+    - ../collections/Hamnabz API
+  environments:
+    - ../environments/New Environment.environment.yaml
+    - ../environments/workspace.globals.yaml
